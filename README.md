@@ -4,6 +4,8 @@
 
 Stand: 05.12.2026. Aus dem Low-Fidelity-Prototyp ist ein High-Fidelity-Prototyp für unseren Nutzertest geworden. Wir wollen herausfinden, ob die einzelnen Personas ihre Use Cases mit ROBOplan schaffen und wie gut ihnen das gelingt. Grundlage sind unsere Unterlagen „Use Cases: Auftragsplanung im Ackerbau“ (UC 1–5) und „MMK Requirements Ackerbaubetrieb“ (Personas P-001 bis P-004, Testkriterien T-001 bis T-003).
 
+Alle Terminal-Befehle zum Starten, Beenden und Aufräumen stehen kurz erklärt in [BEFEHLE.md](BEFEHLE.md).
+
 ### So funktioniert der Test
 
 - **Die Testperson** arbeitet auf dem iPad mit der echten App. Vor jeder Aufgabe liest sie einen kurzen Aufgabentext, und die App wird in den Ausgangszustand zurückgesetzt. Am Ende füllt sie auf dem iPad einen Evaluationsbogen aus: SUS, NASA-TLX, Fragen zu unserem Konzept, Freitext und Angaben zur Person.
