@@ -1,0 +1,45 @@
+<!-- Inhalt der Unterseite; eingebunden durch app.html. -->
+<section hidden id="fields" aria-label="Ackerschlagskarte">
+  <div class="field-layout">
+    <div class="field-map">
+      <div id="field-map-content" style="width:100%;height:100%">
+      </div>
+      <span class="field-legend">
+        Feld auswählen · Info öffnet Boden-, Ertrags- und Applikationskarten
+      </span>
+    </div>
+    <aside class="panel" style="display:flex;flex-direction:column;min-height:0">
+      <div class="field-customer-picker"><span>Betrieb / Kunde</span><button id="field-customer" type="button" aria-haspopup="dialog" onclick="openCustomerPicker()"><span id="field-customer-name">Hof Grünpark</span><span aria-hidden="true">⌄</span></button></div>
+      <div class="panelhead field-list-heading search-heading">
+        <div class="field-list-title"><h2>Feldliste</h2><span class="tiny search-heading-count" id="field-customer-count" role="status">8 Schläge</span></div>
+        <div class="inline-search" role="search" aria-label="Felder suchen"><input id="field-search" type="search" aria-label="Felder suchen" placeholder="Name, Frucht oder Aufgabe …" oninput="filterFieldList()" aria-controls="field-list" autocomplete="off" hidden onkeydown="if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setInlineSearch('field-search',false,true)}"><button id="field-search-toggle" type="button" class="inline-search-toggle" aria-label="Felder suchen" title="Felder suchen" aria-expanded="false" aria-controls="field-search" onclick="toggleInlineSearch('field-search')"><svg class="search-open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><svg class="search-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+        <label class="field-sort-label" for="field-sort">Sortieren nach<select id="field-sort" onchange="sortFieldList()"><option value="name">Name · A–Z</option><option value="next">Nächste Aufgabe · A–Z</option><option value="crop">Fruchtart · A–Z</option><option value="area">Feldgröße · größte zuerst</option></select></label>
+      </div>
+
+      <p id="field-search-empty" class="list-search-empty" hidden>Keine passenden Felder gefunden.</p>
+      <div class="field-list" id="field-list" style="margin:0 10px 10px">
+      </div>
+    </aside>
+  </div>
+  <section id="field-record" hidden></section>
+  <section id="field-selector" hidden aria-label="Ackerschlag für neue Aufgabe auswählen">
+    <div class="planner-heading"><button type="button" class="planner-back" onclick="closeFieldSelector()">← Zu den Ackerschlägen</button><div class="planner-breadcrumb"><span>Neue Aufgabe</span><span aria-hidden="true">/</span><h1>Fläche wählen</h1><span class="sub">Schritt 1 von 2</span></div><p id="field-selector-instruction" class="workflow-instruction selector-workflow-instruction" role="status">Ackerschlag auf der Karte anklicken oder rechts aus der Liste auswählen</p></div>
+    <div class="planner-layout">
+      <div class="planner-map-panel"><div id="task-field-selector-map"></div></div>
+      <aside class="panel planner-settings selector-settings"><h2>Ackerschlag auswählen</h2><p id="field-selector-status" class="planner-help">Wähle eine Fläche aus, um fortzufahren.</p><label class="task-label">Ackerschlag<select id="field-selector-select"><option value="">Bitte auswählen …</option></select></label><div id="field-selector-summary" class="field-selector-summary" hidden></div><div class="planner-save"><button class="primary" id="field-selector-confirm" type="button" disabled onclick="confirmFieldSelection()">Ackerschlag bestätigen</button></div></aside>
+    </div>
+  </section>
+  <section id="field-planner" hidden>
+    <div class="planner-heading"><button type="button" class="planner-back" onclick="returnToFieldSelector()">← Zurück zur Flächenauswahl</button><div class="planner-breadcrumb"><span>Neue Aufgabe</span><span aria-hidden="true">/</span><h1 id="planner-name"></h1><span id="planner-meta" class="sub"></span></div><p id="field-workflow-instruction" class="workflow-instruction" role="status" hidden></p></div>
+    <div class="planner-layout">
+      <div class="planner-map-panel"><div id="task-map-slot"></div></div>
+      <aside class="panel planner-settings"><h2>Aufgabenvorschlag</h2><label class="task-label">Arbeit<select id="planner-operation"><option>Grubbern tief</option><option>Grubbern flach</option><option value="Säen">Säen / Drillen</option><option>Hacken</option><option>Striegeln</select></label><label class="task-label" id="depth-label">Arbeitstiefe <span class="input-unit"><input id="planner-depth" type="number" value="15" min="3" max="35" step="1"> cm</span></label><label class="task-label">Arbeitsgeschwindigkeit<span class="input-unit"><input id="planner-speed" type="number" min="1" max="30" step="0.5" value="12" required> km/h</span></label><div id="seed-settings" hidden><label class="task-label">Frucht<select id="seed-crop"></select></label><label class="task-label">Saatstärke · Basis<select id="seed-rate"><option value="2800000">2.800.000 Körner/ha · 280 Körner/m²</option><option value="3200000" selected>3.200.000 Körner/ha · 320 Körner/m²</option><option value="3600000">3.600.000 Körner/ha · 360 Körner/m²</option><option value="4000000">4.000.000 Körner/ha · 400 Körner/m²</option></select></label><label class="seed-mode"><input type="checkbox" id="seed-application-map" checked>Teilflächenspezifisch nach Applikationskarte</label><label class="task-label">Fahrgassenabstand<select id="tramline-spacing"><option value="0">Keine Fahrgassen</option><option value="12">12 m</option><option value="18">18 m</option><option value="24" selected>24 m</option><option value="30">30 m</option></select></label></div><div class="direction-settings"><div class="standard-direction"><span>Standard-Bearbeitungsrichtung</span><strong id="standard-direction"></strong></div><label class="task-label">Bearbeitungsrichtung<span class="input-unit"><input id="planner-angle" type="number" min="0" max="359" step="1" value="0" required> °</span></label></div><label class="task-label">Anzahl Vorgewendebahnen<select id="headland-count"><option value="0">0 · ohne Vorgewende</option><option value="1">1 Bahn</option><option value="2" selected>2 Bahnen</option><option value="3">3 Bahnen</option><option value="4">4 Bahnen</select></label><div class="planner-specs"><div><span>Spurlinien</span><strong id="planner-track-count"></strong></div></div><label class="task-label priority-select">Priorität & Zeitrahmen<select id="planner-priority" name="planner-priority"><option value="immediate">Sofort · So bald wie möglich</option><option value="week">Zeitnah · Innerhalb einer Woche</option><option value="month">Geplant · Innerhalb von vier Wochen</option><option value="flexible" selected>Flexibel · Ohne Zeitvorgabe</option></select></label><div class="planner-save"><span id="planner-save-status" role="status"></span><button class="primary" id="planner-save-button" type="button" onclick="saveFieldTask()">In Auftragsspeicher übertragen</button></div></aside>
+    </div>
+  </section>
+</section>
+
+<dialog id="customer-picker" class="customer-picker-dialog" aria-labelledby="customer-picker-title">
+  <div class="customer-picker-heading search-heading"><h2 id="customer-picker-title">Betrieb auswählen</h2><div class="inline-search" role="search" aria-label="Betriebe suchen"><input id="customer-search" type="search" aria-label="Betriebe suchen" placeholder="Betrieb suchen …" oninput="renderCustomerPicker()" aria-controls="customer-picker-list" autocomplete="off" hidden onkeydown="if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setInlineSearch('customer-search',false,true)}"><button id="customer-search-toggle" type="button" class="inline-search-toggle" aria-label="Betriebe suchen" title="Betriebe suchen" aria-expanded="false" aria-controls="customer-search" onclick="toggleInlineSearch('customer-search')"><svg class="search-open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><svg class="search-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><button class="customer-picker-close" type="button" aria-label="Schließen" onclick="document.getElementById('customer-picker').close()">×</button></div>
+  <div id="customer-picker-list" class="customer-picker-list"></div>
+  <p id="customer-picker-empty" class="customer-picker-empty" hidden>Keine Betriebe gefunden.</p>
+</dialog>
