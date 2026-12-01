@@ -1,0 +1,407 @@
+{
+ "id": "20261127-234341-P01",
+ "teilnehmer": "P01",
+ "gruppe": "",
+ "rolle": "p001",
+ "notiz": "",
+ "rollenrechte": true,
+ "erstellt": 1795819421063,
+ "beendet": 1795819959697,
+ "phase": "beendet",
+ "index": null,
+ "einwilligung": 1795819454916,
+ "aufgaben": [
+  {
+   "id": "T-001",
+   "titel": "T-001 Betriebszustände erkennen",
+   "text": "Drei Roboter arbeiten gerade auf unterschiedlichen Feldern: AgBot · 1, FarmDroid · 2 und AgBot · 2. Sag laut, in welchem Zustand jeder dieser drei Roboter gerade ist. Bleib dabei auf der Startseite.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "T-002",
+   "titel": "T-002 Auftragsfortschritt finden",
+   "text": "Finde heraus, wie weit Roboter 2 (FarmDroid · 1) mit seinem aktuellen Auftrag ist. Sag es laut.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "T-003",
+   "titel": "T-003 Störung zuordnen",
+   "text": "Während der Feldarbeit meldet ein Roboter eine Störung. Finde heraus, welcher Roboter betroffen ist und was das Problem ist. Sag beides laut.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "UC1",
+   "titel": "UC 1 Auftrag über die Schlagkartei anlegen",
+   "text": "Auf dem Feld „Mühlenkamp“ soll nach dem Grubbern Winterweizen gesät werden – innerhalb dieser Woche. Plane diese Maßnahme so, dass ein passendes Fahrzeug sie übernimmt.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "UC2",
+   "titel": "UC 2 Reihenfolge vorschlagen lassen",
+   "text": "Auf dem Feld „Sonnenstück“ wurden Kartoffeln geerntet. Jetzt soll der Boden gegrubbert und Winterweizen gesät werden. Lass dir von ROBOplan vorschlagen, in welcher Reihenfolge und wann du das am besten machst, und plane danach den ersten Arbeitsschritt ein.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "UC3",
+   "titel": "UC 3 Mehrere Schläge planen und Maschinen zuordnen",
+   "text": "Mehrere Felder müssen in den nächsten Tagen bearbeitet werden, zwei Aufträge sind noch keinem Fahrzeug zugeteilt. Lass dir eine Einsatzplanung vorschlagen, prüfe sie, passe sie bei Bedarf an und gib den Plan an die Roboter frei.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "UC4a",
+   "titel": "UC 4 Auf Wetterwarnung reagieren",
+   "text": "Deine Roboter arbeiten gerade auf den Feldern. Du bist auf dem Hof und schaust ab und zu auf das Tablet. Reagiere auf Meldungen deiner Roboter so, wie du es im Alltag tun würdest.",
+   "start": "#home",
+   "zuruecksetzen": true
+  }
+ ],
+ "ergebnisse": [
+  {
+   "id": "T-001",
+   "titel": "T-001 Betriebszustände erkennen",
+   "start": 1795819468772,
+   "ende": 1795819515898,
+   "dauerMs": 47126,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 7,
+   "hinweise": 0,
+   "metriken": {
+    "taps": 8,
+    "tapsAktiv": 8,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 6,
+    "ansichtenEindeutig": 5,
+    "ruecksprunge": 2,
+    "kiAnfragen": 1,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home",
+     "ackerschlagskarte",
+     "roboterverwaltung",
+     "auftragsverwaltung",
+     "ackerschlagskarte",
+     "ackerschlagskarte/aufgabenplanung",
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": [
+     "openFieldPlanner"
+    ]
+   },
+   "notizen": []
+  },
+  {
+   "id": "T-002",
+   "titel": "T-002 Auftragsfortschritt finden",
+   "start": 1795819528459,
+   "ende": 1795819536220,
+   "dauerMs": 7761,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 7,
+   "hinweise": 0,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 0,
+    "ansichtenEindeutig": 1,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": []
+   },
+   "notizen": []
+  },
+  {
+   "id": "T-003",
+   "titel": "T-003 Störung zuordnen",
+   "start": 1795819544157,
+   "ende": 1795819550427,
+   "dauerMs": 6270,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 7,
+   "hinweise": 0,
+   "metriken": {
+    "taps": 1,
+    "tapsAktiv": 1,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 0,
+    "ansichtenEindeutig": 1,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": [
+     "filterOverviewRobots"
+    ]
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC1",
+   "titel": "UC 1 Auftrag über die Schlagkartei anlegen",
+   "start": 1795819553359,
+   "ende": 1795819700891,
+   "dauerMs": 147532,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": true,
+   "autoErfolgNachMs": 125696,
+   "seq": 1,
+   "hinweise": 0,
+   "metriken": {
+    "taps": 21,
+    "tapsAktiv": 20,
+    "tapsOhneWirkung": 1,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 12,
+    "ansichtenEindeutig": 7,
+    "ruecksprunge": 6,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home",
+     "ackerschlagskarte",
+     "ackerschlagskarte/aufgabenplanung",
+     "roboterverwaltung",
+     "auftragsverwaltung",
+     "arbeitsspeicher",
+     "auftragsverwaltung",
+     "arbeitsspeicher",
+     "auftragsverwaltung",
+     "arbeitsspeicher",
+     "aufgabe-7",
+     "arbeitsspeicher",
+     "auftragsverwaltung"
+    ],
+    "autoErfolg": true,
+    "aktionen": [
+     "openFieldPlanner",
+     "saveFieldTask",
+     "openTaskOverview",
+     "setTaskAssignmentMode",
+     "confirmTaskAssignment",
+     "toggleDispatchSuggestion"
+    ]
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC2",
+   "titel": "UC 2 Reihenfolge vorschlagen lassen",
+   "start": 1795819714774,
+   "ende": 1795819728156,
+   "dauerMs": 13382,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 1,
+   "hinweise": 0,
+   "metriken": {
+    "taps": 4,
+    "tapsAktiv": 4,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 2,
+    "ansichtenEindeutig": 3,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home",
+     "roboterverwaltung",
+     "auftragsverwaltung"
+    ],
+    "autoErfolg": false,
+    "aktionen": [
+     "toggleDispatchSuggestion"
+    ]
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC3",
+   "titel": "UC 3 Mehrere Schläge planen und Maschinen zuordnen",
+   "start": 1795819739208,
+   "ende": 1795819756325,
+   "dauerMs": 17117,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": true,
+   "autoErfolgNachMs": 13276,
+   "seq": 1,
+   "hinweise": 0,
+   "metriken": {
+    "taps": 4,
+    "tapsAktiv": 4,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 2,
+    "ansichtenEindeutig": 3,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home",
+     "roboterverwaltung",
+     "auftragsverwaltung"
+    ],
+    "autoErfolg": true,
+    "aktionen": [
+     "toggleDispatchSuggestion"
+    ]
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC4a",
+   "titel": "UC 4 Auf Wetterwarnung reagieren",
+   "start": 1795819769379,
+   "ende": 1795819811465,
+   "dauerMs": 42086,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 1,
+   "hinweise": 0,
+   "metriken": {
+    "taps": 9,
+    "tapsAktiv": 5,
+    "tapsOhneWirkung": 2,
+    "tapsDeaktiviert": 2,
+    "tapsKarte": 0,
+    "wischen": 3,
+    "ansichtswechsel": 3,
+    "ansichtenEindeutig": 3,
+    "ruecksprunge": 1,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home",
+     "roboter-2",
+     "home",
+     "roboter-4"
+    ],
+    "autoErfolg": false,
+    "aktionen": [
+     "focusOverviewRobot",
+     "setRobotCamera",
+     "setRobotDemoAction",
+     "toggleRobotTile",
+     "focusOverviewRobot",
+     "setRobotCamera"
+    ]
+   },
+   "notizen": []
+  }
+ ],
+ "fragebogen": {
+  "zeit": 1795819940597,
+  "antworten": {
+   "sus1": 1,
+   "sus2": 5,
+   "sus3": 1,
+   "sus4": 5,
+   "sus5": 1,
+   "sus6": 5,
+   "sus7": 1,
+   "sus8": 5,
+   "sus9": 1,
+   "sus10": 5,
+   "tlx_geistig": 100,
+   "tlx_koerperlich": 100,
+   "tlx_zeitlich": 100,
+   "tlx_leistung": 0,
+   "tlx_anstrengung": 100,
+   "tlx_frustration": 100,
+   "k_status": 1,
+   "k_fortschritt": 1,
+   "k_stoerung": 1,
+   "k_rueckmeldung": 1,
+   "k_feldplanung": 1,
+   "k_vorschlag_begruendung": 1,
+   "k_vorschlag_vertrauen": 1,
+   "k_meldungen": 1,
+   "k_kontrolle": 1,
+   "k_sprache": 5,
+   "k_feldbedingungen": 1,
+   "k_einarbeitung": 1,
+   "k_alltag": 1,
+   "f_positiv": "Nichts",
+   "f_negativ": "alles",
+   "f_wunsch": "alles",
+   "p_taetigkeit": "Sonstiges",
+   "p_alter": "keine Angabe",
+   "p_landwirtschaft": "keine",
+   "p_tablet": "nie",
+   "p_robotik": "keine",
+   "p_assistent": "nie"
+  }
+ },
+ "ki": [
+  {
+   "zeit": 1795819479248,
+   "index": 0,
+   "art": "ki-start",
+   "text": "",
+   "aktion": "",
+   "modus": ""
+  },
+  {
+   "zeit": 1795819485250,
+   "index": 0,
+   "art": "ki-stop",
+   "text": "",
+   "aktion": "",
+   "modus": "geschlossen"
+  }
+ ],
+ "notizen": [],
+ "ausgeschlossen": false
+}

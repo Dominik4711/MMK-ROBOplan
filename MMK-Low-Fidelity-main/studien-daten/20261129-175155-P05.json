@@ -1,0 +1,175 @@
+{
+ "id": "20261129-175155-P05",
+ "teilnehmer": "P05",
+ "gruppe": "",
+ "rolle": "p001",
+ "notiz": "",
+ "rollenrechte": true,
+ "erstellt": 1795971115638,
+ "beendet": 1795986438257,
+ "phase": "beendet",
+ "index": 0,
+ "einwilligung": 1795971140370,
+ "aufgaben": [
+  {
+   "id": "T-001",
+   "titel": "T-001 Betriebszustände erkennen",
+   "text": "Drei Roboter arbeiten gerade auf unterschiedlichen Feldern: AgBot · 1, FarmDroid · 2 und AgBot · 2. Sag laut, in welchem Zustand jeder dieser drei Roboter gerade ist. Bleib dabei auf der Startseite.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "T-002",
+   "titel": "T-002 Auftragsfortschritt finden",
+   "text": "Finde heraus, wie weit Roboter 2 (FarmDroid · 1) mit seinem aktuellen Auftrag ist. Sag es laut.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "T-003",
+   "titel": "T-003 Störung zuordnen",
+   "text": "Während der Feldarbeit meldet ein Roboter eine Störung. Finde heraus, welcher Roboter betroffen ist und was das Problem ist. Sag beides laut.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "UC1",
+   "titel": "UC 1 Auftrag über die Schlagkartei anlegen",
+   "text": "Auf dem Feld „Mühlenkamp“ soll nach dem Grubbern Winterweizen gesät werden – innerhalb dieser Woche. Plane diese Maßnahme so, dass ein passendes Fahrzeug sie übernimmt.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "UC2",
+   "titel": "UC 2 Reihenfolge vorschlagen lassen",
+   "text": "Auf dem Feld „Sonnenstück“ wurden Kartoffeln geerntet. Jetzt soll der Boden gegrubbert und Winterweizen gesät werden. Lass dir von ROBOplan vorschlagen, in welcher Reihenfolge und wann du das am besten machst, und plane danach den ersten Arbeitsschritt ein.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "UC3",
+   "titel": "UC 3 Mehrere Schläge planen und Maschinen zuordnen",
+   "text": "Mehrere Felder müssen in den nächsten Tagen bearbeitet werden, zwei Aufträge sind noch keinem Fahrzeug zugeteilt. Lass dir eine Einsatzplanung vorschlagen, prüfe sie, passe sie bei Bedarf an und gib den Plan an die Roboter frei.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "UC4a",
+   "titel": "UC 4 Auf Wetterwarnung reagieren",
+   "text": "Deine Roboter arbeiten gerade auf den Feldern. Du bist auf dem Hof und schaust ab und zu auf das Tablet. Reagiere auf Meldungen deiner Roboter so, wie du es im Alltag tun würdest.",
+   "start": "#home",
+   "zuruecksetzen": true
+  }
+ ],
+ "ergebnisse": [
+  {
+   "id": "T-001",
+   "titel": "T-001 Betriebszustände erkennen",
+   "start": 1795971158118,
+   "ende": 1795986438257,
+   "dauerMs": 15280139,
+   "ergebnis": "durch Testleitung beendet",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "hinweise": 0,
+   "metriken": null,
+   "notizen": []
+  },
+  {
+   "id": "T-002",
+   "titel": "T-002 Auftragsfortschritt finden",
+   "start": null,
+   "ende": null,
+   "dauerMs": null,
+   "ergebnis": null,
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "hinweise": 0,
+   "metriken": null,
+   "notizen": []
+  },
+  {
+   "id": "T-003",
+   "titel": "T-003 Störung zuordnen",
+   "start": null,
+   "ende": null,
+   "dauerMs": null,
+   "ergebnis": null,
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "hinweise": 0,
+   "metriken": null,
+   "notizen": []
+  },
+  {
+   "id": "UC1",
+   "titel": "UC 1 Auftrag über die Schlagkartei anlegen",
+   "start": null,
+   "ende": null,
+   "dauerMs": null,
+   "ergebnis": null,
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "hinweise": 0,
+   "metriken": null,
+   "notizen": []
+  },
+  {
+   "id": "UC2",
+   "titel": "UC 2 Reihenfolge vorschlagen lassen",
+   "start": null,
+   "ende": null,
+   "dauerMs": null,
+   "ergebnis": null,
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "hinweise": 0,
+   "metriken": null,
+   "notizen": []
+  },
+  {
+   "id": "UC3",
+   "titel": "UC 3 Mehrere Schläge planen und Maschinen zuordnen",
+   "start": null,
+   "ende": null,
+   "dauerMs": null,
+   "ergebnis": null,
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "hinweise": 0,
+   "metriken": null,
+   "notizen": []
+  },
+  {
+   "id": "UC4a",
+   "titel": "UC 4 Auf Wetterwarnung reagieren",
+   "start": null,
+   "ende": null,
+   "dauerMs": null,
+   "ergebnis": null,
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "hinweise": 0,
+   "metriken": null,
+   "notizen": []
+  }
+ ],
+ "fragebogen": null,
+ "ki": [],
+ "notizen": [],
+ "ausgeschlossen": false
+}

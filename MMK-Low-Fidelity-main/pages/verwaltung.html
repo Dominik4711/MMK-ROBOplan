@@ -1,0 +1,192 @@
+<section id="verwaltung" class="management-page" hidden aria-labelledby="management-title">
+  <div class="management-heading">
+    <div>
+      <span class="management-eyebrow" id="management-eyebrow">BETRIEB & ROBOTERFLOTTE</span>
+      <h1 id="management-title">Wirtschaftlichkeit &amp; Maschinenleistung</h1>
+      <p id="management-subtitle">Flächenleistung, Ertrag und Einsatzbereitschaft Ihrer Roboter</p>
+    </div>
+    <span class="management-demo-note">Beispielwerte · Prototyp</span>
+  </div>
+
+  <div class="management-toolbar">
+    <div class="management-period-switch" role="group" aria-label="Auswertungszeitraum">
+      <button type="button" data-management-period="day" aria-pressed="true" aria-controls="management-results" onclick="setManagementPeriod('day')">Tagesauswertung</button>
+      <button type="button" data-management-period="week" aria-pressed="false" aria-controls="management-results" onclick="setManagementPeriod('week')">Wochenauswertung</button>
+    </div>
+    <p id="management-period-caption" aria-live="polite">Tagesauswertung · Sa., 28. November 2026</p>
+  </div>
+
+  <section id="management-results" aria-label="Betriebs- und Maschinenkennzahlen">
+    <section id="management-farm-results" aria-label="Flächen- und Betriebskennzahlen">
+    <p id="management-insight" class="management-insight" role="status">Heute wurden 26,4 ha bewirtschaftet. Der Spritverbrauch liegt 10,5 % unter dem Tagesmittel.</p>
+
+    <div class="management-kpis" role="group" aria-label="Wichtige Kennzahlen">
+      <article class="management-kpi" data-management-metric="fuel">
+        <div class="management-kpi-heading"><span aria-hidden="true">01</span><h2>Spritverbrauch</h2></div>
+        <strong data-value>68 L</strong>
+        <p class="management-comparison" data-comparison>−10,5 % zum Tagesmittel</p>
+        <p class="management-note" data-note>Vergleich: 76 L pro Tag</p>
+      </article>
+      <article class="management-kpi" data-management-metric="area">
+        <div class="management-kpi-heading"><span aria-hidden="true">02</span><h2>Bewirtschaftete Fläche</h2></div>
+        <strong data-value>26,4 ha</strong>
+        <p class="management-comparison" data-comparison>+10 % zum Tagesziel</p>
+        <p class="management-note" data-note>5 Schläge fertig · 2 in Arbeit</p>
+      </article>
+      <article class="management-kpi" data-management-metric="yield">
+        <div class="management-kpi-heading"><span aria-hidden="true">03</span><h2>Ertrag pro Fläche</h2></div>
+        <strong data-value>7,6 t/ha</strong>
+        <p class="management-comparison" data-comparison>+4,1 % gegenüber 2025</p>
+        <p class="management-note" data-note>Weizen · Ernte 2026</p>
+      </article>
+      <article class="management-kpi" data-management-metric="contribution">
+        <div class="management-kpi-heading"><span aria-hidden="true">04</span><h2>Deckungsbeitrag</h2></div>
+        <strong data-value>312 €/ha</strong>
+        <p class="management-comparison" data-comparison>+4,7 % gegenüber 2025</p>
+        <p class="management-note" data-note>Nach variablen Kosten</p>
+      </article>
+    </div>
+
+    <div class="management-detail-grid">
+      <section class="panel management-panel management-yield-panel" aria-labelledby="management-yield-title">
+        <div class="management-panel-heading">
+          <div>
+            <h2 id="management-yield-title">Ertrag im Jahresvergleich</h2>
+            <p>Weizen · Tonnen pro Hektar</p>
+          </div>
+          <span class="management-chart-unit">t/ha</span>
+        </div>
+        <div class="management-yield-chart" role="img" aria-label="Weizenertrag pro Hektar: 2022 6,7; 2023 7,1; 2024 6,9; 2025 7,3; 2026 7,6 Tonnen pro Hektar">
+          <div class="management-yield-row"><span>2022</span><div class="management-bar"><i style="width:84%"></i></div><strong>6,7</strong></div>
+          <div class="management-yield-row"><span>2023</span><div class="management-bar"><i style="width:89%"></i></div><strong>7,1</strong></div>
+          <div class="management-yield-row"><span>2024</span><div class="management-bar"><i style="width:86%"></i></div><strong>6,9</strong></div>
+          <div class="management-yield-row"><span>2025</span><div class="management-bar"><i style="width:91%"></i></div><strong>7,3</strong></div>
+          <div class="management-yield-row management-yield-current"><span>2026</span><div class="management-bar"><i style="width:95%"></i></div><strong>7,6</strong></div>
+        </div>
+        <p class="management-panel-note">Der Ertrag liegt 0,3 t/ha über dem Vorjahr.</p>
+      </section>
+
+      <section class="panel management-panel management-efficiency-panel" aria-labelledby="management-efficiency-title">
+        <div class="management-panel-heading">
+          <div>
+            <h2 id="management-efficiency-title">Betriebskennzahlen</h2>
+            <p>Effizienz und Kosten je Zeitraum</p>
+          </div>
+        </div>
+        <dl class="management-indicators">
+          <div data-management-metric="utilization">
+            <dt>Flottenauslastung</dt>
+            <dd data-value>82 %</dd>
+            <span data-note>Zielwert: mindestens 75 %</span>
+          </div>
+          <div data-management-metric="fuelIntensity">
+            <dt>Sprit je bewirtschaftete Fläche</dt>
+            <dd data-value>2,6 L/ha</dd>
+            <span data-note>Weniger Verbrauch pro Hektar</span>
+          </div>
+          <div data-management-metric="costs">
+            <dt>Variable Kosten</dt>
+            <dd data-value>54 €/ha</dd>
+            <span data-note>Ohne Arbeits- und Maschinenkosten</span>
+          </div>
+        </dl>
+      </section>
+    </div>
+    </section>
+
+    <section id="management-machine-results" aria-labelledby="management-machines-title">
+      <div class="management-machine-heading">
+        <div>
+          <h2 id="management-machines-title">Roboterflotte im Überblick</h2>
+          <p>Verbrauch, Ausfälle und planbare Wartung</p>
+        </div>
+        <span class="management-demo-note">4 Roboter</span>
+      </div>
+
+      <div class="management-kpis" role="group" aria-label="Kennzahlen der Roboterflotte">
+        <article class="management-kpi" data-management-metric="robotFuel">
+          <div class="management-kpi-heading"><span aria-hidden="true">01</span><h2>Roboter-Spritverbrauch</h2></div>
+          <strong data-value>42 L</strong>
+          <p class="management-comparison" data-comparison>−7 % zum Tagesmittel</p>
+          <p class="management-note" data-note>4 Roboter · 1,7 L je Betriebsstunde</p>
+        </article>
+        <article class="management-kpi" data-management-metric="outageRate">
+          <div class="management-kpi-heading"><span aria-hidden="true">02</span><h2>Ausfallquote</h2></div>
+          <strong data-value>2,9 %</strong>
+          <p class="management-comparison" data-comparison>Unter dem Warnwert</p>
+          <p class="management-note" data-note>Zielwert: höchstens 5 %</p>
+        </article>
+        <article class="management-kpi" data-management-metric="robotDowntime">
+          <div class="management-kpi-heading"><span aria-hidden="true">03</span><h2>Ungeplanter Stillstand</h2></div>
+          <strong data-value>45 min</strong>
+          <p class="management-comparison" data-comparison>2 Roboter hatten Unterbrechungen</p>
+          <p class="management-note" data-note>Längste Unterbrechung: 20 min</p>
+        </article>
+        <article class="management-kpi" data-management-metric="robotMaintenance">
+          <div class="management-kpi-heading"><span aria-hidden="true">04</span><h2>Wartung bald fällig</h2></div>
+          <strong data-value>1 Roboter</strong>
+          <p class="management-comparison" data-comparison>Service rechtzeitig einplanen</p>
+          <p class="management-note" data-note>AgBot · 2: Ölfilter in 4 Betriebsstunden</p>
+        </article>
+      </div>
+
+      <section class="panel management-panel management-robot-panel" aria-labelledby="management-robot-list-title">
+        <div class="management-panel-heading">
+          <div>
+            <h2 id="management-robot-list-title">Maschinenstatus und nächste Wartung</h2>
+            <p>Verbrauch und Stillstand im gewählten Zeitraum</p>
+          </div>
+          <span class="management-chart-unit">Tages-/Wochenwerte</span>
+        </div>
+        <div class="management-robot-list" role="list" aria-label="Kennzahlen der einzelnen Roboter">
+          <article class="management-robot-card" role="listitem" data-management-metric="robotAgbot1">
+            <div class="management-robot-card-heading">
+              <div><h3>AgBot · 1</h3><span class="management-robot-state">Einsatzbereit</span></div>
+              <p class="management-robot-service"><strong>Wartung</strong><span>in 18 Betriebsstunden</span></p>
+            </div>
+            <dl class="management-robot-facts">
+              <div><dt>Betriebszeit</dt><dd data-runtime>6 h 30 min</dd></div>
+              <div><dt>Kraftstoff</dt><dd data-fuel>12 L</dd></div>
+              <div><dt>Stillstand</dt><dd data-downtime>0 min</dd></div>
+            </dl>
+          </article>
+          <article class="management-robot-card management-robot-due" role="listitem" data-management-metric="robotAgbot2">
+            <div class="management-robot-card-heading">
+              <div><h3>AgBot · 2</h3><span class="management-robot-state management-robot-state-warning">Wartung bald</span></div>
+              <p class="management-robot-service"><strong>Wartung</strong><span>in 4 Betriebsstunden</span></p>
+            </div>
+            <dl class="management-robot-facts">
+              <div><dt>Betriebszeit</dt><dd data-runtime>6 h 15 min</dd></div>
+              <div><dt>Kraftstoff</dt><dd data-fuel>11 L</dd></div>
+              <div><dt>Stillstand</dt><dd data-downtime>20 min</dd></div>
+            </dl>
+          </article>
+          <article class="management-robot-card" role="listitem" data-management-metric="robotFarmDroid1">
+            <div class="management-robot-card-heading">
+              <div><h3>FarmDroid · 1</h3><span class="management-robot-state">Einsatzbereit</span></div>
+              <p class="management-robot-service"><strong>Wartung</strong><span>in 18 Betriebsstunden</span></p>
+            </div>
+            <dl class="management-robot-facts">
+              <div><dt>Betriebszeit</dt><dd data-runtime>6 h 25 min</dd></div>
+              <div><dt>Kraftstoff</dt><dd data-fuel>9 L</dd></div>
+              <div><dt>Stillstand</dt><dd data-downtime>10 min</dd></div>
+            </dl>
+          </article>
+          <article class="management-robot-card" role="listitem" data-management-metric="robotFarmDroid2">
+            <div class="management-robot-card-heading">
+              <div><h3>FarmDroid · 2</h3><span class="management-robot-state">Einsatzbereit</span></div>
+              <p class="management-robot-service"><strong>Wartung</strong><span>in 32 Betriebsstunden</span></p>
+            </div>
+            <dl class="management-robot-facts">
+              <div><dt>Betriebszeit</dt><dd data-runtime>6 h 10 min</dd></div>
+              <div><dt>Kraftstoff</dt><dd data-fuel>10 L</dd></div>
+              <div><dt>Stillstand</dt><dd data-downtime>15 min</dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
+    </section>
+  </section>
+
+  <p class="management-footnote">Alle Kennzahlen einschließlich Roboterverbrauch, Stillstand und Wartung sind Beispieldaten und noch nicht mit realen Betriebs- oder Maschinendaten verbunden.</p>
+</section>
