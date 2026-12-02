@@ -3024,3 +3024,249 @@ html.study-role-pending #verwaltung{display:none!important}
 #auftragsverwaltung .schedule-now-line{position:absolute;top:0;bottom:0;width:3px;background:#d54b3e;z-index:1;pointer-events:none;box-shadow:0 0 0 1px #fff8}
 #auftragsverwaltung .schedule-now-line span{position:absolute;top:4px;left:6px;padding:3px 6px;border-radius:4px;background:#d54b3e;color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
 @media(max-width:760px){#arbeitsspeicher .storage-filter-bar{grid-template-columns:minmax(0,2fr) minmax(150px,1fr);gap:6px 10px}#arbeitsspeicher .storage-filter-bar .storage-filter{font-size:12px;padding:8px 10px}#arbeitsspeicher .storage-table{font-size:15px}#arbeitsspeicher .storage-table td{font-size:15px}.timeline-axis,#auftragsverwaltung .schedule-axis,#auftragsverwaltung .timeline-row{grid-template-columns:190px minmax(0,1fr)}}
+/* =========================================
+   Verwaltung – Dashboard Optimierung
+   ========================================= */
+
+@media (min-width: 1000px) {
+
+  #verwaltung #management-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+  }
+
+  #verwaltung .management-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  #verwaltung .management-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+/* Verwaltung – Farbkonzept und KPI-Karten */
+
+#verwaltung {
+    background: #f0f4f2;
+}
+
+#verwaltung .management-kpi {
+    background: #ffffff;
+    border: 1px solid #dce5e0;
+    border-top: 4px solid #26735c;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+#verwaltung .management-kpi strong[data-value] {
+    color: #174e3f;
+    font-size: 28px;
+}
+
+#verwaltung .management-panel {
+    background: #ffffff;
+    border: 1px solid #dce5e0;
+    border-radius: 14px;
+}
+
+#verwaltung .management-bar i {
+    background: #a4c4b5;
+}
+
+#verwaltung .management-yield-current .management-bar i {
+    background: #26735c;
+}
+
+#verwaltung [data-management-metric="robotMaintenance"] {
+    border-top-color: #d99a23;
+}
+
+#verwaltung [data-management-metric="robotMaintenance"]
+strong[data-value] {
+    color: #a66a10;
+}
+/* Verwaltung – Wirtschaftlichkeit Überschrift */
+
+#verwaltung .management-farm-heading {
+    margin-bottom: 12px;
+}
+
+#verwaltung .management-farm-heading h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #174e3f;
+    font-weight: 700;
+}
+
+#verwaltung .management-farm-heading p {
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: #65756e;
+}
+
+#verwaltung .management-machine-heading h2 {
+    color: #174e3f;
+    font-size: 20px;
+}/* Verwaltung – Reduktion der Detailinformationen */
+
+#verwaltung .management-robot-panel {
+    display: none;
+}
+/* Verwaltung – Kompaktes Dashboard */
+
+#verwaltung .management-kpi {
+    min-height: 0;
+    padding: 12px;
+}
+
+#verwaltung .management-insight {
+    margin-bottom: 10px;
+    padding: 10px 12px;
+}
+
+#verwaltung .management-farm-heading {
+    margin-bottom: 0;
+}
+
+#verwaltung .management-panel {
+    padding: 14px;
+}
+
+#verwaltung {
+    padding: 12px;
+}
+/* Verwaltung – Einheitliche Ausrichtung */
+
+#verwaltung .management-insight {
+    display: none;
+}
+
+#verwaltung .management-farm-heading,
+#verwaltung .management-machine-heading {
+    min-height: 48px;
+    margin-bottom: 0;
+}
+
+#verwaltung .management-kpi {
+    min-height: 125px;
+}
+
+#verwaltung .management-kpi-heading h2 {
+    font-size: 15px;
+}
+/* Verwaltung – Dynamische Flottenauslastung */
+
+#verwaltung .management-utilization-chart {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-top: 16px;
+}
+
+#verwaltung .management-utilization-track {
+    position: relative;
+    height: 24px;
+    background: #e4ebe7;
+    border-radius: 12px;
+}
+
+#verwaltung .management-utilization-fill {
+    height: 100%;
+    width: 0%;
+    background: #26735c;
+    border-radius: 12px;
+    transition: width 0.4s ease;
+}
+
+#verwaltung .management-utilization-target {
+    position: absolute;
+    left: 75%;
+    top: -5px;
+    bottom: -5px;
+    width: 3px;
+    background: #354640;
+}
+
+#verwaltung .management-utilization-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #65756e;
+}
+
+#verwaltung .management-utilization-panel h2 {
+    color: #174e3f;
+    margin-bottom: 6px;
+}
+/* Verwaltung – Position der Zielmarkierung */
+
+#verwaltung .management-utilization-scale {
+    position: relative;
+}
+
+#verwaltung .management-utilization-scale span:nth-child(2) {
+    position: absolute;
+    left: 75%;
+    transform: translateX(-50%);
+}
+/* Verwaltung – Navigation */
+
+#verwaltung .management-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+#verwaltung .management-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 18px;
+    background: #26735c;
+    color: #ffffff;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+#verwaltung .management-link:hover {
+    background: #174e3f;
+}
+
+#verwaltung .management-link:focus-visible {
+    outline: 3px solid #d99a23;
+    outline-offset: 3px;
+}
+/* Verwaltung – Finale Ausrichtung der Spalten */
+
+#verwaltung .management-farm-heading,
+#verwaltung .management-machine-heading {
+    min-height: 60px;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+#verwaltung .management-farm-heading h2,
+#verwaltung .management-machine-heading h2 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+#verwaltung .management-farm-heading p,
+#verwaltung .management-machine-heading p {
+    margin: 5px 0 0;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+#verwaltung .management-machine-heading {
+    align-items: flex-start;
+}
