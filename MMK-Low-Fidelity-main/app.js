@@ -683,6 +683,22 @@ function setManagementPeriod(period) {
       element.textContent = value;
     });
   });
+    // Dynamische Visualisierung der Flottenauslastung
+  const utilization = parseFloat(
+    selectedPeriod.metrics.utilization.value.replace(',', '.')
+  );
+
+  const utilizationFill = page.querySelector(
+    '.management-utilization-fill'
+  );
+
+  if (utilizationFill && Number.isFinite(utilization)) {
+    utilizationFill.style.width =
+      `${Math.max(0, Math.min(100, utilization))}%`;
+
+    utilizationFill.style.background =
+      utilization >= 75 ? '#26735c' : '#d99a23';
+  }
 }
 
 function route()  {
