@@ -27,6 +27,7 @@
         <div class="account-pane-heading"><span class="account-eyebrow">BENUTZERKONTO</span><h2>Einstellungen</h2><p>Passe ROBOplan an deine Nutzung an.</p></div>
         <form id="account-settings-form" class="account-form" onsubmit="saveUserPreferences(event)">
           <label>Startseite beim Öffnen<select id="account-start-page"><option value="home">Übersicht</option><option value="ackerschlagskarte">Ackerschläge</option><option value="roboterverwaltung">Flottenmanagement</option><option value="auftragsverwaltung">Disposition</option></select><small>Gilt beim Öffnen ohne direkten Seitenlink.</small></label>
+          <label>Roboterdarstellung<select id="account-robot-display"><option value="icons">Icons</option><option value="images">Reale Bilder</option></select><small>Legt fest, ob Roboter als Vektor-Icons oder mit ihren Produktbildern angezeigt werden.</small></label>
           <label class="account-toggle-setting"><span><strong>Animationen reduzieren</strong><small>Bewegte Anzeigen und Übergänge reduzieren.</small></span><input id="account-reduce-motion" type="checkbox" role="switch"></label>
           <p class="account-local-note">Einstellungen gelten auf diesem Gerät und werden in diesem Browser gespeichert.</p>
           <div class="account-form-footer"><span id="account-preferences-status" role="status"></span><button class="primary" type="submit">Einstellungen speichern</button></div>

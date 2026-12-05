@@ -58,7 +58,7 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 3
 <div class="ipad" aria-label="ROBOplan iPad mit robuster Schutzhülle und Joystick-Handgriff">
   <div class="case-body" aria-hidden="true"><div class="case-brand">ROBOplan</div><div class="case-bottom-accent"></div><i class="bumper tl"></i><i class="bumper tr"></i><i class="bumper bl"></i><i class="bumper br"></i><i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i></div>
   <div class="camera" aria-hidden="true"></div><div class="side-ribs" aria-hidden="true"></div><div class="port port-usb" aria-hidden="true">♧</div><div class="port port-power" aria-hidden="true">ϟ</div>
-  <div class="bezel"><div class="screen"><iframe src="app.html?v=20261125-studie" title="ROBOplan iPad"></iframe></div></div>
+  <div class="bezel"><div class="screen"><iframe data-app-src="app.html?v=20261128-map-layout-icons8" title="ROBOplan iPad"></iframe></div></div>
   <button type="button" class="case-emergency-stop" aria-label="Touchdisplay · inaktiv" title="Touchdisplay · inaktiv" disabled onclick="releaseJoystick();sendCaseAction('stop')"><span></span></button>
   <div class="case-grip"><div class="grip-bridge" aria-hidden="true"></div><div class="grip-handle" aria-hidden="true"></div><div class="grip-head">
     <div class="case-joystick" role="slider" tabindex="0" aria-label="Joystick Fahrsteuerung" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0" aria-valuetext="neutral"><div class="joystick-stick"></div></div>
@@ -70,8 +70,9 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 3
 document.addEventListener('touchmove',event=>{
   if(event.touches.length===1&&event.cancelable)event.preventDefault();
 },{passive:false});
-function sendCaseAction(action){document.querySelector('iframe').contentWindow.postMessage({type:'roboplan-case-action',action},location.origin==='null'?'*':location.origin);}
+function sendCaseAction(action){appFrame.contentWindow.postMessage({type:'roboplan-case-action',action},location.origin==='null'?'*':location.origin);}
 const caseTouchscreen=document.querySelector('.case-emergency-stop');
+const appFrame=document.querySelector('iframe');
 function updateCaseTouchscreen(manual){
   caseTouchscreen.disabled=!manual;
   caseTouchscreen.querySelector('span').textContent=manual?'Nothalt':'';
@@ -79,15 +80,26 @@ function updateCaseTouchscreen(manual){
   caseTouchscreen.setAttribute('aria-label',label);caseTouchscreen.title=label;
 }
 window.addEventListener('message',event=>{
-  if(event.source!==document.querySelector('iframe').contentWindow||event.origin!==location.origin||event.data?.type!=='roboplan-case-state')return;
+  if(event.source!==appFrame.contentWindow||event.origin!==location.origin||event.data?.type!=='roboplan-case-state')return;
   updateCaseTouchscreen(event.data.manual===true);
 });
-document.querySelector('iframe').addEventListener('load',()=>{
+function syncFrameRouteToWrapper(){
+  const hash=appFrame.contentWindow.location.hash;
+  if(hash&&location.hash!==hash)location.hash=hash;
+}
+function syncWrapperRouteToFrame(){
+  if(appFrame.contentWindow.location.hash!==location.hash)appFrame.contentWindow.location.hash=location.hash;
+}
+appFrame.addEventListener('load',()=>{
   updateCaseTouchscreen(false);
-  document.querySelector('iframe').contentWindow.postMessage({type:'roboplan-case-state-request'},location.origin==='null'?'*':location.origin);
+  appFrame.contentWindow.addEventListener('hashchange',syncFrameRouteToWrapper);
+  syncWrapperRouteToFrame();
+  appFrame.contentWindow.postMessage({type:'roboplan-case-state-request'},location.origin==='null'?'*':location.origin);
 });
+window.addEventListener('hashchange',syncWrapperRouteToFrame);
+if(appFrame.dataset.appSrc)appFrame.src=appFrame.dataset.appSrc+location.hash;
 const joystick=document.querySelector('.case-joystick'),stick=joystick.querySelector('.joystick-stick');
-function sendDirection(direction){document.querySelector('iframe').contentWindow.postMessage({type:'roboplan-joystick',direction},location.origin==='null'?'*':location.origin);joystick.setAttribute('aria-valuetext',direction);}
+function sendDirection(direction){appFrame.contentWindow.postMessage({type:'roboplan-joystick',direction},location.origin==='null'?'*':location.origin);joystick.setAttribute('aria-valuetext',direction);}
 function releaseJoystick(){stick.style.transform='';joystick.setAttribute('aria-valuenow','0');sendDirection('neutral');}
 joystick.addEventListener('pointerdown',event=>{joystick.setPointerCapture(event.pointerId);moveJoystick(event);});
 function moveJoystick(event){if(!joystick.hasPointerCapture(event.pointerId))return;const box=joystick.getBoundingClientRect(),x=Math.max(-15,Math.min(15,event.clientX-box.left-box.width/2)),y=Math.max(-15,Math.min(15,event.clientY-box.top-box.height/2));stick.style.transform=`translate(${x}px,${y}px)`;joystick.setAttribute('aria-valuenow',String(Math.round(-y/15)));sendDirection(Math.abs(x)<4&&Math.abs(y)<4?'neutral':Math.abs(x)>Math.abs(y)?(x>0?'Rechts':'Links'):(y>0?'Rückwärts':'Vorwärts'));}

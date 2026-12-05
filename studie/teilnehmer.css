@@ -65,7 +65,7 @@
 .studie-laeuft .record-layout{height:calc(100vh - 249px)}
 
 /* KI-Assistent */
-.studie-ki{position:fixed;right:24px;top:96px;z-index:4900;width:min(420px,calc(100vw - 48px));padding:16px 18px 18px;border-radius:18px;background:#fff;border:1px solid #d5e6de;box-shadow:0 18px 44px #203b3833;color:var(--ink);animation:studie-ein .18s ease-out}
+.studie-ki{position:fixed;right:24px;top:96px;z-index:4900;width:min(420px,calc(100vw - 48px));padding:16px 18px 18px;border-radius:18px;background:#fff;border:1px solid #7F7F7F;box-shadow:0 18px 44px #203b3833;color:var(--ink);animation:studie-ein .18s ease-out}
 .studie-ki[hidden]{display:none}
 .studie-ki-kopf{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .studie-ki-name{font-weight:700;color:var(--green);font-size:15px}
@@ -95,3 +95,11 @@
 .studie-verbindung.ok{background:#5fbf95}.studie-verbindung.fehler{background:#d4583a}
 
 @media(max-width:700px){.studie-karte{padding:26px 22px}.studie-skala{gap:6px}.studie-aufgabentext{font-size:20px}}
+
+@media(min-width:700px) and (max-width:1366px){
+  .studie-marke{font-size:15px}
+  .studie-hinweis,.studie-anker,.studie-skala .studie-ka,.studie-item legend small{font-size:16px}
+  .studie-leiste,.studie-leiste button{font-size:16px}
+  .studie-ki-name{font-size:16px}
+  .studie-ki-status{font-size:17px}
+}

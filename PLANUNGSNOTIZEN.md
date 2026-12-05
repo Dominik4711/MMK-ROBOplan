@@ -66,16 +66,17 @@
 ## Arbeitsspeicher als Seite
 
 - Eigene Ansicht #arbeitsspeicher, oben „Zurück zur Disposition“; Disposition bleibt im Hauptmenü aktiv.
-- Tabelle: Fläche, Aufgabe, Dauer, Ablaufdatum, direkte Roboterzuweisung.
-- Sortierung nach Flächenname, Arbeit oder frühestem Ablaufdatum; ohne Datum am Ende. Reihenfolge des Einsatzplans bleibt durch Sortieren unverändert.
-- Ablaufdatum aus Priorität relativ zum Anlegedatum: sofort = gleicher Tag, zeitnah = 7 Tage, geplant = 28 Tage; flexibel ohne Datum.
+- Tabelle: Auftragsname, Fläche, Arbeit, Dauer, Fälligkeitsdatum und direkte Roboterzuweisung.
+- Sortierung nach Flächenname, Arbeit oder frühestem Fälligkeitsdatum; ohne Datum am Ende. Reihenfolge des Einsatzplans bleibt durch Sortieren unverändert.
+- Bei der Erstellung sind Betrieb/Kunde und Auftragsname anpassbar; der Standardkunde ist „Hof Grünpark“, der Auftragsname wird aus Fläche und Arbeit vorgeschlagen.
+- Das Fälligkeitsdatum wird anhand der Priorität vorgeschlagen (sofort = gleicher Tag, zeitnah = 7 Tage, geplant = 28 Tage), kann manuell angepasst werden und wird fest am Auftrag gespeichert. „Flexibel“ bleibt ohne Vorschlag; ein Datum kann dennoch manuell eingetragen werden.
 
 ## Gemeinsame Aufgabenübersicht
 
 - Detailseite #aufgabe-ID aus Arbeitsspeicher (Name, Arbeit oder Zeile), Zeitblock und Robotereinsatzliste erreichbar.
 - Zurück führt zur vorherigen Seite; zuvor geöffnete Roboterdetails werden wieder geöffnet.
 - Feldkarte mit Spuren und Vorgewende; alternative Anfahrtskarte. Bei nicht disponierten Aufgaben ist die Hofanfahrt ausdrücklich ein Beispiel.
-- Alle gespeicherten Parameter, Priorität, Anlage-/Ablaufdatum sowie Roboter-, Geräte- und Zeitangaben sichtbar; nicht festgelegte Angaben werden so benannt.
+- Alle gespeicherten Parameter, Betrieb/Kunde, Auftragsname, Priorität, Anlage-/Fälligkeitsdatum sowie Roboter-, Geräte- und Zeitangaben sichtbar; nicht festgelegte Angaben werden so benannt.
 
 ## Modelle und Tiefen im Flottenmanagement
 

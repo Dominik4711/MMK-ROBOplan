@@ -36,10 +36,12 @@ Stand: 26.11.2026. Aus dem Low-Fidelity-Prototyp ist ein High-Fidelity-Prototyp 
 
 | Persona | Sieht in der App | Aufgaben |
 | --- | --- | --- |
-| P-001 Moderne Betriebsleiterin | alles | T-001, T-002, T-003, UC 1, UC 2, UC 3, UC 4 Wetter |
-| P-002 Erfahrener Landwirt | alles außer Benutzerverwaltung | T-003, UC 1, UC 4 Wetter, UC 4 Befehl, UC 5 |
-| P-003 Unerfahrene Hilfskraft | nur Übersicht und Roboter | T-001, T-003, UC 5 |
-| P-004 Lohnunternehmer | alles außer Benutzerverwaltung | T-002, UC 1, UC 3 |
+| P-001 Moderne Betriebsleiterin | alle Bereiche inklusive Verwaltung (Flächen- und Roboterdaten) und Benutzerverwaltung | T-001, T-002, T-003, UC 1, UC 2, UC 3, UC 4 Wetter |
+| P-002 Erfahrener Landwirt | alle Bereiche außer Benutzerverwaltung; Verwaltung mit Flächen- und Roboterdaten | T-003, UC 1, UC 4 Wetter, UC 4 Befehl, UC 5 |
+| P-003 Unerfahrene Hilfskraft | nur Übersicht und Roboter; kein Zugriff auf Verwaltung | T-001, T-003, UC 5 |
+| P-004 Lohnunternehmer | alle Bereiche außer Benutzerverwaltung; Verwaltung nur mit Roboterdaten | T-002, UC 1, UC 3 |
+
+Die Rollensteuerung dient dem Prototyp-Test und blendet Bereiche im Browser ein oder aus; sie ist keine serverseitige Sicherheitsgrenze.
 
 Aufgabentexte, Erfolgskriterien und eine Liste, was der Prototyp aus den Use Cases noch nicht abbildet, stehen in [TESTLEITFADEN.md](TESTLEITFADEN.md#3-personas-und-aufgaben). Aufgaben, Fragebogen und KI-Vorlagen ändert ihr in [studie/konfiguration.js](studie/konfiguration.js). Das geht ohne Programmierkenntnisse, die Datei ist kommentiert.
 
@@ -60,13 +62,19 @@ Aufgabentexte, Erfolgskriterien und eine Liste, was der Prototyp aus den Use Cas
 - **„Demo“- und „simuliert“-Hinweise entfernt.** Auf dem iPad sollen die Testpersonen ein echtes Produkt vor sich haben, zum Beispiel beim KI-Assistenten, bei der Planübernahme und auf der Kontoseite.
 - **Kopfzeile auf iPad-Breite korrigiert.** Bei 1180–1194 px im Querformat hat das ROBOplan-Logo den Menüpunkt „Disposition“ verdeckt.
 - **Fahrzeuge auf dem Hof lassen sich jetzt manuell bedienen.** Das wird für UC 5 (Gerätewechsel, Unterlenker heben) gebraucht. Vorher war die manuelle Steuerung nur auf dem Feld möglich.
+- **Texte auf dem iPad sind besser lesbar.** Kleine Beschriftungen haben auf Tablet-Bildschirmen eine Mindestgröße, und zurückhaltende Hilfstexte sind kontrastreicher.
+- **Hintergründe und Karten sind besser unterscheidbar.** Die Seitenfläche ist stärker abgesetzt, die Kopfzeile erhält einen eigenen Flächenton und Kartenrahmen sind auf allen Bereichen deutlicher.
+- **Kopfzeile und multimodaler Assistent sind klarer.** Die Kopfzeile benötigt weniger Höhe, ohne die mindestens 44 px hohen Menüpunkte zu verkleinern. Roboterstatus und Uhrzeit stehen auf eigenen Flächen; der KI-Assistent ist als Spracheingabe hervorgehoben.
+- **Betriebs- und Maschinenkennzahlen sind unter „Verwaltung“ gebündelt.** Die Betriebsleitung und Landwirte sehen Flächenleistung, Ertrag und Roboterdaten. Lohnunternehmen sehen dort ausschließlich Verbrauch, Ausfallquote, Stillstand und Wartungsstatus ihrer Roboter. Die Kennzahlen sind Beispieldaten ohne Verbindung zu realen Maschinen.
+- **Navigation ist gleichmäßig verteilt.** Alle fünf Menüpunkte passen sich gleich breit an den verfügbaren Platz an. Der aktive Reiter nutzt wieder die vorherige farbige Flächenhervorhebung statt eines zusätzlichen starken Rahmens.
+- **Roboterkacheln auf der Übersicht sind klarer strukturiert.** Anbaugerät, Zustand, Einsatzort, Fortschritt und Restzeit sind geordnet; die Minikarte bleibt rechts, und Auswahl sowie „Weitere Infos“ sind besser erkennbar.
 - **`bootstrap.js` lädt den Testmodus bei `?studie=1` nach.** Ohne diesen Parameter verhält sich die App wie vorher, auch die Offline-Datei `ROBOplan-Export.html`. Die beiden Exportdateien sind neu erzeugt.
 
 ## Aufbau der App
 
-- `index.html`: Startseite mit iPad-Rahmen.
+- `index.html`: Startseite mit iPad-Rahmen; die gewählte Seite bleibt beim Neuladen erhalten.
 - `app.html`: gemeinsame Grunddatei mit Navigation und Dialog.
-- `pages/`: HTML-Inhalte der vier Unterseiten.
+- `pages/`: HTML-Inhalte der App-Seiten, darunter die Kennzahlenansicht `verwaltung.html`.
 - `styles.css`: gemeinsames Layout und Gestaltung.
 - `bootstrap.js`: lädt die Unterseiten über den Webserver.
 - `app.js`: gemeinsame Daten, Karten, Navigation und Interaktionen.

@@ -1,22 +1,50 @@
 <section id="roboterverwaltung" class="fleet-page" hidden aria-label="Flottenmanagement">
-  <div class="fleet-page-heading"><h1>Flottenmanagement</h1><p>Alle Roboter und Anbaugeräte · Eintrag für weitere Informationen aufklappen</p></div>
-    <section class="panel fleet-machine-panel fleet-accordion-panel" aria-label="Maschinenliste">
-      <div class="fleet-machine-panel-heading search-heading"><div class="fleet-list-heading-title"><h2>Maschinen</h2><span id="fleet-machine-count" class="tiny search-heading-count"></span></div><div class="inline-search" role="search" aria-label="Maschinen suchen"><input id="fleet-search" type="search" aria-label="Maschinen suchen" placeholder="Name, ID oder Status …" oninput="filterFleetList()" aria-controls="fleet-robots fleet-implements" autocomplete="off" hidden onkeydown="if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setInlineSearch('fleet-search',false,true)}"><button id="fleet-search-toggle" type="button" class="inline-search-toggle" aria-label="Maschinen suchen" title="Maschinen suchen" aria-expanded="false" aria-controls="fleet-search" onclick="toggleInlineSearch('fleet-search')"><svg class="search-open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><svg class="search-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
-      <p id="fleet-search-results" class="list-search-results" role="status" hidden></p>
-      <p id="fleet-search-empty" class="list-search-empty" hidden>Keine passenden Roboter oder Geräte gefunden.</p>
-      <div class="fleet-sections">
-        <section class="fleet-section" data-group-label="Roboter">
-          <div class="fleet-group-heading"><h3>Roboter</h3><span>6 Fahrzeuge</span></div>
-          <div id="fleet-robots" class="fleet-machine-items"></div>
-        </section>
-        <div id="fleet-implements" class="fleet-equipment-groups"></div>
-      </div>
+  <header class="fleet-page-header">
+    <div class="fleet-page-heading"><h1>Flottenmanagement</h1><p>Alle Roboter und Anbaugeräte · Eintrag für weitere Informationen aufklappen</p></div>
+    <div class="fleet-toolbar">
+      <div class="inline-search search-heading" role="search" aria-label="Maschinen suchen"><input id="fleet-search" type="search" aria-label="Maschinen suchen" placeholder="Name, ID, Status oder Standort …" oninput="filterFleetList()" aria-controls="fleet-robots fleet-implements" autocomplete="off" hidden onkeydown="if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setInlineSearch('fleet-search',false,true)}"><button id="fleet-search-toggle" type="button" class="inline-search-toggle" aria-label="Maschinen suchen" title="Maschinen suchen" aria-expanded="false" aria-controls="fleet-search" onclick="toggleInlineSearch('fleet-search')"><svg class="search-open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><svg class="search-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <button type="button" id="fleet-filter-trigger" class="fleet-filter-trigger" aria-label="Flotte filtern" title="Flotte filtern" aria-haspopup="dialog" aria-pressed="false" onclick="openFleetFilterDialog()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.5 7.5v5L10.5 20v-7.5Z"/></svg></button>
+      <button type="button" id="fleet-ai-button" class="overview-plan-suggest" onclick="openFleetAnalysis()">✧ KI-Analyse</button>
+    </div>
+  </header>
+  <aside class="fleet-section-nav" aria-label="Flottenbereiche">
+    <button type="button" class="fleet-section-button is-active" data-fleet-section="fleet-robot-section" aria-label="Roboter" title="Roboter" aria-current="location" onclick="focusFleetSection('fleet-robot-section')"><span aria-hidden="true">▣</span><span>Roboter</span></button>
+    <button type="button" class="fleet-section-button" data-fleet-section="fleet-implement-section" aria-label="Anbaugeräte" title="Anbaugeräte" onclick="focusFleetSection('fleet-implement-section')"><span aria-hidden="true">⚒</span><span>Anbaugeräte</span></button>
+  </aside>
+  <div class="fleet-content">
+    <p id="fleet-machine-count" class="fleet-machine-count"></p>
+    <p id="fleet-search-results" class="list-search-results" role="status" hidden></p>
+    <p id="fleet-search-empty" class="list-search-empty" hidden>Keine passenden Roboter oder Geräte gefunden.</p>
+    <section id="fleet-robot-section" class="fleet-category" aria-labelledby="fleet-robot-heading">
+      <div class="fleet-category-heading"><h2 id="fleet-robot-heading">Roboter</h2><span>6 Fahrzeuge</span></div>
+      <div id="fleet-robots" class="fleet-machine-items"></div>
     </section>
+    <section id="fleet-implement-section" class="fleet-category" aria-labelledby="fleet-implement-heading">
+      <div class="fleet-category-heading"><h2 id="fleet-implement-heading">Anbaugeräte</h2><span>10 Geräte</span></div>
+      <div id="fleet-implements" class="fleet-equipment-groups"></div>
+    </section>
+  </div>
 </section>
+
+<dialog id="fleet-filter-dialog" class="fleet-filter-dialog" aria-labelledby="fleet-filter-dialog-title">
+  <div class="fleet-filter-dialog-heading"><h2 id="fleet-filter-dialog-title">Flotte filtern</h2><button type="button" aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
+  <div id="fleet-filter-dialog-content" class="fleet-filter-dialog-content"></div>
+  <div class="fleet-filter-dialog-actions"><button type="button" class="fleet-filter-cancel" onclick="document.getElementById('fleet-filter-dialog').close()">Abbrechen</button><button type="button" class="fleet-filter-apply" onclick="confirmFleetFilters()">Anwenden</button></div>
+</dialog>
+<dialog id="fleet-analysis-dialog" class="management-dialog management-analysis-dialog fleet-analysis-dialog" aria-labelledby="fleet-analysis-title">
+  <div class="management-dialog-heading">
+    <div><span class="management-dialog-eyebrow">Auswertung aus den angezeigten Flottendaten</span><h2 id="fleet-analysis-title">KI-Analyse</h2></div>
+    <button type="button" class="management-dialog-close" aria-label="Dialog schließen" onclick="closeFleetAnalysis()">×</button>
+  </div>
+  <p id="fleet-analysis-summary"></p>
+  <h3>Empfohlene nächste Schritte</h3>
+  <ul id="fleet-analysis-recommendations" class="management-analysis-recommendations"></ul>
+  <div class="fleet-analysis-actions"><a class="fleet-dispatch-link" href="#auftragsverwaltung" onclick="closeFleetAnalysis()">Disposition öffnen →</a></div>
+</dialog>
 
 <section id="roboterdetail" class="robot-profile-page robot-dashboard" hidden aria-label="Roboterseite">
   <div class="robot-dashboard-toolbar"><button class="robot-back" onclick="robotProfileBack()">← Flottenmanagement</button></div>
-  <section class="panel robot-summary-panel robot-plan-link" role="link" tabindex="0" aria-label="Nächste Aufträge dieses Roboters öffnen" onclick="openRobotPlan()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRobotPlan()}"><div class="robot-summary-identity"><div class="robot-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="8" width="14" height="12" rx="3"/><path d="M12 8V4M9 3h6M2 12v5m20-5v5M8 13h2m4 0h2M9 17h6"/></svg></div><div><span id="robot-profile-id" class="tiny"></span><h1 id="robot-profile-name"></h1><div class="robot-summary-sub"><span id="robot-profile-status"></span><span id="robot-profile-location"></span></div></div></div><div class="robot-summary-energy"><span id="robot-energy-label">Batterie</span><div><span class="battery"><i><b id="robot-energy-fill"></b></i></span><strong id="robot-energy-value"></strong></div></div><div class="robot-summary-progress"><div id="robot-profile-ring" class="ring"><strong id="robot-profile-progress"></strong></div><span>Aufgabe erledigt</span></div><div class="robot-summary-time"><span>Verbleibende Zeit</span><strong id="robot-profile-time"></strong><small id="robot-profile-tool"></small></div></section>
+  <section class="panel robot-summary-panel robot-plan-link" role="link" tabindex="0" aria-label="Nächste Aufträge dieses Roboters öffnen" onclick="openRobotPlan()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRobotPlan()}"><div class="robot-summary-identity"><div class="robot-summary-icon" id="robot-summary-icon" aria-hidden="true"></div><div><span id="robot-profile-id" class="tiny"></span><h1 id="robot-profile-name"></h1><div class="robot-summary-sub"><span id="robot-profile-status"></span><span id="robot-profile-location"></span></div></div></div><div class="robot-summary-energy"><span id="robot-energy-label">Batterie</span><div><span class="battery"><i><b id="robot-energy-fill"></b></i></span><strong id="robot-energy-value"></strong></div></div><div class="robot-summary-progress"><div id="robot-profile-ring" class="ring"><strong id="robot-profile-progress"></strong></div><span>Aufgabe erledigt</span></div><div class="robot-summary-time"><span>Verbleibende Zeit</span><strong id="robot-profile-time"></strong><small id="robot-profile-finish-time" hidden></small><small id="robot-profile-tool"></small><small id="robot-profile-task"></small></div></section>
   <div class="robot-dashboard-grid">
     <section class="panel robot-camera-panel robot-tile" data-tile="camera"><div class="robot-panel-heading"><h2>Kameravorschau</h2><button class="robot-tile-toggle" aria-expanded="false" aria-label="Kamera vergrößern" onclick="toggleRobotTile('camera')">⛶</button></div><div class="robot-camera-pair"><div class="robot-camera-main"><div id="robot-camera-view" class="robot-camera-view"></div><div class="robot-camera-switch" role="group" aria-label="Kamerarichtung"><button type="button" data-camera="front" aria-pressed="true" onclick="setRobotCamera('front')">Vorne</button><button type="button" data-camera="left" aria-pressed="false" onclick="setRobotCamera('left')">Links</button><button type="button" data-camera="rear" aria-pressed="false" onclick="setRobotCamera('rear')">Hinten</button><button type="button" data-camera="right" aria-pressed="false" onclick="setRobotCamera('right')">Rechts</button></div></div><div id="robot-camera-360" class="robot-camera-view robot-camera-surround"></div></div></section>
     <section class="panel robot-location-panel robot-tile" data-tile="location"><div class="robot-panel-heading"><h2>Standort</h2><span id="robot-map-location"></span><button class="robot-tile-toggle" aria-expanded="false" aria-label="Standort vergrößern" onclick="toggleRobotTile('location')">⛶</button></div><div id="robot-profile-map" class="map"></div></section>

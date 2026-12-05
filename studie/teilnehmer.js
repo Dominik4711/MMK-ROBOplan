@@ -220,6 +220,24 @@
     document.querySelectorAll('nav a[data-page]').forEach(a => { a.style.display = alles || rechte.includes(a.dataset.page) ? '' : 'none'; });
     document.querySelectorAll('[data-account-tab="benutzerverwaltung"]').forEach(a => { a.style.display = alles || rechte.includes('benutzerverwaltung') ? '' : 'none'; });
     document.querySelectorAll('#home [data-plan-suggestion]').forEach(b => { b.style.display = alles || rechte.includes('auftragsverwaltung') ? '' : 'none'; });
+    const management = document.getElementById('verwaltung');
+    if (!management) throw new Error('Die Verwaltungsseite ist nicht geladen.');
+    const audience = alles ? 'farm-and-machines' : r.managementAudience || 'none';
+    const showFarm = ['farm', 'farm-and-machines'].includes(audience);
+    const showMachines = ['machines', 'farm-and-machines'].includes(audience);
+    const farmResults = management.querySelector('#management-farm-results');
+    const machineResults = management.querySelector('#management-machine-results');
+    const farmNavigation = management.querySelector('[data-management-section="management-farm-results"]');
+    const machineNavigation = management.querySelector('[data-management-section="management-machine-results"]');
+    if (!farmResults || !machineResults || !farmNavigation || !machineNavigation) throw new Error('Die rollenbezogenen Kennzahlen fehlen.');
+    farmResults.hidden = !showFarm;
+    machineResults.hidden = !showMachines;
+    farmNavigation.hidden = !showFarm;
+    machineNavigation.hidden = !showMachines;
+    const machineOnly = audience === 'machines';
+    management.querySelector('#management-title').textContent = audience === 'none' ? 'Bereich nicht freigegeben' : machineOnly ? 'Maschinenkennzahlen' : 'Verwaltung von Wirtschaftlichkeit und Roboterflotte';
+    management.querySelector('#management-subtitle').textContent = audience === 'none' ? 'Für diese Rolle ist die Verwaltung nicht verfügbar.' : machineOnly ? 'Verbrauch, Ausfallquote und Wartungsbedarf Ihrer Maschinen.' : 'Tages-, Wochen- und Jahresanalyse von Flächenleistung, Ertrag und Einsatzbereitschaft Ihrer Roboter im Überblick';
+    document.documentElement.classList.remove('study-role-pending');
   }
   function zugriffPruefen() {
     if (!sitzung || sitzung.rollenrechte === false || !['laeuft', 'intro'].includes(sitzung.phase)) return;

@@ -20,12 +20,13 @@
 window.STUDIE_KONFIG = {
   titel: 'ROBOplan · Nutzertest',
 
-  // Personas aus den Requirements. rechte = sichtbare Hauptbereiche der App.
+  // Personas aus den Requirements. rechte = sichtbare Hauptbereiche;
+  // managementAudience steuert, welche Kennzahlen in der Verwaltung sichtbar sind.
   rollen: {
-    p001: {label: 'P-001 Moderne Betriebsleiterin', person: 'Lena Hofmann', rechte: ['home', 'ackerschlagskarte', 'roboterverwaltung', 'auftragsverwaltung', 'benutzerverwaltung'], start: '#home'},
-    p002: {label: 'P-002 Erfahrener Landwirt', person: 'Heinrich Brandt', rechte: ['home', 'ackerschlagskarte', 'roboterverwaltung', 'auftragsverwaltung'], start: '#home'},
-    p003: {label: 'P-003 Unerfahrene Hilfskraft', person: 'Tim Krüger', rechte: ['home', 'roboterverwaltung'], start: '#home'},
-    p004: {label: 'P-004 Lohnunternehmer', person: 'Karl Wiesner', rechte: ['home', 'ackerschlagskarte', 'roboterverwaltung', 'auftragsverwaltung'], start: '#home'}
+    p001: {label: 'P-001 Moderne Betriebsleiterin', person: 'Lena Hofmann', rechte: ['home', 'ackerschlagskarte', 'roboterverwaltung', 'auftragsverwaltung', 'verwaltung', 'benutzerverwaltung'], managementAudience: 'farm-and-machines', start: '#home'},
+    p002: {label: 'P-002 Erfahrener Landwirt', person: 'Heinrich Brandt', rechte: ['home', 'ackerschlagskarte', 'roboterverwaltung', 'auftragsverwaltung', 'verwaltung'], managementAudience: 'farm-and-machines', start: '#home'},
+    p003: {label: 'P-003 Unerfahrene Hilfskraft', person: 'Tim Krüger', rechte: ['home', 'roboterverwaltung'], managementAudience: 'none', start: '#home'},
+    p004: {label: 'P-004 Lohnunternehmer', person: 'Karl Wiesner', rechte: ['home', 'ackerschlagskarte', 'roboterverwaltung', 'auftragsverwaltung', 'verwaltung'], managementAudience: 'machines', start: '#home'}
   },
 
   // Vorschläge für die Teilnehmergruppe (tatsächlicher Hintergrund der Testperson).

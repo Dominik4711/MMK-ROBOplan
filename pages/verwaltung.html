@@ -1,0 +1,305 @@
+<section id="verwaltung" class="management-page" hidden aria-labelledby="management-title">
+  <header class="management-page-header">
+    <div class="management-heading">
+      <div>
+        <h1 id="management-title">Verwaltung von Wirtschaftlichkeit und Roboterflotte</h1>
+        <p id="management-subtitle">Tages-, Wochen- und Jahresanalyse von Flächenleistung, Ertrag und Einsatzbereitschaft Ihrer Roboter im Überblick</p>
+      </div>
+    </div>
+
+    <div class="management-toolbar">
+      <!--<label class="management-period-select-label" for="management-period-select">Auswertung-->
+        <select id="management-period-select" aria-controls="management-results" onchange="setManagementPeriod(this.value)">
+          <option value="day">Tagesauswertung</option>
+          <option value="week">Wochenauswertung</option>
+          <option value="year">Jahresauswertung</option>
+        </select>
+      <!--</label>-->
+      <button type="button" id="management-ai-button" class="overview-plan-suggest" onclick="openManagementAnalysis()">✧ KI-Analyse</button>
+      <p id="management-period-caption" aria-live="polite">Tagesauswertung · Sa., 28. November 2026</p>
+    </div>
+  </header>
+  <aside class="management-section-nav" aria-label="Verwaltungsbereiche">
+    <button type="button" class="management-section-button is-active" data-management-section="management-farm-results" aria-label="Wirtschaftlichkeit und Flächenleistung" title="Wirtschaftlichkeit und Flächenleistung" aria-current="location" onclick="focusManagementSection('management-farm-results')">
+      <span aria-hidden="true">▤</span><span>Flächenleistung</span>
+    </button>
+    <button type="button" class="management-section-button" data-management-section="management-machine-results" aria-label="Roboterflotte" title="Roboterflotte" onclick="focusManagementSection('management-machine-results')">
+      <span aria-hidden="true">⚙</span><span>Roboterflotte</span>
+    </button>
+  </aside>
+  <div class="management-content">
+  <section id="management-results" aria-label="Wirtschaftlichkeit und Roboterflotte">
+    <section id="management-farm-results" aria-label="Flächen- und Betriebskennzahlen">
+      <div class="management-farm-heading">
+        <h2>Wirtschaftlichkeit und Flächenleistung</h2>
+      </div>
+    <p id="management-insight" class="management-insight" role="status">Heute wurden 26,4 ha bewirtschaftet. Der Spritverbrauch liegt 10,5 % unter dem Tagesmittel.</p>
+
+    <div class="management-kpis" role="group" aria-label="Wichtige Kennzahlen">
+      <article class="management-kpi" data-management-metric="area" data-management-detail-key="area" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="management-detail-dialog">
+        <div class="management-kpi-heading"><h2>Bewirtschaftete Fläche</h2></div>
+        <strong data-value>26,4 ha</strong>
+        <p class="management-comparison" data-comparison>+10 % zum Tagesziel</p>
+        <p class="management-note" data-note>5 Schläge fertig · 2 in Arbeit</p>
+      </article>
+      <article class="management-kpi" data-management-metric="yield" data-management-detail-key="yield" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="management-detail-dialog">
+        <div class="management-kpi-heading"><h2>Ertrag pro Fläche</h2></div>
+        <strong data-value>7,6 t/ha</strong>
+        <p class="management-comparison" data-comparison>+4,1 % gegenüber 2025</p>
+        <p class="management-note" data-note>Weizen · Ernte 2026</p>
+      </article>
+      <article class="management-kpi" data-management-metric="contribution" data-management-detail-key="contribution" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="management-detail-dialog">
+        <div class="management-kpi-heading"><h2>Deckungsbeitrag</h2></div>
+        <strong data-value>312 €/ha</strong>
+        <p class="management-comparison" data-comparison>+4,7 % gegenüber 2025</p>
+        <p class="management-note" data-note>Nach variablen Kosten</p>
+      </article>
+      <article class="management-kpi" data-management-metric="revenue" data-management-detail-key="revenue" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="management-detail-dialog">
+        <div class="management-kpi-heading"><h2>Umsatz / Erlös</h2></div>
+        <strong data-value>410 €/ha</strong>
+        <p class="management-comparison" data-comparison>+5,1 % gegenüber 2025</p>
+        <p class="management-note" data-note>Ernteerlös je Hektar</p>
+      </article>
+      <article class="management-kpi" data-management-metric="costs" data-management-detail-key="costs" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="management-detail-dialog">
+        <div class="management-kpi-heading"><h2>Kosten</h2></div>
+        <strong data-value>98 €/ha</strong>
+        <p class="management-comparison" data-comparison>−2,0 % gegenüber 2025</p>
+        <p class="management-note" data-note>Maschinen-, Direkt- und sonstige Kosten</p>
+      </article>
+      <article class="management-kpi" data-management-metric="orders" data-management-detail-key="orders" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="management-detail-dialog">
+        <div class="management-kpi-heading"><h2>Aufträge</h2></div>
+        <strong data-value>3 offen · 5 erledigt</strong>
+        <p class="management-comparison" data-comparison>5 Aufträge abgeschlossen</p>
+        <p class="management-note" data-note>2 Aufträge noch in Arbeit</p>
+      </article>
+    </div>
+
+    <section class="panel management-panel management-yield-panel" aria-labelledby="management-yield-title">
+      <div class="management-panel-heading">
+        <div>
+          <h2 id="management-yield-title">Ertrag und Umsatz im Jahresvergleich</h2>
+          <p id="management-yield-description">Weizen · Ertrag pro Hektar</p>
+        </div>
+        <div class="management-chart-filters">
+          <label for="management-crop-select">Frucht
+            <select id="management-crop-select" onchange="renderManagementYieldChart()">
+              <option value="wheat">Weizen</option>
+              <option value="maize">Mais</option>
+              <option value="rapeseed">Raps</option>
+              <option value="sugarbeet">Zuckerrüben</option>
+              <option value="barley">Gerste</option>
+            </select>
+          </label>
+          <label for="management-chart-measure">Kennwert
+            <select id="management-chart-measure" onchange="renderManagementYieldChart()">
+              <option value="yield">Ertrag</option>
+              <option value="revenue">Umsatz</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="management-yield-chart" class="management-yield-chart" role="img" aria-label="Ertragswerte im Jahresvergleich"></div>
+      <p id="management-yield-note" class="management-panel-note"></p>
+      <div class="management-navigation">
+        <a class="management-link" href="#ackerschlagskarte">Zu den Ackerschlägen →</a>
+        <a class="management-link" href="#auftragsverwaltung">Zur Disposition →</a>
+      </div>
+    </section>
+    </section>
+
+    <section id="management-machine-results" aria-labelledby="management-machines-title">
+      <div class="management-machine-heading">
+        <div>
+          <h2 id="management-machines-title">Roboterflotte im Überblick</h2>
+          <p>Verbrauch, Fehler, Wartungen und Ausfälle im gewählten Zeitraum</p>
+        </div>
+        <span class="management-demo-note">6 Roboter in der Auswertung</span>
+      </div>
+
+      <div class="management-kpis" role="group" aria-label="Kennzahlen der Roboterflotte">
+        <article class="management-kpi" data-management-metric="robotFuel" data-management-detail-key="robotFuel" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="management-detail-dialog">
+          <div class="management-kpi-heading"><h2>Roboter-Spritverbrauch</h2></div>
+          <strong data-value>42 L</strong>
+          <p class="management-comparison" data-comparison>−7 % zum Tagesmittel</p>
+          <p class="management-note" data-note>6 Roboter · 1,7 L je Betriebsstunde</p>
+        </article>
+        <article class="management-kpi" data-management-metric="outageRate" data-management-detail-key="outageRate" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="management-detail-dialog">
+          <div class="management-kpi-heading"><h2>Ausfallquote</h2></div>
+          <strong data-value>2,9 %</strong>
+          <p class="management-comparison" data-comparison>Unter dem Warnwert</p>
+          <p class="management-note" data-note>Roboter 1 · Festgefahren</p>
+        </article>
+        <article class="management-kpi" data-management-metric="robotDowntime" data-management-detail-key="robotDowntime" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="management-detail-dialog">
+          <div class="management-kpi-heading"><h2>Ungeplanter Stillstand</h2></div>
+          <strong data-value>45 min</strong>
+          <p class="management-comparison" data-comparison>2 Roboter hatten Unterbrechungen</p>
+          <p class="management-note" data-note>Längste Unterbrechung: 20 min</p>
+        </article>
+        <article class="management-kpi" data-management-metric="robotMaintenance" data-management-detail-key="robotMaintenance" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="management-detail-dialog">
+          <div class="management-kpi-heading"><h2>Durchgeführte Wartungen</h2></div>
+          <strong data-value>1</strong>
+          <p class="management-comparison" data-comparison>Wartung im gewählten Zeitraum</p>
+          <p class="management-note" data-note>Abgeschlossene Servicearbeiten</p>
+        </article>
+        <article class="management-kpi" data-management-metric="robotErrors" data-management-detail-key="robotErrors" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="management-detail-dialog">
+          <div class="management-kpi-heading"><h2>Aufgetretene Fehler</h2></div>
+          <strong data-value>2</strong>
+          <p class="management-comparison" data-comparison>Fehlermeldungen im Zeitraum</p>
+          <p class="management-note" data-note>Roboter 1 · Festgefahren</p>
+        </article>
+        <article class="management-kpi" data-management-metric="robotOutages" data-management-detail-key="robotOutages" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="management-detail-dialog">
+          <div class="management-kpi-heading"><h2>Roboterausfälle (Anz.)</h2></div>
+          <strong data-value>1</strong>
+          <p class="management-comparison" data-comparison>Ausfälle im gewählten Zeitraum</p>
+          <p class="management-note" data-note>Roboter 1 · Festgefahren</p>
+        </article>
+      </div>
+
+      <section class="panel management-panel management-utilization-panel" aria-labelledby="management-utilization-title">
+        <div class="management-panel-heading">
+          <div>
+            <h2 id="management-utilization-title">Flottenauslastung</h2>
+            <p>Gesamtauslastung und Anteil je Roboter im gewählten Zeitraum</p>
+          </div>
+          <span class="management-chart-unit">Auslastung</span>
+        </div>
+        <div id="management-utilization-chart" class="management-utilization-chart" role="img" aria-label="Auslastung der gesamten Flotte und der sechs Roboter">
+          <div class="management-utilization-row management-utilization-overall" data-management-utilization="overall">
+            <span>Gesamt</span><div class="management-utilization-track"><i style="width:82%"></i></div><strong data-value>82 %</strong>
+          </div>
+          <div class="management-utilization-row" data-management-utilization="1">
+            <span>AgBot · 1</span><div class="management-utilization-track"><i style="width:72%"></i></div><strong data-value>72 %</strong>
+          </div>
+          <div class="management-utilization-row" data-management-utilization="2">
+            <span>FarmDroid · 1</span><div class="management-utilization-track"><i style="width:86%"></i></div><strong data-value>86 %</strong>
+          </div>
+          <div class="management-utilization-row" data-management-utilization="3">
+            <span>FarmDroid · 2</span><div class="management-utilization-track"><i style="width:91%"></i></div><strong data-value>91 %</strong>
+          </div>
+          <div class="management-utilization-row" data-management-utilization="4">
+            <span>AgBot · 2</span><div class="management-utilization-track"><i style="width:67%"></i></div><strong data-value>67 %</strong>
+          </div>
+          <div class="management-utilization-row" data-management-utilization="5">
+            <span>JD 6R 215</span><div class="management-utilization-track"><i style="width:78%"></i></div><strong data-value>78 %</strong>
+          </div>
+          <div class="management-utilization-row" data-management-utilization="6">
+            <span>ARION 640</span><div class="management-utilization-track"><i style="width:98%"></i></div><strong data-value>98 %</strong>
+          </div>
+        </div>
+        <p class="management-panel-note">Zielwert: mindestens 75 % Auslastung.</p>
+        <div class="management-navigation">
+          <a class="management-link" href="#roboterverwaltung">Zum Flottenmanagement →</a>
+        </div>
+      </section>
+
+      <section class="panel management-panel management-robot-panel" aria-labelledby="management-robot-list-title">
+        <div class="management-panel-heading">
+          <div>
+            <h2 id="management-robot-list-title">Maschinenstatus und nächste Wartung</h2>
+            <p>Verbrauch und Stillstand im gewählten Zeitraum</p>
+          </div>
+          <span class="management-chart-unit">Tages-/Wochenwerte</span>
+        </div>
+        <div class="management-robot-list" role="list" aria-label="Kennzahlen der einzelnen Roboter">
+          <article class="management-robot-card" role="listitem" data-management-metric="robotAgbot1">
+            <div class="management-robot-card-heading">
+              <div><h3>AgBot · 1</h3><span class="management-robot-state management-robot-state-error">Ausfall · Festgefahren</span></div>
+              <p class="management-robot-service"><strong>Maßnahme</strong><span>Unterstützung nötig</span></p>
+            </div>
+            <dl class="management-robot-facts">
+              <div><dt>Betriebszeit</dt><dd data-runtime>6 h 30 min</dd></div>
+              <div><dt>Kraftstoff</dt><dd data-fuel>12 L</dd></div>
+              <div><dt>Stillstand</dt><dd data-downtime>0 min</dd></div>
+            </dl>
+          </article>
+          <article class="management-robot-card management-robot-due" role="listitem" data-management-metric="robotAgbot2">
+            <div class="management-robot-card-heading">
+              <div><h3>AgBot · 2</h3><span class="management-robot-state management-robot-state-warning">Wartung bald</span></div>
+              <p class="management-robot-service"><strong>Wartung</strong><span>in 4 Betriebsstunden</span></p>
+            </div>
+            <dl class="management-robot-facts">
+              <div><dt>Betriebszeit</dt><dd data-runtime>6 h 15 min</dd></div>
+              <div><dt>Kraftstoff</dt><dd data-fuel>11 L</dd></div>
+              <div><dt>Stillstand</dt><dd data-downtime>20 min</dd></div>
+            </dl>
+          </article>
+          <article class="management-robot-card" role="listitem" data-management-metric="robotFarmDroid1">
+            <div class="management-robot-card-heading">
+              <div><h3>FarmDroid · 1</h3><span class="management-robot-state">Einsatzbereit</span></div>
+              <p class="management-robot-service"><strong>Wartung</strong><span>in 18 Betriebsstunden</span></p>
+            </div>
+            <dl class="management-robot-facts">
+              <div><dt>Betriebszeit</dt><dd data-runtime>6 h 25 min</dd></div>
+              <div><dt>Kraftstoff</dt><dd data-fuel>9 L</dd></div>
+              <div><dt>Stillstand</dt><dd data-downtime>10 min</dd></div>
+            </dl>
+          </article>
+          <article class="management-robot-card" role="listitem" data-management-metric="robotFarmDroid2">
+            <div class="management-robot-card-heading">
+              <div><h3>FarmDroid · 2</h3><span class="management-robot-state">Einsatzbereit</span></div>
+              <p class="management-robot-service"><strong>Wartung</strong><span>in 32 Betriebsstunden</span></p>
+            </div>
+            <dl class="management-robot-facts">
+              <div><dt>Betriebszeit</dt><dd data-runtime>6 h 10 min</dd></div>
+              <div><dt>Kraftstoff</dt><dd data-fuel>10 L</dd></div>
+              <div><dt>Stillstand</dt><dd data-downtime>15 min</dd></div>
+            </dl>
+          </article>
+          <article class="management-robot-card" role="listitem" data-management-metric="robotJohnDeere">
+            <div class="management-robot-card-heading">
+              <div><h3>JD 6R 215</h3><span class="management-robot-state">Einsatzbereit</span></div>
+              <p class="management-robot-service"><strong>Wartung</strong><span>in 26 Betriebsstunden</span></p>
+            </div>
+            <dl class="management-robot-facts">
+              <div><dt>Betriebszeit</dt><dd data-runtime>6 h 20 min</dd></div>
+              <div><dt>Kraftstoff</dt><dd data-fuel>14 L</dd></div>
+              <div><dt>Stillstand</dt><dd data-downtime>0 min</dd></div>
+            </dl>
+          </article>
+          <article class="management-robot-card" role="listitem" data-management-metric="robotClaas">
+            <div class="management-robot-card-heading">
+              <div><h3>ARION 640</h3><span class="management-robot-state">Einsatzbereit</span></div>
+              <p class="management-robot-service"><strong>Wartung</strong><span>in 32 Betriebsstunden</span></p>
+            </div>
+            <dl class="management-robot-facts">
+              <div><dt>Betriebszeit</dt><dd data-runtime>6 h 35 min</dd></div>
+              <div><dt>Kraftstoff</dt><dd data-fuel>15 L</dd></div>
+              <div><dt>Stillstand</dt><dd data-downtime>0 min</dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <p class="management-footnote">Alle Kennzahlen einschließlich Roboterverbrauch, Stillstand und Wartung sind Beispieldaten und noch nicht mit realen Betriebs- oder Maschinendaten verbunden.</p>
+  </section>
+  <dialog id="management-detail-dialog" class="management-dialog" aria-labelledby="management-detail-title">
+    <div class="management-dialog-heading">
+      <div><span class="management-dialog-eyebrow">Kennzahlenverlauf</span><h2 id="management-detail-title"></h2></div>
+      <button type="button" class="management-dialog-close" aria-label="Dialog schließen" onclick="closeManagementDialogs()">×</button>
+    </div>
+    <p id="management-detail-description"></p>
+    <div id="management-detail-chart" class="management-detail-chart" role="img"></div>
+    <p id="management-detail-caption" class="management-dialog-note"></p>
+    <div id="management-detail-actions" class="management-dialog-actions"></div>
+  </dialog>
+
+  <dialog id="management-analysis-dialog" class="management-dialog management-analysis-dialog" aria-labelledby="management-analysis-title">
+    <div class="management-dialog-heading">
+      <div><span class="management-dialog-eyebrow">Auswertung aus den angezeigten Beispieldaten</span><h2 id="management-analysis-title">KI-Analyse</h2></div>
+      <button type="button" class="management-dialog-close" aria-label="Dialog schließen" onclick="closeManagementDialogs()">×</button>
+    </div>
+    <p id="management-analysis-summary"></p>
+    <h3>Empfohlene nächste Schritte</h3>
+    <ul class="management-analysis-recommendations">
+      <li><span>Roboter 1 sichern und die Störung „Festgefahren“ prüfen.</span><a href="#roboter-1" onclick="closeManagementDialogs()">Roboter öffnen ↗</a></li>
+      <li><span>Den Ölfilterwechsel für AgBot 2 vor dem nächsten Einsatz einplanen.</span><a href="#roboter-4" onclick="closeManagementDialogs()">Wartung öffnen ↗</a></li>
+      <li><span>Ertrag und Auftragslage der betroffenen Schläge abgleichen.</span><a href="#ackerschlagskarte" onclick="closeManagementDialogs()">Ackerschläge öffnen ↗</a></li>
+    </ul>
+    <div class="management-dialog-actions">
+      <a class="management-link" href="#auftragsverwaltung" onclick="closeManagementDialogs()">Disposition öffnen →</a>
+      <a class="management-link" href="#roboterverwaltung" onclick="closeManagementDialogs()">Flotte öffnen →</a>
+    </div>
+  </dialog>
+  </div>
+</section>
