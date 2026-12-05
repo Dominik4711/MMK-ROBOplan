@@ -24,8 +24,8 @@ Stand: 26.11.2026. Aus dem Low-Fidelity-Prototyp ist ein High-Fidelity-Prototyp 
 4. Im iPad-Fenster die Einwilligung bestätigen, **Los geht’s** und dann **Aufgabe starten**.
 5. Ein paar Dinge ausprobieren:
    - In der App herumklicken und in der Testleitung zusehen, wie sich Ansicht, Zähler und Ereignisliste aktualisieren.
-   - Im iPad-Fenster auf **KI-Assistent** tippen. In der Testleitung wird „Testperson spricht …“ rot. Rechts eine Vorlage mit **▶** senden.
-   - Bei Aufgabe *UC 4 Wetterwarnung* die Vorlage „🔔 Starkregen“ senden und auf dem iPad eine der drei Optionen antippen.
+   - Im iPad-Fenster auf **KI-Assistent** tippen. In der Testleitung wird rechts „Testperson spricht …“ rot. Eine Vorlage anklicken oder die Zifferntaste drücken, um sie zu senden. Die Wizard-Seite gibt es auch einzeln unter http://localhost:8000/wizard, etwa für einen zweiten Laptop.
+   - Bei Aufgabe *UC 4 Wetterwarnung* kommt die Starkregen-Meldung nach 20 s von selbst. Im Wizard läuft der Countdown, mit **Jetzt** geht es sofort. Auf dem iPad eine Option antippen: Die passende Antwort des Roboters folgt automatisch.
    - Eine Aufgabe in der Testleitung bewerten (Erfolg, Mit Hilfe oder Gescheitert), auf dem iPad **Fertig** tippen und die SEQ-Frage beantworten.
 6. Zum Schluss den Fragebogen durchklicken und unter http://localhost:8000/auswertung das Ergebnis ansehen.
 7. Die eigene Probesitzung in der Auswertung bei **Ausschließen** anhaken, damit sie nicht in die echten Ergebnisse eingeht.
@@ -50,7 +50,8 @@ Aufgabentexte, Erfolgskriterien und eine Liste, was der Prototyp aus den Use Cas
 | [server.py](server.py) | Kleiner Webserver: liefert die App aus, steuert den Testablauf, speichert die Daten in `studien-daten/` und exportiert CSV-Dateien |
 | [studie/konfiguration.js](studie/konfiguration.js) | Personas, Aufgaben, Erfolgskriterien, Fragebogen, Vorlagen für den KI-Assistenten |
 | [studie/teilnehmer.js](studie/teilnehmer.js), [studie/teilnehmer.css](studie/teilnehmer.css) | Testmodus auf dem iPad: Aufgabenkarten, Aufgabenleiste unten, Protokollierung, KI-Fenster, Fragebogen. Wird nur mit `app.html?studie=1` geladen |
-| [studie/testleitung.html](studie/testleitung.html), [studie/leitung.js](studie/leitung.js) | Konsole für die Testleitung: Ablauf, Live-Beobachtung, Notizen, Bewertung, KI-Steuerung |
+| [studie/testleitung.html](studie/testleitung.html), [studie/leitung.js](studie/leitung.js) | Konsole für die Testleitung: Ablauf, Live-Beobachtung, Notizen, Bewertung; KI-Steuerung als eingebettete Wizard-Seite |
+| [studie/wizard.html](studie/wizard.html), [studie/wizard.js](studie/wizard.js) | Wizard-Seite für den simulierten KI-Assistenten (`/wizard`): Vorlagen der laufenden Aufgabe mit Tastenkürzeln, automatische Folgeantworten, zeitgesteuerte Meldungen, Live-Zustand des iPads |
 | [studie/auswertung.html](studie/auswertung.html) | Ergebnisse nach Aufgabe und Persona, SUS, NASA-TLX, Konzeptfragen, Freitexte, CSV-Export |
 | [TESTLEITFADEN.md](TESTLEITFADEN.md) | Anleitung für die Testdurchführung |
 | [.gitignore](.gitignore) | Hält die Testdaten (`studien-daten/`) aus Git heraus |

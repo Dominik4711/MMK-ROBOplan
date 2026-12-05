@@ -8,7 +8,8 @@ Mit diesem Aufbau prüfen wir, ob die verschiedenen Nutzerrollen ihre Use Cases 
 | --- | --- | --- |
 | Laptop (Server) | `python3 server.py` im Projektordner starten | Testleitung |
 | iPad | `http://<IP-des-Laptops>:8000/ipad` | Testperson |
-| Laptop | `http://localhost:8000/testleitung` | Testleitung (Ablauf und KI-Assistent) |
+| Laptop | `http://localhost:8000/testleitung` | Testleitung (Ablauf, KI-Assistent eingebettet) |
+| Zweiter Laptop (optional) | `http://<IP>:8000/wizard` | Person, die den KI-Assistenten spielt |
 | Laptop / zweiter Rechner | `http://<IP>:8000/auswertung` | Auswertung |
 
 Die IP-Adresse wird beim Start des Servers angezeigt. iPad und Laptop müssen im selben WLAN sein. Im Hochschul-WLAN (eduroam) sind Geräte oft voneinander abgeschirmt. Nutzt dann einen eigenen Router oder einen Hotspot. Benötigt wird nur Python 3, es gibt keine weiteren Abhängigkeiten.
@@ -80,26 +81,41 @@ Die Konsole zeigt zu jeder Aufgabe den Bezug zu Use Case, Anforderung und Bedarf
 
 ## 4. KI-Assistent und Robotermeldungen (Wizard of Oz)
 
-Vorlagen mit 🔔 sind **Push-Meldungen eines Roboters**. Sie erscheinen ohne vorherige Frage der Testperson, mit Absender, Signalton und Antwort-Buttons. Die Vorlagen sind nach Aufgaben gruppiert. Die Abläufe:
+Der Assistent wird über die **Wizard-Seite** gesteuert. Es gibt sie auf zwei Wegen:
 
-- **UC 4 Wetterwarnung:** Etwa 20 Sekunden nach dem Start die Meldung „Starkregen“ senden. Antwortet die Testperson per Button, ist die Aktion bereits ausgeführt. Dann nur noch die passende Bestätigung schicken. Bei „Abbrechen“ zuerst die Rückfrage senden, denn ein Abbruch muss bestätigt werden. Kommt nach etwa 60 Sekunden keine Reaktion, „Vorsorglich pausiert“ senden.
-- **UC 4 Spontaner Befehl:** Der Roboter wiederholt den Wert und lässt ihn bestätigen. Danach folgt die Meldung „Erledigt“. Werte über 10 cm lehnt er mit Nennung des erlaubten Bereichs ab. Der Bereich ist ein Testwert.
-- **UC 2:** Den Vorschlag mit Begründung senden. Will die Testperson in der falschen Reihenfolge planen, die Konfliktwarnung senden.
+- **Eigenes Fenster:** `http://<IP>:8000/wizard`, am besten auf einem zweiten Laptop. Eine Person moderiert, die andere spielt den Assistenten.
+- **Eingebettet:** als rechte Spalte der Testleitung, wenn ihr zu zweit an einem Laptop testet oder allein moderiert.
 
-### Bedienung des Assistenten
+Beide Ansichten zeigen denselben Stand. Was eine Person sendet, sieht die andere sofort.
 
+### Aufbau der Wizard-Seite
 
-Tippt die Testperson auf **KI-Assistent**, erscheint auf dem iPad „Ich höre zu …“. In der Konsole leuchtet gleichzeitig **„Testperson spricht …“** rot. Die Testleitung hört im Raum mit. Es wird kein Mikrofon aufgenommen.
+- **Mikrofonstatus oben links:** Rot bedeutet „Testperson spricht …“, gelb „wartet auf Antwort“, jeweils mit Sekundenzähler. Die Testleitung hört im Raum mit, es wird kein Mikrofon aufgenommen.
+- **Vorlagen:** Die Vorlagen der **laufenden Aufgabe** stehen oben und sind nummeriert, darunter die allgemeinen. Alle anderen sind eingeklappt. Ein **Klick sendet sofort**, **✎** übernimmt die Vorlage zum Bearbeiten, mit Absender und Buttons.
+- **Automatischer Ablauf:** zeigt geplante Meldungen mit Countdown und gesendete Folgeantworten. Jede geplante Meldung lässt sich mit **Jetzt** sofort senden oder **abbrechen**.
+- **Zustand auf dem iPad:** Status, Ort, Fortschritt und Hubwerk aller Roboter, offene und neu angelegte Aufträge und der Planstatus. Er wird live aktualisiert, sodass Antworten auch nach Änderungen der Testperson stimmen.
+- **Verlauf:** alle Nachrichten und Reaktionen mit Quelle (Assistent, Zeitplan, Folgeantwort, Testperson).
 
-1. Optional in **„Was hat die Testperson gesagt?“** eintragen. Das ist das Transkript für die Auswertung.
-2. Bei Bedarf **„Einen Moment …“** senden. Das iPad zeigt dann eine Denkanimation.
-3. Eine Antwort eintippen oder eine **Vorlage** anklicken. Ein Klick übernimmt die Vorlage zum Bearbeiten, **▶** sendet sie sofort.
-4. Optional eine **Aktion** anhängen, zum Beispiel eine Seite oder einen Roboter öffnen, die Aufgabenplanung für ein Feld starten oder einen KI-Vorschlag erzeugen:
-   - *als Button anbieten*: Die Testperson entscheidet selbst, ob sie die Aktion ausführt. Das ist aufschlussreich für die Frage, wie sehr sie dem Assistenten vertraut.
-   - *direkt ausführen*: Der Assistent handelt selbst.
-5. **Senden**. Die Antwort erscheint auf dem iPad und wird vorgelesen, wenn „Vorlesen“ aktiviert ist.
+### Tastenkürzel
 
-Antwortet ruhig und knapp, möglichst gleich bei allen Testpersonen. Fragen außerhalb des Konzepts beantwortet ihr mit „Dabei kann ich dir leider noch nicht helfen.“ Die Vorlagen orientieren sich an den Daten der App: Wetter, festgefahrener AgBot · 1, FarmDroid · 1 mit 32 % Fortschritt und noch 2 h 10 min Laufzeit.
+Sie gelten, solange kein Eingabefeld ausgewählt ist. Die Übersicht öffnet sich über den Knopf **⌨ Kürzel**.
+
+| Taste | Wirkung |
+| --- | --- |
+| `1` … `9`, `0` | Nummerierte Vorlage sofort senden |
+| `Leertaste` | „Einen Moment …“: Denkanimation auf dem iPad |
+| `Enter` | Vorgeschlagene Folgeantwort senden |
+| `Esc` | Antwort auf dem iPad ausblenden bzw. Eingabefeld verlassen |
+| `T` / `A` | In „Was hat die Testperson gesagt?“ bzw. „Eigene Antwort“ springen |
+| `⌘`/`Strg` + `Enter` | Eigene Antwort senden (im Textfeld) |
+
+### Folgeantworten und Zeitplan
+
+- **Folgeantworten:** Antwort-Buttons kennen ihre passende Antwort. Tippt die Testperson zum Beispiel „Abbrechen“, kommt automatisch die Rückfrage, nach „Pausieren“ die Bestätigung. Mit **„Folgeantworten automatisch senden“** (Verzögerung einstellbar, Standard 1,5 s) läuft das ohne Zutun. Ist der Haken aus, erscheint die Folgeantwort als **Vorschlag**, den ihr mit `Enter` sendet oder verwerft.
+- **Zeitplan:** Bei *UC 4 Wetterwarnung* kommt die Starkregen-Meldung automatisch 20 s nach Aufgabenstart. Reagiert die Testperson danach 60 s lang nicht, folgt automatisch „vorsorglich pausiert“. Sobald sie reagiert, entfällt diese Meldung. Sendet ihr eine geplante Vorlage vorher von Hand, wird die geplante nicht noch einmal geschickt.
+- **Antwort per Sprache:** Antwortet die Testperson nicht per Button, sondern spricht, sendet ihr die passende Bestätigung selbst. Sie steht oben unter „Für diese Aufgabe“.
+
+Antwortet ruhig und knapp, möglichst gleich bei allen Testpersonen. Fragen außerhalb des Konzepts beantwortet ihr mit „Dabei kann ich dir leider noch nicht helfen.“ (Taste für „Allgemein“). Die Vorlagen orientieren sich an den Daten der App: Wetter, festgefahrener AgBot · 1, FarmDroid · 1 mit 32 % Fortschritt und noch 2 h 10 min Laufzeit. Vorlagen, Folgeantworten und Zeitplan pflegt ihr in [studie/konfiguration.js](studie/konfiguration.js) (Felder `aufgaben`, `folge`, `zeitplan`).
 
 ## 5. Was gemessen wird
 
