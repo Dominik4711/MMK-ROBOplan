@@ -10,7 +10,7 @@ const TASTEN = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 if (new URLSearchParams(location.search).has('eingebettet')) document.body.classList.add('eingebettet');
 
 let sitzung = null, ereignisse = [], geplant = [], einstellung = {autoFolge: true, verzoegerungMs: 1500, vorlesen: true};
-let zustand = null, zustandZeit = 0, vorschlag = null, nummeriert = [], bearbeitet = null;
+let zustand = null, zustandZeit = 0, vorschlag = null, nummeriert = [], bearbeitet = null, welt = {wetter: 'normal', roboter: {}};
 
 async function post(url, body) {
   try {
@@ -172,7 +172,7 @@ function renderZustand() {
   if (!zustand) { $('zustand-roboter').innerHTML = '<tr><td colspan="5">Noch keine Daten vom iPad.</td></tr>'; return; }
   $('zustand-ansicht').textContent = 'Ansicht: ' + (zustand.ansicht || '–');
   $('zustand-zeit').textContent = zustandZeit ? '· Stand ' + uhr(zustandZeit) : '';
-  $('zustand-roboter').innerHTML = zustand.roboter.map(r => `<tr class="${r.warnung}"><td><b>${esc(r.name)}</b></td><td>${esc(r.status)}</td><td>${esc(r.ort)}</td><td class="n">${r.fortschritt == null ? '–' : r.fortschritt + ' %'}</td><td class="n">${r.hubwerk == null ? '–' : r.hubwerk + ' %'}</td></tr>`).join('');
+  $('zustand-roboter').innerHTML = zustand.roboter.map(r => `<tr class="${r.warnung}"><td><b>${esc(r.name)}</b>${r.traeger ? `<br><small>${esc(r.geraet)}</small>` : ''}</td><td>${esc(r.status)}${r.restMin != null && r.fortschritt < 100 ? `<br><small>noch ${r.restMin} min</small>` : ''}</td><td>${esc(r.ort)}</td><td class="n">${r.fortschritt == null ? '–' : r.fortschritt + ' %'}</td><td class="n">${r.hubwerk == null ? '–' : r.hubwerk + ' %'}</td></tr>`).join('');
   $('zustand-plan').innerHTML = `Einsatzplan: <b>${zustand.plan.uebernommen ? 'übernommen' : 'Entwurf'}</b>${zustand.plan.vorschlagAktiv ? ' · KI-Vorschlag aktiv' : ''}`;
   const wichtig = zustand.auftraege.filter(t => !t.fahrzeug || t.neu);
   $('zustand-auftraege').innerHTML = wichtig.map(t => `<li>${t.neu ? '<span class="neu">neu</span> ' : ''}${esc(t.arbeit)} · ${esc(t.feld)} · ${esc(t.prioritaet)} · ${t.fahrzeug ? esc(t.fahrzeug) : '<i>nicht zugeteilt</i>'}</li>`).join('') || '<li>Alle Aufträge zugeteilt.</li>';
@@ -183,6 +183,87 @@ function renderVerlauf() {
   const wer = k => k.art.startsWith('testleitung-') ? (k.art === 'testleitung-transkript' ? 'Gesagt' : k.quelle === 'zeitplan' ? 'Zeitplan' : k.quelle === 'folge' ? 'Folgeantwort' : 'Assistent') : 'Testperson';
   const was = k => ({'ki-start': 'startet Spracheingabe', 'ki-stop': 'beendet Spracheingabe', 'ki-aktion': 'tippt „' + (k.text || k.aktion) + '“', 'testleitung-denkt': '„Einen Moment …“', 'testleitung-ausblenden': 'ausgeblendet'}[k.art] || k.text);
   $('ki-verlauf').innerHTML = (sitzung?.ki || []).slice(-60).reverse().map(k => `<li><time>${uhr(k.zeit)}</time><span class="wer">${wer(k)}:</span>${esc(was(k))}</li>`).join('');
+}
+
+// ------------------------------------------------------------ Oberfläche steuern (Szenario und Hilfen)
+const ROBOTER = Object.entries(K.roboterNamen || {}).map(([id, name]) => ({id: Number(id), name}));
+const STOERUNG_TEXT = {festgefahren: 'festgefahren', hindernis: 'Hindernis', verbindung: 'keine Verbindung', akku: 'Akku/Tank fast leer', saatgut: 'Saatgut fast leer', keine: 'Störung behoben'};
+const ORT_TEXT = {hofplatz: 'Hofplatz', maschinenhalle: 'Maschinenhalle', werkstatt: 'Werkstatt', hofausfahrt: 'Hofausfahrt'};
+const optionen = (liste, wert = x => x.id, text = x => x.name) => liste.map(x => `<option value="${esc(wert(x))}">${esc(text(x))}</option>`).join('');
+async function steuern(befehl, daten = {}) {
+  const res = await fetch('/api/steuerung', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({befehl, ...daten})});
+  if (!res.ok) { const f = await res.json().catch(() => ({})); $('hilfe-status').textContent = 'Nicht ausgeführt: ' + (f.fehler || res.status); }
+  return res.ok;
+}
+function steuerungAuswahlFuellen() {
+  $('st-roboter').innerHTML = optionen(ROBOTER);
+  $('vb-feld').innerHTML = optionen(Object.entries(K.felder || {}).map(([id, name]) => ({id, name})));
+  const gruppen = [...new Set((K.hervorhebenZiele || []).map(z => z.gruppe))];
+  $('hv-ziel').innerHTML = gruppen.map(g => `<optgroup label="${esc(g)}">${optionen(K.hervorhebenZiele.filter(z => z.gruppe === g), z => z.id, z => z.label)}</optgroup>`).join('');
+  steuerungZustandFuellen();
+}
+// Auswahllisten, die vom Live-Zustand abhängen (Fahrzeuge auf dem Hof, laufende Aufträge, Geräte).
+function steuerungZustandFuellen() {
+  const merken = id => $(id).value, setzen = (id, wert) => { if ([...$(id).options].some(o => o.value === wert)) $(id).value = wert; };
+  const rob = zustand?.roboter || [];
+  const hof = rob.length ? rob.filter(r => r.fortschritt == null) : ROBOTER.filter(r => [5, 6].includes(r.id));
+  const laufend = rob.filter(r => r.fortschritt != null && r.fortschritt < 100);
+  const traeger = rob.length ? rob.filter(r => r.traeger) : ROBOTER.filter(r => [1, 4, 5, 6].includes(r.id));
+  const a = merken('st-hof-roboter'), b = merken('st-fertig-roboter'), c = merken('st-geraet-roboter'), d = merken('st-geraet');
+  $('st-hof-roboter').innerHTML = optionen(hof);
+  $('st-fertig-roboter').innerHTML = optionen(laufend, r => r.id, r => `${r.name} (${r.fortschritt} %)`);
+  $('st-geraet-roboter').innerHTML = optionen(traeger);
+  $('st-geraet').innerHTML = '<option value="">Gerät abbauen</option>' + optionen(zustand?.geraete || [], g => g.id, g => g.name + (g.traeger ? ` (an ${K.roboterNamen[g.traeger]})` : '')) + '<option value="standard">Ausgangszustand</option>';
+  setzen('st-hof-roboter', a); setzen('st-fertig-roboter', b); setzen('st-geraet-roboter', c); setzen('st-geraet', d);
+}
+function renderWelt() {
+  document.querySelectorAll('[data-wetter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wetter === (welt.wetter || 'normal'))));
+  const teile = [];
+  if (welt.wetter === 'unwetter') teile.push('Unwetterwarnung');
+  Object.entries(welt.roboter || {}).forEach(([id, o]) => {
+    const n = K.roboterNamen[id] || 'Roboter ' + id, t = [];
+    if (o.stoerung) t.push(STOERUNG_TEXT[o.stoerung] || o.stoerung);
+    if (o.fortschritt != null) t.push(o.fortschritt + ' %');
+    if (o.ort) t.push(ORT_TEXT[o.ort] || o.ort);
+    if ('geraet' in o) t.push(o.geraet ? (zustand?.geraete?.find(g => g.id === o.geraet)?.name || o.geraet) : 'Gerät abgebaut');
+    if (t.length) teile.push(`${n}: ${t.join(', ')}`);
+  });
+  $('st-welt').textContent = teile.length ? teile.join(' · ') : 'Ausgangszustand';
+}
+// Zeit vorspulen: Fortschritt laufender, nicht gestörter Aufträge aus Restzeit und Fortschritt hochrechnen.
+function vorspulen(minuten) {
+  const werte = {};
+  (zustand?.roboter || []).forEach(r => {
+    if (r.fortschritt == null || r.fortschritt >= 100 || r.restMin == null || r.warnung === 'fehler' || ['Pause · Manuell', 'Gestoppt'].includes(r.status)) return;
+    const proProzent = r.restMin / Math.max(1, 100 - r.fortschritt), rest = Math.max(0, r.restMin - minuten);
+    werte[r.id] = {fortschritt: rest === 0 ? 100 : Math.round(100 - rest / proProzent), restMin: rest};
+  });
+  if (!Object.keys(werte).length) { $('hilfe-status').textContent = 'Kein laufender Auftrag, der vorankommen kann.'; return; }
+  steuern('fortschritt', {werte, minuten});
+}
+$('st-ausloesen').onclick = () => steuern('stoerung', {roboter: Number($('st-roboter').value), art: $('st-art').value});
+document.querySelectorAll('[data-wetter]').forEach(b => { b.onclick = () => steuern('wetter', {art: b.dataset.wetter}); });
+document.querySelectorAll('[data-vorspulen]').forEach(b => { b.onclick = () => vorspulen(Number(b.dataset.vorspulen)); });
+$('st-fertig').onclick = () => { const id = $('st-fertig-roboter').value; if (id) steuern('fortschritt', {werte: {[id]: {fortschritt: 100, restMin: 0}}, minuten: 'fertig'}); };
+$('st-fahren').onclick = () => { if ($('st-hof-roboter').value) steuern('position', {roboter: Number($('st-hof-roboter').value), ort: $('st-ort').value}); };
+$('st-anbauen').onclick = () => steuern('geraet', {roboter: Number($('st-geraet-roboter').value), geraet: $('st-geraet').value});
+$('st-zuruecksetzen').onclick = () => { if (confirm('Szenario auf den Ausgangszustand zurücksetzen?')) steuern('welt-zuruecksetzen'); };
+$('hv-zeigen').onclick = () => {
+  if (sitzung?.phase !== 'laeuft') { $('hilfe-status').textContent = 'Hilfen wirken nur während einer laufenden Aufgabe.'; return; }
+  steuern('hervorheben', {ziel: $('hv-ziel').value, text: $('hv-text').value.trim(), navigieren: $('hv-navigieren').checked}).then(ok => { if (ok) $('hilfe-status').textContent = 'Hervorhebung gesendet …'; });
+};
+$('vb-los').onclick = async () => {
+  if (sitzung?.phase !== 'laeuft') { $('hilfe-status').textContent = 'Hilfen wirken nur während einer laufenden Aufgabe.'; return; }
+  const feld = Number($('vb-feld').value);
+  const ok = await steuern('vorbereiten', {feld, arbeit: $('vb-arbeit').value, prioritaet: $('vb-prio').value});
+  if (ok && $('vb-ansage').checked) post('/api/ki', {art: 'antwort', text: `Ich habe den Auftrag für „${K.felder[feld]}“ vorbereitet. Bitte prüfe ihn und übertrage ihn in den Aufgabenspeicher.`});
+  if (ok) $('hilfe-status').textContent = 'Planung für ' + K.felder[feld] + ' vorausgefüllt.';
+};
+// Rückmeldung des iPads zu Hilfen
+function hilfeRueckmeldung(e) {
+  if (e.typ === 'wizard-ausgefuehrt') $('hilfe-status').textContent = e.ok ? `Auf dem iPad ausgeführt (${e.ziel}).` : `Nicht ausgeführt: ${e.grund} (${e.ziel}).`;
+  if (e.typ === 'hervorhebung-ende') $('hilfe-status').textContent = `Hervorhebung beendet: ${e.grund}.`;
+  if (e.typ === 'vorbereitet-gespeichert') $('hilfe-status').textContent = 'Testperson hat die vorbereitete Planung übertragen.';
 }
 
 function renderAlles() { renderKopf(); renderVorlagen(); renderMikro(); renderVorschlag(); renderGeplant(); renderZustand(); renderVerlauf(); renderEinstellung(); }
@@ -207,12 +288,13 @@ function verbinden() {
     $('ipad-status').textContent = g.ipad ? 'iPad verbunden' : 'iPad nicht verbunden';
     $('ipad-status').className = 'geraet' + (g.ipad ? ' ok' : '');
   });
-  es.addEventListener('live', e => { ereignisse.push(...JSON.parse(e.data)); if (ereignisse.length > 4000) ereignisse = ereignisse.slice(-3000); renderMikro(); });
+  es.addEventListener('live', e => { const neu = JSON.parse(e.data); ereignisse.push(...neu); neu.forEach(hilfeRueckmeldung); if (ereignisse.length > 4000) ereignisse = ereignisse.slice(-3000); renderMikro(); });
+  es.addEventListener('welt', e => { welt = JSON.parse(e.data) || {wetter: 'normal', roboter: {}}; renderWelt(); });
   es.addEventListener('ki-protokoll', e => { if (sitzung) { sitzung.ki.push(JSON.parse(e.data)); renderVerlauf(); } });
   es.addEventListener('wizard', e => { einstellung = JSON.parse(e.data); renderEinstellung(); });
   es.addEventListener('geplant', e => { geplant = JSON.parse(e.data) || []; renderGeplant(); });
   es.addEventListener('vorschlag', e => { vorschlag = JSON.parse(e.data); renderVorschlag(); });
-  es.addEventListener('zustand', e => { zustand = JSON.parse(e.data); zustandZeit = Date.now(); renderZustand(); });
+  es.addEventListener('zustand', e => { zustand = JSON.parse(e.data); zustandZeit = Date.now(); renderZustand(); steuerungZustandFuellen(); renderWelt(); });
   es.onerror = () => { $('ipad-status').textContent = 'Server nicht erreichbar'; $('ipad-status').className = 'geraet'; };
 }
 // Countdown und Wartezeit sekündlich aktualisieren
@@ -220,5 +302,7 @@ setInterval(() => {
   renderMikro();
   document.querySelectorAll('[data-faellig]').forEach(el => { el.textContent = 'in ' + Math.max(0, Math.ceil((Number(el.dataset.faellig) - Date.now()) / 1000)) + ' s'; });
 }, 500);
+steuerungAuswahlFuellen();
 renderAlles();
+renderWelt();
 verbinden();

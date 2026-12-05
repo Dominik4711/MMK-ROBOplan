@@ -115,6 +115,27 @@ Sie gelten, solange kein Eingabefeld ausgewählt ist. Die Übersicht öffnet sic
 - **Zeitplan:** Bei *UC 4 Wetterwarnung* kommt die Starkregen-Meldung automatisch 20 s nach Aufgabenstart. Reagiert die Testperson danach 60 s lang nicht, folgt automatisch „vorsorglich pausiert“. Sobald sie reagiert, entfällt diese Meldung. Sendet ihr eine geplante Vorlage vorher von Hand, wird die geplante nicht noch einmal geschickt.
 - **Antwort per Sprache:** Antwortet die Testperson nicht per Button, sondern spricht, sendet ihr die passende Bestätigung selbst. Sie steht oben unter „Für diese Aufgabe“.
 
+### Oberfläche steuern
+
+Die Karte **„Oberfläche steuern“** auf der Wizard-Seite verändert, was die Testperson auf dem iPad sieht. Jeder Eingriff wird mit Uhrzeit protokolliert und in der Testleitung im Ereignis-Feed als „Wizard“ angezeigt.
+
+**Szenario** verändert die simulierte Welt. Es zählt **nicht** als Hilfe.
+
+| Bereich | Wirkung auf dem iPad |
+| --- | --- |
+| Störung | Roboter wird festgefahren, erkennt ein Hindernis, verliert die Verbindung, hat wenig Akku oder Tank oder wenig Saatgut. Mit „Keine Störung“ wird sie behoben, auch die festgefahrene Störung von AgBot · 1 aus dem Ausgangszustand. Übersicht, Statusampel, Flottenliste, Roboterseite und Fehlerspeicher passen sich sofort an. |
+| Wetter | „Unwetterwarnung“ zeigt Warnhinweis, Gewitter, Stundenwerte und eine Unwetterzelle im Regenradar über „An den Pappeln“. Passt zur Starkregen-Meldung in UC 4. |
+| Zeit | „+15 min“ bzw. „+1 h“ bringt alle laufenden Aufträge voran, gestörte oder pausierte Roboter bleiben stehen. „Auftrag fertig“ setzt einen Auftrag auf 100 %. |
+| Hof | Ein Fahrzeug auf dem Hof fährt sichtbar zur Maschinenhalle, zur Werkstatt oder zur Hofausfahrt (UC 5). |
+| Gerät | Anbaugerät an- oder abbauen. Beim ARION 640 endet damit die Rüstzeit. |
+
+Das Szenario wird mit jeder Aufgabe, vor der die App zurückgesetzt wird, wieder auf den Ausgangszustand gestellt. Lädt das iPad mitten in einer Aufgabe neu, bleibt es erhalten. Wichtig: Die Vorlagen des Assistenten beschreiben den Ausgangszustand. Habt ihr das Szenario geändert, passt die Antwort mit ✎ an.
+
+**Hilfe auf dem iPad** zählt automatisch als **Hinweis**. Wird danach das Erfolgskriterium erreicht, gilt die Aufgabe als „mit Hilfe“ gelöst, sofern die Testleitung nichts anderes bewertet.
+
+- **Hervorheben:** Ein Element pulsiert orange mit kurzem Text („Hier tippen“ oder eigener Text), bis die Testperson es antippt, höchstens 9 Sekunden. Mit „vorher dorthin wechseln“ öffnet sich die passende Seite. Ist das Element nicht zu sehen, meldet der Wizard das zurück. Die Ziele stehen in `konfiguration.js` unter `hervorhebenZiele`.
+- **Planung vorausfüllen:** öffnet die Aufgabenplanung mit Feld, Arbeit und Priorität und dem Hinweis „Vom KI-Assistenten vorbereitet“. Auf Wunsch kündigt der Assistent das an. Übertragen muss die Testperson selbst, protokolliert wird, ob sie es tut.
+
 Antwortet ruhig und knapp, möglichst gleich bei allen Testpersonen. Fragen außerhalb des Konzepts beantwortet ihr mit „Dabei kann ich dir leider noch nicht helfen.“ (Taste für „Allgemein“). Die Vorlagen orientieren sich an den Daten der App: Wetter, festgefahrener AgBot · 1, FarmDroid · 1 mit 32 % Fortschritt und noch 2 h 10 min Laufzeit. Vorlagen, Folgeantworten und Zeitplan pflegt ihr in [studie/konfiguration.js](studie/konfiguration.js) (Felder `aufgaben`, `folge`, `zeitplan`).
 
 ## 5. Was gemessen wird

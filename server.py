@@ -44,6 +44,11 @@ WIZARD = {'autoFolge': True, 'verzoegerungMs': 1500, 'vorlesen': True}
 NACHRICHTEN = {}
 GEPLANT = []
 LIVE = {'zustand': None, 'zeit': None, 'vorschlag': None}
+# „Welt“ des Szenarios, vom Wizard gesteuert: Wetter und pro Roboter Störung, Fortschritt, Ort, Gerät.
+STATE['welt'] = {'wetter': 'normal', 'roboter': {}}
+STOERUNGEN = ('festgefahren', 'hindernis', 'verbindung', 'akku', 'saatgut', 'keine')
+WETTER = ('normal', 'unwetter')
+ORTE = ('hofplatz', 'maschinenhalle', 'werkstatt', 'hofausfahrt')
 PHASES = ('willkommen', 'intro', 'laeuft', 'seq', 'fragebogen', 'danke', 'beendet')
 BLOCKED = ('studien-daten', '.git', '.claude')
 
@@ -140,6 +145,8 @@ def enter_intro(s, index):
         s['phase'], s['index'] = 'fragebogen', None
     else:
         s['phase'], s['index'] = 'intro', index
+        if s['aufgaben'][index].get('zuruecksetzen', True):
+            welt_zuruecksetzen()
 
 
 def finish_running(s, ergebnis):
@@ -171,6 +178,7 @@ def apply_action(body):
              'ergebnisse': [new_result(t) for t in aufgaben], 'fragebogen': None, 'ki': [],
              'notizen': [], 'ausgeschlossen': False}
         STATE['sitzung'] = s
+        welt_zuruecksetzen()
     elif not s:
         return 409, {'fehler': 'Keine aktive Sitzung'}
     elif a == 'beginnen':
@@ -197,6 +205,7 @@ def apply_action(body):
             if not r['autoErfolg'] and r['start']:
                 r['autoErfolg'] = True
                 r['autoErfolgNachMs'] = now_ms() - r['start']
+                r['autoErfolgMitHilfe'] = r.get('eingriffeHilfe', 0) > 0
     elif a == 'metriken':
         i = body.get('index')
         if isinstance(i, int) and 0 <= i < len(s['ergebnisse']) and isinstance(body.get('metriken'), dict):
@@ -362,6 +371,102 @@ def geplant_aufraeumen():
     return geaendert
 
 
+def welt_zuruecksetzen():
+    STATE['welt'] = {'wetter': 'normal', 'roboter': {}}
+    broadcast('welt', STATE['welt'])
+
+
+def eingriff_protokollieren(befehl, details, art):
+    """Wizard-Eingriff in die Oberfläche. art: szenario (Weltzustand) oder hilfe (zählt als Hinweis)."""
+    s = STATE['sitzung']
+    if not s:
+        return
+    entry = {'zeit': now_ms(), 'index': s['index'], 'phase': s['phase'], 'befehl': befehl, 'details': details, 'art': art}
+    s.setdefault('eingriffe', []).append(entry)
+    if s['phase'] == 'laeuft' and isinstance(s['index'], int):
+        r = s['ergebnisse'][s['index']]
+        schluessel = 'eingriffeHilfe' if art == 'hilfe' else 'eingriffeSzenario'
+        r[schluessel] = r.get(schluessel, 0) + 1
+        if art == 'hilfe':
+            r['hinweise'] = r.get('hinweise', 0) + 1
+    ereignis = {'typ': 'wizard-eingriff', 'sitzung': s['id'], 'ts': entry['zeit'], 't': entry['zeit'],
+                'aufgabe': s['index'] if s['phase'] == 'laeuft' else None, 'ziel': befehl, 'art': art, 'details': details}
+    append_events(s['id'], [ereignis])
+    save_session(s)
+    push_state()
+    broadcast('live', [ereignis], 'leitung')
+
+
+def steuerung(body):
+    """Befehle der Wizard-Seite an die Oberfläche. Gibt (status, antwort) zurück."""
+    welt, befehl = STATE['welt'], body.get('befehl')
+    rid = str(body.get('roboter', ''))
+    roboter_ok = rid in ('1', '2', '3', '4', '5', '6')
+    if befehl == 'stoerung':
+        if not roboter_ok or body.get('art') not in STOERUNGEN + ('standard',):
+            return 400, {'fehler': 'Ungültige Störung'}
+        r = welt['roboter'].setdefault(rid, {})
+        if body['art'] == 'standard':
+            r.pop('stoerung', None)
+        else:
+            r['stoerung'] = body['art']
+        eingriff_protokollieren('stoerung', {'roboter': int(rid), 'art': body['art']}, 'szenario')
+    elif befehl == 'wetter':
+        if body.get('art') not in WETTER:
+            return 400, {'fehler': 'Ungültiges Wetter'}
+        welt['wetter'] = body['art']
+        eingriff_protokollieren('wetter', {'art': body['art']}, 'szenario')
+    elif befehl == 'fortschritt':
+        werte = body.get('werte')
+        if not isinstance(werte, dict):
+            return 400, {'fehler': 'Keine Werte'}
+        for k, v in werte.items():
+            if k in ('1', '2', '3', '4', '5', '6') and isinstance(v, dict):
+                p, rest = v.get('fortschritt'), v.get('restMin')
+                if isinstance(p, (int, float)) and isinstance(rest, (int, float)):
+                    welt['roboter'].setdefault(k, {}).update({'fortschritt': max(0, min(100, round(p))), 'restMin': max(0, round(rest))})
+        eingriff_protokollieren('fortschritt', {'minuten': body.get('minuten'), 'roboter': sorted(werte)}, 'szenario')
+    elif befehl == 'position':
+        if not roboter_ok or body.get('ort') not in ORTE:
+            return 400, {'fehler': 'Ungültiger Ort'}
+        welt['roboter'].setdefault(rid, {})['ort'] = body['ort']
+        eingriff_protokollieren('position', {'roboter': int(rid), 'ort': body['ort']}, 'szenario')
+    elif befehl == 'geraet':
+        geraet = str(body.get('geraet', ''))[:20]
+        if not roboter_ok:
+            return 400, {'fehler': 'Ungültiger Roboter'}
+        r = welt['roboter'].setdefault(rid, {})
+        if geraet == 'standard':
+            r.pop('geraet', None)
+        else:
+            r['geraet'] = geraet
+        eingriff_protokollieren('geraet', {'roboter': int(rid), 'geraet': geraet or 'abgebaut'}, 'szenario')
+    elif befehl == 'welt-zuruecksetzen':
+        eingriff_protokollieren('welt-zuruecksetzen', {}, 'szenario')
+        welt_zuruecksetzen()
+        return 200, STATE['welt']
+    elif befehl == 'hervorheben':
+        ziel = str(body.get('ziel', ''))[:60]
+        befehl_ipad = {'befehl': 'hervorheben', 'ziel': ziel, 'text': str(body.get('text', ''))[:80],
+                       'navigieren': bool(body.get('navigieren')), 'id': uuid.uuid4().hex}
+        eingriff_protokollieren('hervorheben', {'ziel': ziel}, 'hilfe')
+        broadcast('steuerung', befehl_ipad, 'ipad')
+        return 200, {'ok': True}
+    elif befehl == 'vorbereiten':
+        feld = body.get('feld')
+        if not isinstance(feld, int) or not 1 <= feld <= 8:
+            return 400, {'fehler': 'Ungültiges Feld'}
+        befehl_ipad = {'befehl': 'vorbereiten', 'feld': feld, 'arbeit': str(body.get('arbeit', ''))[:40],
+                       'prioritaet': str(body.get('prioritaet', ''))[:20], 'id': uuid.uuid4().hex}
+        eingriff_protokollieren('vorbereiten', {'feld': feld, 'arbeit': befehl_ipad['arbeit'], 'prioritaet': befehl_ipad['prioritaet']}, 'hilfe')
+        broadcast('steuerung', befehl_ipad, 'ipad')
+        return 200, {'ok': True}
+    else:
+        return 400, {'fehler': 'Unbekannter Befehl'}
+    broadcast('welt', welt)
+    return 200, welt
+
+
 def geplant_senden():
     s = STATE['sitzung']
     broadcast('geplant', [dict(g, payload={'text': g['payload'].get('text', ''), 'absender': g['payload'].get('absender', '')})
@@ -436,7 +541,7 @@ def final_rating(r):
     if r.get('bewertung'):
         return r['bewertung']
     if r.get('autoErfolg'):
-        return 'erfolg'
+        return 'hilfe' if r.get('autoErfolgMitHilfe') else 'erfolg'
     if r.get('ergebnis') == 'aufgegeben':
         return 'gescheitert'
     return ''
@@ -460,11 +565,12 @@ def csv_text(header, rows):
 
 
 def export_tasks():
+    extra = ['eingriffeSzenario', 'eingriffeHilfe']
     keys = ['taps', 'tapsAktiv', 'tapsOhneWirkung', 'tapsDeaktiviert', 'tapsKarte', 'wischen',
             'ansichtswechsel', 'ansichtenEindeutig', 'ruecksprunge', 'kiAnfragen', 'zugriffVerweigert', 'neuGeladen']
     header = ['sitzung', 'teilnehmer', 'gruppe', 'rolle', 'ausgeschlossen', 'nr', 'aufgabe', 'titel', 'start', 'dauer_s',
               'ergebnis_teilnehmer', 'auto_erfolg', 'auto_erfolg_nach_s', 'bewertung_testleitung', 'erfolg_final',
-              'hinweise', 'seq'] + keys + ['pfad', 'notizen']
+              'hinweise', 'seq', 'wizard_szenario', 'wizard_hilfen', 'auto_mit_hilfe'] + keys + ['pfad', 'notizen']
     rows = []
     for s in all_sessions():
         for i, r in enumerate(s.get('ergebnisse', [])):
@@ -477,7 +583,8 @@ def export_tasks():
                          num(r['dauerMs'] / 1000) if r.get('dauerMs') is not None else '',
                          r.get('ergebnis') or '', 'ja' if r.get('autoErfolg') else 'nein',
                          num(r['autoErfolgNachMs'] / 1000) if r.get('autoErfolgNachMs') is not None else '',
-                         r.get('bewertung') or '', final_rating(r), r.get('hinweise', 0), num(r.get('seq'))]
+                         r.get('bewertung') or '', final_rating(r), r.get('hinweise', 0), num(r.get('seq')),
+                         r.get('eingriffeSzenario', 0), r.get('eingriffeHilfe', 0), 'ja' if r.get('autoErfolgMitHilfe') else 'nein']
                         + [num(m.get(k)) for k in keys] + [' > '.join(m.get('pfad', [])), notes])
     return csv_text(header, rows)
 
@@ -600,7 +707,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path == '/api/status':
             with LOCK:
                 return self.send_json(200, {'sitzung': STATE['sitzung'], 'geraete': device_status(), 'wizard': WIZARD,
-                                            'zustand': LIVE['zustand'], 'vorschlag': LIVE['vorschlag']})
+                                            'zustand': LIVE['zustand'], 'vorschlag': LIVE['vorschlag'], 'welt': STATE['welt']})
         if path == '/api/sitzungen':
             return self.send_json(200, all_sessions())
         if path == '/api/ereignisse':
@@ -651,6 +758,7 @@ class Handler(SimpleHTTPRequestHandler):
             CLIENTS.append(client)
             first = 'retry: 2000\nevent: sitzung\ndata: %s\n\n' % json.dumps(STATE['sitzung'], ensure_ascii=False)
         broadcast('geraete', device_status(), 'leitung')
+        client['q'].put('event: welt\ndata: %s\n\n' % json.dumps(STATE['welt'], ensure_ascii=False))
         try:
             self.wfile.write(first.encode('utf-8'))
             self.wfile.flush()
@@ -718,6 +826,9 @@ class Handler(SimpleHTTPRequestHandler):
                 if body.get('aktion') == 'senden':
                     ki_senden(v['payload'], quelle='folge')
                 return self.send_json(200, {'ok': True})
+            if path == '/api/steuerung':
+                status, payload = steuerung(body)
+                return self.send_json(status, payload)
             if path == '/api/zustand':
                 if isinstance(body.get('zustand'), dict) and len(json.dumps(body['zustand'])) < 200000:
                     LIVE['zustand'], LIVE['zeit'] = body['zustand'], now_ms()

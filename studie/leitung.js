@@ -74,6 +74,7 @@ function renderAktuell() {
       <div class="zahl"><b>${z.ki}</b><span>KI-Anfragen</span></div>
       <div class="zahl ${z.verweigert ? 'warn' : ''}"><b>${z.verweigert}</b><span>kein Zugriff</span></div>
     </div>
+    ${r.eingriffeHilfe || r.eingriffeSzenario ? `<div class="reihe"><span class="auto">Wizard: ${r.eingriffeSzenario || 0} Szenario · ${r.eingriffeHilfe || 0} Hilfe</span></div>` : ''}
     <div class="reihe hinweise">Hinweise gegeben: <button type="button" onclick="aktion('hinweis',{index:${s.index},delta:-1})">−</button><b>${r.hinweise}</b><button type="button" onclick="aktion('hinweis',{index:${s.index},delta:1})">+ Hinweis</button></div>
     <div class="reihe bewertung">Bewertung:
       ${[['erfolg', 'Erfolg'], ['hilfe', 'Mit Hilfe'], ['gescheitert', 'Gescheitert']].map(([k, l]) => `<button type="button" class="b-${k}" aria-pressed="${r.bewertung === k}" onclick="bewerten(${s.index},'${k}')">${l}</button>`).join('')}
@@ -113,7 +114,9 @@ async function ladeEreignisse() {
 function kategorie(e) {
   if (e.typ === 'tipp' || e.typ === 'wisch') return 'tipp';
   if (e.typ === 'ansicht') return 'ansicht';
+  if (e.typ === 'aktion' && e.quelle === 'wizard') return 'ki';
   if (e.typ === 'aktion' || e.typ === 'auto-erfolg') return 'aktion';
+  if (e.typ.startsWith('wizard-') || e.typ.startsWith('hervorhebung') || e.typ === 'vorbereitet-gespeichert') return 'ki';
   if (e.typ.startsWith('ki-')) return 'ki';
   return 'sonst';
 }
@@ -122,6 +125,7 @@ function feedText(e) {
   if (e.typ === 'ansicht') return `→ <b>${esc(e.ziel)}</b>`;
   if (e.typ === 'aktion') return `<b>${esc(e.ziel)}</b>(${esc((e.args || []).join(', '))})${e.ergebnis !== undefined ? ' = ' + esc(e.ergebnis) : ''}`;
   if (e.typ === 'auto-erfolg') return '<b>Erfolgskriterium erreicht</b>';
+  if (e.typ === 'wizard-eingriff') return `<b>Wizard${e.art === 'hilfe' ? ' (Hilfe)' : ''}:</b> ${esc(e.ziel)} ${esc(Object.entries(e.details || {}).map(([k, v]) => k + ' ' + v).join(', '))}`;
   if (e.typ === 'ki-start') return '<b>Testperson startet Spracheingabe</b>';
   if (e.typ === 'ki-stop') return 'Spracheingabe beendet (' + esc(e.quelle || '') + ')';
   return esc(e.ziel || e.text || '');

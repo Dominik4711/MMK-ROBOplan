@@ -95,3 +95,14 @@
 .studie-verbindung.ok{background:#5fbf95}.studie-verbindung.fehler{background:#d4583a}
 
 @media(max-width:700px){.studie-karte{padding:26px 22px}.studie-skala{gap:6px}.studie-aufgabentext{font-size:20px}}
+
+/* Wizard: Szenario und Hilfen */
+.studie-aktiv #overview .pin{transition:left 2.4s ease-in-out,top 2.4s ease-in-out}
+.studie-aktiv #robot-profile-map svg circle{transition:cx 2.4s ease-in-out,cy 2.4s ease-in-out}
+.studie-wetterwarnung{margin:8px 0 4px;padding:8px 12px;border-radius:10px;background:#fdecea;border:1px solid #f1b8b0;color:#a3261b;font-weight:700;font-size:13px}
+.studie-zeiger{position:fixed;z-index:4950;pointer-events:none;border:4px solid #f2a51a;border-radius:14px;box-shadow:0 0 0 6px #f2a51a40;animation:studie-zeiger 1.1s ease-in-out infinite}
+.studie-zeiger-text{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;padding:6px 12px;border-radius:10px;background:#f2a51a;color:#2b1d00;font:700 15px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 4px 14px #0003}
+.studie-zeiger.unten .studie-zeiger-text{bottom:auto;top:calc(100% + 10px)}
+@keyframes studie-zeiger{0%,100%{box-shadow:0 0 0 4px #f2a51a50}50%{box-shadow:0 0 0 14px #f2a51a10}}
+@media(prefers-reduced-motion:reduce){.studie-zeiger{animation:none}.studie-aktiv #overview .pin,.studie-aktiv #robot-profile-map svg circle{transition:none}}
+.studie-vorbereitet{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#eef4fb;border:1px solid #c6d8ef;color:#21456f;font-size:14px}

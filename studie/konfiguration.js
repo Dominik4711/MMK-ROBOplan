@@ -271,6 +271,39 @@ window.STUDIE_KONFIG = {
   ]
 };
 
+// Ziele, die der Wizard auf dem iPad hervorheben kann (zählt als Hinweis).
+//   selektor  CSS-Selektor des Elements; das erste sichtbare Element wird markiert
+//   seite     optional: Seite, die vorher geöffnet wird, wenn „vorher dorthin wechseln“ aktiv ist
+//   gruppe    Überschrift in der Auswahlliste
+window.STUDIE_KONFIG.hervorhebenZiele = [
+  {id: 'nav-home', gruppe: 'Navigation', label: 'Menü: Übersicht', selektor: 'nav a[data-page="home"]'},
+  {id: 'nav-acker', gruppe: 'Navigation', label: 'Menü: Ackerschläge', selektor: 'nav a[data-page="ackerschlagskarte"]'},
+  {id: 'nav-flotte', gruppe: 'Navigation', label: 'Menü: Flottenmanagement', selektor: 'nav a[data-page="roboterverwaltung"]'},
+  {id: 'nav-dispo', gruppe: 'Navigation', label: 'Menü: Disposition', selektor: 'nav a[data-page="auftragsverwaltung"]'},
+  {id: 'ampel', gruppe: 'Navigation', label: 'Statusampel (Kopfzeile)', selektor: '#header-alerts'},
+  {id: 'ki-knopf', gruppe: 'Navigation', label: 'KI-Assistent', selektor: '#voice-assistant'},
+  {id: 'karte-r1', gruppe: 'Übersicht', label: 'Karte AgBot · 1 (Störung)', selektor: '[data-overview-robot="1"]', seite: '#home'},
+  {id: 'fortschritt-r2', gruppe: 'Übersicht', label: 'Fortschritt FarmDroid · 1', selektor: '[data-overview-robot="2"] .metrics', seite: '#home'},
+  {id: 'mehr-r1', gruppe: 'Übersicht', label: '„Mehr Infos“ AgBot · 1', selektor: '[data-overview-robot="1"] .robot-more-info', seite: '#home'},
+  {id: 'filter-fehler', gruppe: 'Übersicht', label: 'Filter „Fehler“', selektor: '#overview-alerts [data-robot-filter="error"]', seite: '#home'},
+  {id: 'pause', gruppe: 'Roboterseite', label: 'Pause / Manuell', selektor: '#robot-action-pause'},
+  {id: 'automatik', gruppe: 'Roboterseite', label: 'Automatik starten', selektor: '#robot-action-resume'},
+  {id: 'nothalt', gruppe: 'Roboterseite', label: 'Nothalt', selektor: '#robot-action-stop'},
+  {id: 'bedienung-gross', gruppe: 'Roboterseite', label: 'Bedienung vergrößern', selektor: '[data-tile="control"] .robot-tile-toggle'},
+  {id: 'hubwerk', gruppe: 'Roboterseite', label: 'Hubwerk heben', selektor: '[aria-label="Hubwerk heben"]'},
+  {id: 'fehlerspeicher', gruppe: 'Roboterseite', label: 'Fehlerspeicher', selektor: '#robot-fault-memory'},
+  {id: 'feld-muehlenkamp', gruppe: 'Ackerschläge', label: 'Feld Mühlenkamp (Liste)', selektor: '#field-card-7 summary', seite: '#ackerschlagskarte'},
+  {id: 'kartei-muehlenkamp', gruppe: 'Ackerschläge', label: 'Schlagkartei Mühlenkamp', selektor: '#field-card-7 .field-info-button', seite: '#ackerschlagskarte'},
+  {id: 'planen-muehlenkamp', gruppe: 'Ackerschläge', label: '„Aufgabe planen“ Mühlenkamp', selektor: '#field-card-7 .suggested-action button', seite: '#ackerschlagskarte'},
+  {id: 'feld-sonnenstueck', gruppe: 'Ackerschläge', label: 'Feld Sonnenstück (Liste)', selektor: '#field-card-8 summary', seite: '#ackerschlagskarte'},
+  {id: 'planer-arbeit', gruppe: 'Aufgabenplanung', label: 'Auswahl Arbeit', selektor: '#planner-operation'},
+  {id: 'planer-prioritaet', gruppe: 'Aufgabenplanung', label: 'Priorität & Zeitrahmen', selektor: '#planner-priority'},
+  {id: 'planer-speichern', gruppe: 'Aufgabenplanung', label: '„In Aufgabenspeicher übertragen“', selektor: '#planner-save-button'},
+  {id: 'ki-vorschlag', gruppe: 'Disposition', label: '„KI-Vorschlag“', selektor: '#auftragsverwaltung [data-plan-suggestion]', seite: '#auftragsverwaltung'},
+  {id: 'offene-aufgaben', gruppe: 'Disposition', label: '„Offene Aufgaben“', selektor: '.open-storage-button', seite: '#auftragsverwaltung'},
+  {id: 'plan-uebernehmen', gruppe: 'Disposition', label: '„Einsatzplan übernehmen“', selektor: '#accept-plan', seite: '#auftragsverwaltung'}
+];
+
 // Wandelt eine Vorlage (oder ihre id) in die Nachricht um, die der Server verschickt.
 // Folgeantworten der Buttons werden dabei mitgeliefert, damit der Server sie selbst senden kann.
 window.STUDIE_KONFIG.vorlagePayload = function vorlagePayload(vorlage, tiefe = 0) {
@@ -313,4 +346,6 @@ window.STUDIE_KONFIG.vorlagePayload = function vorlagePayload(vorlage, tiefe = 0
   Object.entries(felder).forEach(([id, name]) => aktionen.push({id: 'feld-planen:' + id, label: 'Aufgabe planen: ' + name, ausfuehren: () => { location.hash = 'ackerschlagskarte'; setTimeout(() => openFieldPlanner(Number(id)), 50); }}));
   aktionen.push({id: 'ki-vorschlag', label: 'KI-Vorschlag in der Disposition erstellen', ausfuehren: () => { if (!planProposalSnapshot) toggleDispatchSuggestion(true); else location.hash = 'auftragsverwaltung'; }});
   window.STUDIE_KONFIG.kiAktionen = aktionen;
+  window.STUDIE_KONFIG.felder = felder;
+  window.STUDIE_KONFIG.roboterNamen = roboter;
 })();

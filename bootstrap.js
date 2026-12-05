@@ -34,10 +34,11 @@ async function startApplication() {
     if (new URLSearchParams(location.search).has('studie')) {
       const style = document.createElement('link');
       style.rel = 'stylesheet';
-      style.href = 'studie/teilnehmer.css?v=20261125';
+      style.href = 'studie/teilnehmer.css?v=20261205';
       document.head.append(style);
-      await loadScript('studie/konfiguration.js?v=20261125');
-      await loadScript('studie/teilnehmer.js?v=20261125');
+      await loadScript('studie/konfiguration.js?v=20261205');
+      await loadScript('studie/welt.js?v=20261205');
+      await loadScript('studie/teilnehmer.js?v=20261205');
     }
   } catch (error) {
     content.textContent = 'Die Anwendung konnte nicht gestartet werden. Bitte lade die Seite erneut.';

@@ -221,6 +221,8 @@ data.forEach(r=> {
 // Beispielmeldungen: Saatgutwarnung und ein festgefahrener Roboter.
 const robotAlerts={1:{severity:'error',message:'Festgefahren'},4:{severity:'warning',message:'Saatgut fast leer'}};
 data.forEach(robot=>{
+  // Ausgangswerte für Live-Änderungen (z. B. Störung beheben im Nutzertest).
+  robot.basis={status:robot.status,time:robot.time,b:robot.b,p:robot.p,x:robot.x,y:robot.y};
   robot.alert=robotAlerts[robot.id]||null;
   if(robot.alert?.severity==='error'){robot.status='Festgefahren';robot.time='Eingriff nötig';}
 });
@@ -282,9 +284,9 @@ function robotOverviewMap(robot){
 }
 const overview=document.getElementById('overview');
 overview.insertAdjacentHTML('afterbegin',landscape(0));
-[...data].sort((a,b)=>Number(b.alert?.severity==='error')-Number(a.alert?.severity==='error')||Number(b.alert?.severity==='warning')-Number(a.alert?.severity==='warning')||a.id-b.id).forEach(r=> {
-  overview.insertAdjacentHTML('beforeend',`<button class="pin" data-map-robot="${r.id}" aria-label="${robotDisplayName(r.id)} anzeigen" style="left:${r.x}%;top:${r.y}%;--pin:${r.color}" onclick="openRobot(${r.id})">${r.id}</button>`);
-  document.getElementById('robots').insertAdjacentHTML('beforeend',`<article class="robot ${r.alert?'robot-alert-'+r.alert.severity:''}" data-overview-robot="${r.id}" tabindex="0" aria-label="${robotDisplayName(r.id)} auf der Karte anzeigen">
+// Übersicht der Roboter: Karten, Kartenpunkte und Statusampel. Wiederholt aufrufbar für Live-Änderungen.
+function overviewRobotCard(r){
+  return `<article class="robot ${r.alert?'robot-alert-'+r.alert.severity:''}" data-overview-robot="${r.id}" tabindex="0" aria-label="${robotDisplayName(r.id)} auf der Karte anzeigen">
     <div class="robothead">
     <div class="robotname">
     <span class="roboticon">▰</span>
@@ -318,12 +320,25 @@ overview.insertAdjacentHTML('afterbegin',landscape(0));
     </div>
     </div>
     <div class="map mini robot-static-map" aria-label="Standort ${robotDisplayName(r.id)} · ${r.area}">${robotOverviewMap(r)}</div>
-    </article>`)
+    </article>`;
 }
-);
-const alertCounts={error:data.filter(robot=>robot.alert?.severity==='error').length,warning:data.filter(robot=>robot.alert?.severity==='warning').length,ok:data.filter(robot=>!robot.alert).length};
-document.getElementById('header-alerts').innerHTML=[['error','Fehler'],['warning','Warnungen'],['ok','OK']].map(([kind,label])=>`<span class="fleet-alert-${kind}" title="${alertCounts[kind]} ${label}" aria-label="${alertCounts[kind]} ${label}"><i aria-hidden="true"></i><b aria-hidden="true">${alertCounts[kind]}</b></span>`).join('');
-document.getElementById('overview-alerts').innerHTML=`<button type="button" class="fleet-alert-error" data-robot-filter="error" aria-pressed="false" onclick="filterOverviewRobots('error')"><i aria-hidden="true"></i>${alertCounts.error} Fehler</button><button type="button" class="fleet-alert-warning" data-robot-filter="warning" aria-pressed="false" onclick="filterOverviewRobots('warning')"><i aria-hidden="true"></i>${alertCounts.warning} Warnung${alertCounts.warning===1?'':'en'}</button><button type="button" class="fleet-alert-ok" data-robot-filter="ok" aria-pressed="false" onclick="filterOverviewRobots('ok')"><i aria-hidden="true"></i>${alertCounts.ok} OK</button>`;
+function renderFleetStatus(){
+  const list=document.getElementById('robots'),selected=list.querySelector('.is-selected')?.dataset.overviewRobot,filter=list.dataset.filter||'all';
+  const sorted=[...data].sort((a,b)=>Number(b.alert?.severity==='error')-Number(a.alert?.severity==='error')||Number(b.alert?.severity==='warning')-Number(a.alert?.severity==='warning')||a.id-b.id);
+  list.innerHTML=sorted.map(overviewRobotCard).join('');
+  sorted.forEach(r=>{
+    const pin=overview.querySelector(`[data-map-robot="${r.id}"]`);
+    if(pin){pin.style.left=r.x+'%';pin.style.top=r.y+'%';pin.classList.toggle('pin-alert',!!r.alert);}
+    else overview.insertAdjacentHTML('beforeend',`<button class="pin" data-map-robot="${r.id}" aria-label="${robotDisplayName(r.id)} anzeigen" style="left:${r.x}%;top:${r.y}%;--pin:${r.color}" onclick="openRobot(${r.id})">${r.id}</button>`);
+  });
+  if(selected)list.querySelector(`[data-overview-robot="${selected}"]`)?.classList.add('is-selected');
+  const alertCounts={error:data.filter(robot=>robot.alert?.severity==='error').length,warning:data.filter(robot=>robot.alert?.severity==='warning').length,ok:data.filter(robot=>!robot.alert).length};
+  document.getElementById('header-alerts').innerHTML=[['error','Fehler'],['warning','Warnungen'],['ok','OK']].map(([kind,label])=>`<span class="fleet-alert-${kind}" title="${alertCounts[kind]} ${label}" aria-label="${alertCounts[kind]} ${label}"><i aria-hidden="true"></i><b aria-hidden="true">${alertCounts[kind]}</b></span>`).join('');
+  document.getElementById('overview-alerts').innerHTML=`<button type="button" class="fleet-alert-error" data-robot-filter="error" aria-pressed="false" onclick="filterOverviewRobots('error')"><i aria-hidden="true"></i>${alertCounts.error} Fehler</button><button type="button" class="fleet-alert-warning" data-robot-filter="warning" aria-pressed="false" onclick="filterOverviewRobots('warning')"><i aria-hidden="true"></i>${alertCounts.warning} Warnung${alertCounts.warning===1?'':'en'}</button><button type="button" class="fleet-alert-ok" data-robot-filter="ok" aria-pressed="false" onclick="filterOverviewRobots('ok')"><i aria-hidden="true"></i>${alertCounts.ok} OK</button>`;
+  document.querySelectorAll('[data-robot-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.robotFilter===filter)));
+  if(filter!=='all')list.querySelectorAll('[data-overview-robot]').forEach(card=>{const robot=data.find(item=>item.id===Number(card.dataset.overviewRobot));card.hidden=(robot.alert?.severity||'ok')!==filter;});
+}
+renderFleetStatus();
 function filterOverviewRobots(severity){
   if(!['error','warning','ok'].includes(severity))return;
   const list=document.getElementById('robots');
@@ -1112,12 +1127,15 @@ function setTaskOverviewMap(mode){
 window.dispatchReady=true;
 const initialTaskMatch=location.hash.match(/^#aufgabe-(\d+)$/);if(initialTaskMatch)renderTaskOverview(Number(initialTaskMatch[1]));
 
-document.querySelectorAll('[data-robot-tool]').forEach(element=>{
-  const id=Number(element.dataset.robotTool),vehicle=fleetVehicles.find(robot=>robot.id===id);
-  const tool=fleetImplements.find(item=>item.id===fleetMountedImplements[id]);
-  const name=vehicle.fixed?'Integrierte Hackeinheit':tool?tool.name:'Kein Anbaugerät';
-  element.textContent=name;element.title='Anbaugerät: '+name;
-});
+function renderRobotTools(){
+  document.querySelectorAll('[data-robot-tool]').forEach(element=>{
+    const id=Number(element.dataset.robotTool),vehicle=fleetVehicles.find(robot=>robot.id===id);
+    const tool=fleetImplements.find(item=>item.id===fleetMountedImplements[id]);
+    const name=vehicle.fixed?'Integrierte Hackeinheit':tool?tool.name:'Kein Anbaugerät';
+    element.textContent=name;element.title='Anbaugerät: '+name;
+  });
+}
+renderRobotTools();
 function fleetMachineStatus(robot){
   return fleetOperatingStates[robot.id]||(robot.atFarm?{kind:'ready',label:'Bereit',detail:'Auf dem Hof'}:{kind:'working',label:'Aufgabe wird ausgeführt',detail:robot.status+' · '+robot.area});
 }
@@ -1143,10 +1161,17 @@ function fleetMachineDetails(kind,machine){
   const field=fields.find(f=>f.robots.includes(machine.id));
   return `<div class="fleet-machine-details fleet-robot-details"><figure class="fleet-inline-map-panel"><div class="fleet-inline-map-heading"><strong>${field?.name||'Hof Grünpark'}</strong><span>Standort</span></div><div id="fleet-robot-map-${machine.id}" class="map fleet-robot-map" data-robot-id="${machine.id}" aria-label="Standortkarte ${machine.name}"></div><figcaption>${field?'Auf aktuelles Feld gezoomt':'Auf den Hof gezoomt'} · Schematische Karte</figcaption></figure>${information}</div>`;
 }
-document.getElementById('fleet-robots').innerHTML=data.map(robot=>{
+function openFleetItems(container){return new Set([...container.querySelectorAll('details[open]')].map(d=>d.dataset.machineId||d.dataset.groupLabel));}
+function reopenFleetItems(container,open){container.querySelectorAll('details').forEach(d=>{if(open.has(d.dataset.machineId||d.dataset.groupLabel)){d.open=true;}});}
+function renderFleetRobots(){
+  const container=document.getElementById('fleet-robots'),open=openFleetItems(container);
+  container.innerHTML=data.map(robot=>{
   const vehicle=fleetVehicles.find(v=>v.id===robot.id),state=fleetMachineStatus(robot);
   return `<details class="fleet-machine-item" data-machine-kind="robot" data-machine-id="${robot.id}" ontoggle="prepareFleetRobotMap(this)"><summary><span class="fleet-machine-icon" aria-hidden="true">▰</span><span class="fleet-machine-identity"><strong>${vehicle.name}</strong><small>MW–00${robot.id} · ${vehicle.type}</small></span><span class="fleet-machine-context">${robot.area}</span><span class="fleet-state fleet-state-${state.kind}"><i aria-hidden="true"></i>${state.label}</span><span class="fleet-machine-chevron" aria-hidden="true">⌄</span></summary>${fleetMachineDetails('robot',vehicle)}</details>`;
 }).join('');
+  reopenFleetItems(container,open);
+}
+renderFleetRobots();
 const renderFleetImplement=tool=>{
   const carrier=fleetToolCarrier(tool.id);
   return `<details class="fleet-machine-item" data-machine-kind="implement" data-machine-id="${tool.id}"><summary><span class="fleet-machine-icon" aria-hidden="true">⚒</span><span class="fleet-machine-identity"><strong>${tool.name}</strong><small>${tool.id} · ${tool.type}${tool.width?' · '+tool.width:''}</small></span><span class="fleet-machine-context">${carrier?robotShortName(carrier.id):'Nicht angebaut'}</span><span class="fleet-machine-chevron" aria-hidden="true">⌄</span></summary>${fleetMachineDetails('implement',tool)}</details>`;
@@ -1156,10 +1181,15 @@ const fleetEquipmentGroups=[
   {label:'Drillmaschinen',matches:tool=>tool.type==='Drillmaschine'},
   {label:'Hacke & Striegel',matches:tool=>tool.type==='Striegel'||tool.type==='Hackgerät'}
 ];
-document.getElementById('fleet-implements').innerHTML=fleetEquipmentGroups.map(group=>{
+function renderFleetImplements(){
+  const container=document.getElementById('fleet-implements'),open=openFleetItems(container);
+  container.innerHTML=fleetEquipmentGroups.map(group=>{
   const tools=fleetImplements.filter(group.matches);
   return `<details class="fleet-section fleet-device-group" data-group-label="${group.label}"><summary class="fleet-group-heading"><h3>${group.label}</h3><span>${tools.length} ${tools.length===1?'Gerät':'Geräte'}</span><span class="fleet-group-chevron" aria-hidden="true">⌄</span></summary><div class="fleet-machine-items">${tools.map(renderFleetImplement).join('')}</div></details>`;
 }).join('');
+  reopenFleetItems(container,open);
+}
+renderFleetImplements();
 document.getElementById('fleet-machine-count').textContent=`${fleetVehicles.length} Roboter · ${fleetImplements.length} Geräte`;
 function prepareFleetRobotMap(details){
   if(!details.open)return;
@@ -1181,13 +1211,10 @@ function robotCameraPreview(vehicle,atFarm,direction='front'){
   const labels={front:'Vorne',left:'Links',rear:'Hinten',right:'Rechts'};
   return `<div class="robot-camera-photo camera-${direction}" role="img" aria-label="${labels[direction]} · Kamerabild ${vehicle.name}"></div><span class="robot-camera-badge">${labels[direction]}</span>`;
 }
-function renderRobotProfile(id){
-  const vehicle=fleetVehicles.find(r=>r.id===id),r=data.find(r=>r.id===id);robotProfileId=vehicle?id:null;
-  if(!vehicle){document.getElementById('robot-profile-name').textContent='Roboter nicht gefunden';return;}
-  const state=robotProfileState(id),field=fields.find(f=>f.robots.includes(id)),operating=fleetOperatingStates[id];
-  document.getElementById('robot-profile-name').textContent=vehicle.name;
-  document.getElementById('robot-profile-id').textContent='MW–00'+id+' · '+vehicle.type;
-  document.getElementById('robot-profile-location').textContent=field?'Aufgabe: '+field.task+' · '+field.name:'Standort: Hof Grünpark';
+// Kopfdaten der Roboterseite (Energie, Fortschritt, Restzeit, Gerät, Standort).
+function renderRobotProfileSummary(id){
+  const vehicle=fleetVehicles.find(v=>v.id===id),r=data.find(x=>x.id===id),field=fields.find(f=>f.robots.includes(id)),operating=fleetOperatingStates[id];
+  document.getElementById('robot-profile-location').textContent=field?'Aufgabe: '+field.task+' · '+field.name:'Standort: Hof Grünpark'+(r.hofOrt?' · '+r.hofOrt:'');
   document.getElementById('robot-energy-label').textContent=vehicle.fixed?'Batterie':'Tankfüllstand';
   document.getElementById('robot-energy-fill').style.setProperty('--b',r.b+'%');
   document.getElementById('robot-energy-value').textContent=r.b+' %';
@@ -1198,16 +1225,26 @@ function renderRobotProfile(id){
   document.getElementById('robot-profile-time').textContent=field?r.time:operating?.kind==='setup'?'20 min':'—';
   const tool=fleetImplements.find(t=>t.id===fleetMountedImplements[id]);
   document.getElementById('robot-profile-tool').textContent=vehicle.fixed?'Integrierte Hackeinheit':tool?.name||'Kein Arbeitsgerät angebaut';
+  document.getElementById('robot-map-location').textContent=field?field.name:'Hof Grünpark'+(r.hofOrt?' · '+r.hofOrt:'');
+}
+function renderRobotProfile(id){
+  const vehicle=fleetVehicles.find(r=>r.id===id),r=data.find(r=>r.id===id);robotProfileId=vehicle?id:null;
+  if(!vehicle){document.getElementById('robot-profile-name').textContent='Roboter nicht gefunden';return;}
+  const state=robotProfileState(id),field=fields.find(f=>f.robots.includes(id)),operating=fleetOperatingStates[id];
+  document.getElementById('robot-profile-name').textContent=vehicle.name;
+  document.getElementById('robot-profile-id').textContent='MW–00'+id+' · '+vehicle.type;
+  renderRobotProfileSummary(id);
+  const tool=fleetImplements.find(t=>t.id===fleetMountedImplements[id]);
   setRobotCamera(state.camera||'front');
   document.getElementById('robot-camera-360').innerHTML=robotSurroundPreview(vehicle,!field);
   closeRobotTile();
-  document.getElementById('robot-map-location').textContent=field?field.name:'Hof Grünpark';
+  renderRobotProfileSummary(id);
   const map=document.getElementById('robot-profile-map');let svg=landscape('robot-profile'),aspect=1040/900;
   if(field){
     const path=document.createElementNS('http://www.w3.org/2000/svg','path'),probe=document.createElementNS('http://www.w3.org/2000/svg','svg');path.setAttribute('d',field.path);probe.style.cssText='position:absolute;left:-10000px;width:1040px;height:900px';probe.append(path);document.body.append(probe);const b=path.getBBox();probe.remove();const pad=45,box=[b.x-pad,b.y-pad,b.width+2*pad,b.height+2*pad];aspect=box[2]/box[3];
     const task=dispatchTasks.find(t=>t.field===field.id&&t.operation===field.task)||{id,field:field.id,operation:field.task};
     svg=svg.replace('viewBox="0 0 1040 900"',`viewBox="${box.join(' ')}"`).replace('</svg>',dispatchFieldTracks(task)+`<g><circle cx="${field.x}" cy="${field.y+25}" r="19" fill="${r.color}" stroke="white" stroke-width="4"/><path d="M${field.x-5} ${field.y+29}L${field.x} ${field.y+17}L${field.x+5} ${field.y+29}Z" fill="white"/></g></svg>`);
-  }else{svg=svg.replace('viewBox="0 0 1040 900"','viewBox="15 610 360 290"').replace('</svg>',`<circle cx="${id===5?120:180}" cy="790" r="15" fill="${r.color}" stroke="white" stroke-width="4"/></svg>`);aspect=360/290;}
+  }else{svg=svg.replace('viewBox="0 0 1040 900"','viewBox="15 610 360 290"').replace('</svg>',`<circle cx="${r.x*10.4}" cy="${r.y*9}" r="15" fill="${r.color}" stroke="white" stroke-width="4"/></svg>`);aspect=360/290;}
   map.dataset.aspect=aspect;(map.querySelector('.map-scene')||map).innerHTML=svg;
   if(!map.classList.contains('map-viewport'))enableMap(map);else map.querySelector('.map-controls').children[2].click();
   const electric=!!vehicle.fixed;
@@ -1366,6 +1403,17 @@ window.addEventListener('message',event=>{
   document.getElementById('robot-control-mode-label').textContent=event.data.direction==='neutral'?'Manuell · Joystick':'Manuell · '+event.data.direction;
 });
 window.robotProfileReady=true;
+// Baut alle Ansichten neu auf, die Roboterzustände zeigen (Übersicht, Flotte, Roboterseite, Fehler).
+window.roboplanAktualisieren=function(){
+  renderFleetStatus();renderRobotTools();renderFleetRobots();renderFleetImplements();
+  if(robotProfileId&&!document.getElementById('roboterdetail').hidden){
+    renderRobotProfileSummary(robotProfileId);updateRobotProfileControls();
+    const map=document.getElementById('robot-profile-map'),r=data.find(x=>x.id===robotProfileId);
+    const marker=map.querySelector('svg circle[r="15"]');
+    if(r.atFarm&&marker){marker.setAttribute('cx',r.x*10.4);marker.setAttribute('cy',r.y*9);}
+  }
+  if(!document.getElementById('fehler').hidden)renderFaultOverview();
+};
 const initialRobotMatch=location.hash.match(/^#roboter-(\d+)$/);if(initialRobotMatch)renderRobotProfile(Number(initialRobotMatch[1]));
 
 function updateRobotProfileBack(){
@@ -1486,7 +1534,7 @@ function renderFaultOverview(){
   document.getElementById('fault-page-counts').innerHTML=`<span class="fleet-alert-error"><i aria-hidden="true"></i>${errors} Fehler</span><span class="fleet-alert-warning"><i aria-hidden="true"></i>${warnings} Warnung${warnings===1?'':'en'}</span>`;
   document.getElementById('fault-list').innerHTML=robots.length?robots.map(robot=>{
     const error=robot.alert.severity==='error';
-    return `<article class="panel fault-entry fault-entry-${robot.alert.severity}"><div class="fault-entry-top"><span>${error?'⛔ Fehler':'⚠ Warnung'} · Aktiv</span><span>MW–00${robot.id}</span></div><h2>${robot.alert.message}</h2><p>${robotDisplayName(robot.id)} · ${robot.area}</p><dl><div><dt>Bereich</dt><dd>${error?'Fahrantrieb':'Sämaschine · Saatgutbehälter'}</dd></div><div><dt>Details</dt><dd>${error?'Kein Vortrieb. Roboter benötigt Unterstützung.':'Saatgutfüllstand 8 % · 48 kg verbleibend.'}</dd></div></dl><a href="#roboter-${robot.id}">Roboter öffnen ↗</a></article>`;
+    return `<article class="panel fault-entry fault-entry-${robot.alert.severity}"><div class="fault-entry-top"><span>${error?'⛔ Fehler':'⚠ Warnung'} · Aktiv</span><span>MW–00${robot.id}</span></div><h2>${robot.alert.message}</h2><p>${robotDisplayName(robot.id)} · ${robot.area}</p><dl><div><dt>Bereich</dt><dd>${robot.alert.bereich||(error?'Fahrantrieb':'Sämaschine · Saatgutbehälter')}</dd></div><div><dt>Details</dt><dd>${robot.alert.details||(error?'Kein Vortrieb. Roboter benötigt Unterstützung.':'Saatgutfüllstand 8 % · 48 kg verbleibend.')}</dd></div></dl><a href="#roboter-${robot.id}">Roboter öffnen ↗</a></article>`;
   }).join(''):(origin?'<div class="panel fault-empty">✓ Keine aktiven Meldungen für diesen Roboter.</div>':'<div class="panel fault-empty">Bitte einen Roboter öffnen, um seinen Fehlerspeicher anzuzeigen.</div>');
 }
 

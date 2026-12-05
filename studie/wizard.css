@@ -59,3 +59,16 @@ table.kuerzel td{border-bottom:1px solid var(--line)}
 .eingebettet .w-raster{display:flex;flex-direction:column;height:auto;padding:10px;overflow:visible}
 .eingebettet .w-spalte{overflow:visible;padding-bottom:0}
 @media(max-width:1100px){.w-raster{display:flex;flex-direction:column;height:auto}.w-spalte{overflow:visible}}
+
+/* Oberfläche steuern */
+.steuerung details{border-top:1px solid var(--line);padding:8px 0 4px}
+.steuerung details:first-of-type{border-top:0}
+.steuerung summary{cursor:pointer;font-weight:700;margin-bottom:6px}
+.steuerung summary small{font-weight:400;color:var(--muted);margin-left:6px}
+.st-zeile{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.st-name{width:100px;flex:none;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.st-zeile select,.st-zeile input:not([type=checkbox]){min-width:0;flex:1 1 120px;padding:6px 8px}
+.st-zeile button{min-height:32px}
+.st-zeile button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.st-fuss{justify-content:space-between}
+#st-welt{margin:0;flex:1}

@@ -169,10 +169,12 @@
     const original = window[name];
     if (typeof original !== 'function') return;
     window[name] = function (...args) {
+      // Vom Wizard ausgelöste Aktionen (welt.js) zählen nicht als Bedienung der Testperson.
+      const vomWizard = window.studieFremd && Date.now() < window.studieFremd;
       const ergebnis = original.apply(this, args);
       const a = args.filter(primitiv);
-      metrikenAendern(m => { m.aktionen.push({name, args: a}); });
-      protokoll('aktion', {ziel: name, args: a, ergebnis: primitiv(ergebnis) ? ergebnis : undefined});
+      if (!vomWizard) metrikenAendern(m => { m.aktionen.push({name, args: a}); });
+      protokoll('aktion', {ziel: name, args: a, ergebnis: primitiv(ergebnis) ? ergebnis : undefined, quelle: vomWizard ? 'wizard' : undefined});
       setTimeout(autoPruefen, 0);
       return ergebnis;
     };
@@ -530,12 +532,14 @@
     const roboter = fleetVehicles.map(v => {
       const r = data.find(x => x.id === v.id), st = robotProfileStates.get(v.id), op = fleetOperatingStates[v.id];
       const status = st?.action === 'paused' ? 'Pause · Manuell' : st?.action === 'stopped' ? 'Gestoppt' : r.alert ? r.alert.message : op ? op.label : r.atFarm ? 'Auf dem Hof' : r.status;
-      return {id: v.id, name: v.shortName, ort: r.area, status, warnung: st?.action === 'stopped' || r.alert?.severity === 'error' ? 'fehler' : r.alert?.severity === 'warning' || st?.action === 'paused' ? 'warnung' : '',
+      return {id: v.id, name: v.shortName, ort: r.area + (r.hofOrt ? ' · ' + r.hofOrt : ''), status, stoerung: r.alert?.message || '',
+        restMin: r.atFarm ? null : window.studieWelt?.restMin(r.time) ?? null, geraet: fleetMountedToolName(v), traeger: !v.fixed, warnung: st?.action === 'stopped' || r.alert?.severity === 'error' ? 'fehler' : r.alert?.severity === 'warning' || st?.action === 'paused' ? 'warnung' : '',
         fortschritt: r.atFarm ? null : r.p, energie: r.b, hubwerk: st?.implements ? st.implements.height : null};
     });
     const auftraege = dispatchTasks.map(t => ({id: t.id, feld: fields.find(f => f.id === t.field)?.name || '', arbeit: t.operation,
       prioritaet: taskPriorities[t.priority]?.label || 'Flexibel', fahrzeug: t.robot ? robotShortName(t.robot) : null, neu: t.id > 6}));
-    return {ansicht, roboter, auftraege, plan: {uebernommen: !!planAccepted, vorschlagAktiv: !!planProposalSnapshot},
+    const geraete = fleetImplements.map(t => ({id: t.id, name: t.name, typ: t.type, traeger: fleetToolCarrier(t.id)?.id || null}));
+    return {ansicht, roboter, auftraege, geraete, plan: {uebernommen: !!planAccepted, vorschlagAktiv: !!planProposalSnapshot},
       ki: {hoertZu: hoertZu(), sichtbar: !$('studie-ki').hidden}};
   }
   let letzterZustand = '';
@@ -606,8 +610,12 @@
     es.addEventListener('sitzung', e => { verbunden = true; $('studie-verbindung').className = 'studie-verbindung ok'; onSitzung(JSON.parse(e.data)); });
     es.addEventListener('ki', e => onKi(JSON.parse(e.data)));
     es.addEventListener('befehl', e => onBefehl(JSON.parse(e.data)));
+    // Szenario-Welt und Hilfen des Wizards (welt.js)
+    es.addEventListener('welt', e => { try { window.studieWelt?.anwenden(JSON.parse(e.data)); } catch (err) { console.warn(err); } });
+    es.addEventListener('steuerung', e => { if (sitzung?.phase === 'laeuft') window.studieWelt?.steuerung(JSON.parse(e.data)); });
     es.onerror = () => { verbunden = false; $('studie-verbindung').className = 'studie-verbindung fehler'; };
   }
+  window.studieTeilnehmer = {protokoll, metrikenAendern, flush};
   ansicht = ansichtBestimmen();
   render();
   verbinden();

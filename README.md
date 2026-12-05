@@ -51,7 +51,8 @@ Aufgabentexte, Erfolgskriterien und eine Liste, was der Prototyp aus den Use Cas
 | [studie/konfiguration.js](studie/konfiguration.js) | Personas, Aufgaben, Erfolgskriterien, Fragebogen, Vorlagen für den KI-Assistenten |
 | [studie/teilnehmer.js](studie/teilnehmer.js), [studie/teilnehmer.css](studie/teilnehmer.css) | Testmodus auf dem iPad: Aufgabenkarten, Aufgabenleiste unten, Protokollierung, KI-Fenster, Fragebogen. Wird nur mit `app.html?studie=1` geladen |
 | [studie/testleitung.html](studie/testleitung.html), [studie/leitung.js](studie/leitung.js) | Konsole für die Testleitung: Ablauf, Live-Beobachtung, Notizen, Bewertung; KI-Steuerung als eingebettete Wizard-Seite |
-| [studie/wizard.html](studie/wizard.html), [studie/wizard.js](studie/wizard.js) | Wizard-Seite für den simulierten KI-Assistenten (`/wizard`): Vorlagen der laufenden Aufgabe mit Tastenkürzeln, automatische Folgeantworten, zeitgesteuerte Meldungen, Live-Zustand des iPads |
+| [studie/wizard.html](studie/wizard.html), [studie/wizard.js](studie/wizard.js) | Wizard-Seite für den simulierten KI-Assistenten (`/wizard`): Vorlagen der laufenden Aufgabe mit Tastenkürzeln, automatische Folgeantworten, zeitgesteuerte Meldungen, Live-Zustand des iPads, Oberfläche steuern (Störungen, Wetter, Zeit, Hof, Hervorheben, Vorausfüllen) |
+| [studie/welt.js](studie/welt.js) | Setzt auf dem iPad das vom Wizard gesteuerte Szenario und die Hilfen um |
 | [studie/auswertung.html](studie/auswertung.html) | Ergebnisse nach Aufgabe und Persona, SUS, NASA-TLX, Konzeptfragen, Freitexte, CSV-Export |
 | [TESTLEITFADEN.md](TESTLEITFADEN.md) | Anleitung für die Testdurchführung |
 | [.gitignore](.gitignore) | Hält die Testdaten (`studien-daten/`) aus Git heraus |
