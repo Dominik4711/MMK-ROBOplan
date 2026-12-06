@@ -1,4 +1,8 @@
 // Die Grunddatei lädt die Unterseiten und startet danach die Anwendung.
+if (new URLSearchParams(location.search).has('studie')) {
+  document.documentElement.classList.add('study-role-pending');
+}
+
 function loadScript(src) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
@@ -19,6 +23,7 @@ async function startApplication() {
     'pages/robotereinsatz.html',
     'pages/fehler.html',
     'pages/auftragsverwaltung.html',
+    'pages/verwaltung.html',
     'pages/benutzerkonto.html',
   ];
 
@@ -29,16 +34,16 @@ async function startApplication() {
       return response.text();
     }));
     content.innerHTML = fragments.join('\n');
-    await loadScript('app.js?v=20261125-studie');
+    await loadScript('app.js?v=20261206-merge');
     // Nutzertest: app.html?studie=1 lädt Testmodus und Verbindung zur Testleitung.
     if (new URLSearchParams(location.search).has('studie')) {
       const style = document.createElement('link');
       style.rel = 'stylesheet';
-      style.href = 'studie/teilnehmer.css?v=20261205';
+      style.href = 'studie/teilnehmer.css?v=20261206-merge';
       document.head.append(style);
-      await loadScript('studie/konfiguration.js?v=20261205');
-      await loadScript('studie/welt.js?v=20261205');
-      await loadScript('studie/teilnehmer.js?v=20261205');
+      await loadScript('studie/konfiguration.js?v=20261206-merge');
+      await loadScript('studie/welt.js?v=20261206-merge');
+      await loadScript('studie/teilnehmer.js?v=20261206-merge');
     }
   } catch (error) {
     content.textContent = 'Die Anwendung konnte nicht gestartet werden. Bitte lade die Seite erneut.';

@@ -29,11 +29,11 @@
   }
 
   const STOERUNGEN = {
-    festgefahren: () => ({severity: 'error', message: 'Festgefahren', bereich: 'Fahrantrieb', details: 'Kein Vortrieb. Roboter benötigt Unterstützung.', op: 'Festgefahren · Eingriff nötig'}),
-    hindernis: () => ({severity: 'error', message: 'Hindernis erkannt', bereich: 'Umfeldsensorik', details: 'Hindernis im Fahrweg. Der Roboter hat sicher angehalten.', op: 'Hindernis erkannt · angehalten'}),
-    verbindung: () => ({severity: 'error', message: 'Keine Verbindung', bereich: 'Funkverbindung', details: 'Seit einigen Minuten keine Daten. Angezeigt wird die letzte bekannte Position.', op: 'Verbindung verloren · letzte Position'}),
-    akku: v => ({severity: 'warning', message: v.fixed ? 'Akku fast leer' : 'Tank fast leer', bereich: v.fixed ? 'Energieversorgung · Akku' : 'Kraftstoffversorgung', details: v.fixed ? 'Akkustand 9 % · Rückkehr zur Ladestation empfohlen.' : 'Tankfüllstand 9 % · Tanken empfohlen.', energie: 9}),
-    saatgut: () => ({severity: 'warning', message: 'Saatgut fast leer', bereich: 'Sämaschine · Saatgutbehälter', details: 'Saatgutfüllstand 8 % · 48 kg verbleibend.'})
+    festgefahren: () => ({code: 'F-204', severity: 'error', message: 'Festgefahren', bereich: 'Fahrantrieb', details: 'Kein Vortrieb. Roboter benötigt Unterstützung.', op: 'Festgefahren · Eingriff nötig'}),
+    hindernis: () => ({code: 'F-311', severity: 'error', message: 'Hindernis erkannt', bereich: 'Umfeldsensorik', details: 'Hindernis im Fahrweg. Der Roboter hat sicher angehalten.', op: 'Hindernis erkannt · angehalten'}),
+    verbindung: () => ({code: 'F-402', severity: 'error', message: 'Keine Verbindung', bereich: 'Funkverbindung', details: 'Seit einigen Minuten keine Daten. Angezeigt wird die letzte bekannte Position.', op: 'Verbindung verloren · letzte Position'}),
+    akku: v => ({code: 'W-118', severity: 'warning', message: v.fixed ? 'Akku fast leer' : 'Tank fast leer', bereich: v.fixed ? 'Energieversorgung · Akku' : 'Kraftstoffversorgung', details: v.fixed ? 'Akkustand 9 % · Rückkehr zur Ladestation empfohlen.' : 'Tankfüllstand 9 % · Tanken empfohlen.', energie: 9}),
+    saatgut: () => ({code: 'W-302', severity: 'warning', message: 'Saatgut fast leer', bereich: 'Sämaschine · Saatgutbehälter', details: 'Saatgutfüllstand 8 % · 48 kg verbleibend.'})
   };
   // Positionen auf dem Hof (Koordinaten der Hofkarte, 1040 × 900).
   const ORTE = {
@@ -42,6 +42,32 @@
     werkstatt: {name: 'Werkstatt', xy: () => [92, 800]},
     hofausfahrt: {name: 'Hofausfahrt', xy: () => [300, 738]}
   };
+
+  // Störungen laufen über den Fehlerspeicher der App (robotMaintenanceRecords): Der Wizard legt
+  // einen aktiven Eintrag an bzw. setzt aktive Einträge auf „behoben“. Quittieren und Maßnahmen
+  // der Testperson bleiben dabei erhalten; geändert wird nur, wenn der Wizard die Störung ändert.
+  const mitFehlerspeicher = typeof robotMaintenanceRecords !== 'undefined' && typeof robotIssueSeed === 'function';
+  const angewendet = {};
+  const jetztIso = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
+  function fehlerspeicher(id) {
+    if (!robotMaintenanceRecords[id]) robotMaintenanceRecords[id] = {issues: robotIssueSeed(id), history: []};
+    return robotMaintenanceRecords[id];
+  }
+  function stoerungAnwenden(r, art, v) {
+    if ((angewendet[r.id] || '') === (art || '')) return;
+    const rec = fehlerspeicher(r.id);
+    rec.issues = rec.issues.filter(i => !i.wizard);
+    rec.issues.forEach(i => { if (i.wizardUnterdrueckt) { i.status = i.wizardVorher; i.resolved = ''; delete i.wizardUnterdrueckt; delete i.wizardVorher; } });
+    if (art === 'keine') {
+      rec.issues.forEach(i => { if (robotIssueIsCurrent(i)) { i.wizardUnterdrueckt = true; i.wizardVorher = i.status; i.status = 'resolved'; i.resolved = jetztIso(); } });
+    } else if (STOERUNGEN[art]) {
+      const m = STOERUNGEN[art](v);
+      rec.issues.unshift({id: `${r.id}-wizard-${Date.now()}`, name: m.message, severity: m.severity, code: m.code, component: m.bereich, occurred: jetztIso(),
+        resolved: '', acknowledgedAt: '', description: m.details, status: 'active', current: true, wizard: true});
+    }
+    if (typeof robotMaintenanceState !== 'undefined' && robotMaintenanceState.robotId === r.id) robotMaintenanceState.issues = rec.issues;
+    angewendet[r.id] = art || '';
+  }
 
   let welt = {wetter: 'normal', roboter: {}};
   function anwenden(neu) {
@@ -54,7 +80,12 @@
       const b = r.basis, o = welt.roboter?.[r.id] || {}, v = fleetVehicles.find(x => x.id === r.id);
       Object.assign(r, {status: b.status, time: b.time, b: b.b, p: b.p, x: b.x, y: b.y, hofOrt: ''});
       r.alert = basisAlarm.get(r.id) ? {...basisAlarm.get(r.id)} : null;
-      if (o.stoerung === 'keine') r.alert = null;
+      if (mitFehlerspeicher) {
+        stoerungAnwenden(r, o.stoerung, v);
+        r.alert = robotSystemAlert(r.id);
+        const m = STOERUNGEN[o.stoerung]?.(v);
+        if (r.alert && m && r.alert.message === m.message) Object.assign(r.alert, {bereich: m.bereich, details: m.details, energie: m.energie});
+      } else if (o.stoerung === 'keine') r.alert = null;
       else if (STOERUNGEN[o.stoerung]) r.alert = STOERUNGEN[o.stoerung](v);
       if (o.fortschritt != null && !r.atFarm) {
         r.p = o.fortschritt; r.time = dauerText(o.restMin);

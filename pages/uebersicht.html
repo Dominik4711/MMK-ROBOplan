@@ -25,14 +25,17 @@
           </div>
         </div>
       </section>
-      <section class="panel weather weather-link" role="link" tabindex="0" aria-label="Wetterseite öffnen" onclick="openOverviewWeather()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openOverviewWeather()}">
+      <section class="panel weather">
         <div class="weather-top">
-          <h2 id="overview-weather-title">
-            Wetter am aktuellen Standort
-          </h2>
-          <span class="tiny" id="overview-weather-location">
-            Grünpark
-          </span>
+          <div class="weather-heading">
+            <h2 id="overview-weather-title" aria-live="polite">
+              Wetter am aktuellen Standort
+            </h2>
+            <span class="tiny" id="overview-weather-location">
+              Grünpark
+            </span>
+          </div>
+          <button type="button" class="weather-more-info" onclick="openOverviewWeather()">Weitere Informationen</button>
         </div>
         <div class="weather-main">
           <span class="sun">
@@ -50,45 +53,10 @@
             </p>
           </div>
         </div>
-        <div class="weather-row">
-          <span>
-            ♧
-            &nbsp;
-            Niederschlag
-          </span>
-          <strong>
-            2,4 mm
-          </strong>
-        </div>
-        <div class="weather-row">
-          <span>
-            ☂
-            &nbsp;
-            Regenwahrscheinlichkeit
-          </span>
-          <strong>
-            15 %
-          </strong>
-        </div>
-        <div class="weather-row">
-          <span>
-            ≋
-            &nbsp;
-            Wind aus NW
-          </span>
-          <strong>
-            12 km/h
-          </strong>
-        </div>
-        <div class="weather-row">
-          <span>
-            ♧
-            &nbsp;
-            Gefühlte Temperatur
-          </span>
-          <strong>
-            17 °C
-          </strong>
+        <div class="weather-readings" role="region" aria-label="Weitere Wetterdaten" tabindex="0">
+          <div class="weather-row"><span>♧ &nbsp; Niederschlag · 24 h</span><strong>2,4 mm</strong></div>
+          <div class="weather-row"><span>☂ &nbsp; Regenwahrscheinlichkeit</span><strong>15 %</strong></div>
+          <div class="weather-row"><span>≋ &nbsp; Wind aus NW</span><strong>12 km/h</strong></div>
         </div>
       </section>
     </aside>
@@ -96,15 +64,32 @@
       <div class="fleetbar">
         <h2>
           Deine Roboter
-          <span style="color:#95a29b;font-weight:400;margin-left:5px">
+          <span style="font-weight:400;margin-left:5px">
             06
           </span>
         </h2>
-        <button type="button" id="overview-plan-suggest" class="overview-plan-suggest" data-plan-suggestion onclick="toggleDispatchSuggestion(true)">✧ KI-Vorschlag</button>
+        <button type="button" id="overview-plan-suggest" class="overview-plan-suggest" onclick="openOverviewAnalysis()">✧ KI-Vorschlag</button>
         <div id="overview-alerts" class="fleet-alert-summary" role="group" aria-label="Roboter nach Meldungen filtern"></div>
       </div>
       <div class="robots" id="robots" tabindex="0" role="region" aria-label="Roboterliste">
       </div>
     </section>
+
+    <dialog id="overview-analysis-dialog" class="dashboard-analysis-dialog" aria-labelledby="overview-analysis-title">
+      <div class="dashboard-analysis-heading">
+        <div><span class="dashboard-analysis-eyebrow">Aktuell verfügbare Systemdaten</span><h2 id="overview-analysis-title">KI-Vorschlag</h2></div>
+        <button class="dashboard-analysis-close" type="button" aria-label="Schließen" onclick="document.getElementById('overview-analysis-dialog').close()">×</button>
+      </div>
+      <p id="overview-analysis-summary"></p>
+      <div class="dashboard-analysis-sections">
+        <section><h3>Roboter mit Fehlern</h3><ul id="overview-analysis-errors" class="dashboard-analysis-list"></ul></section>
+        <section><h3>Roboter mit Warnungen</h3><ul id="overview-analysis-warnings" class="dashboard-analysis-list"></ul></section>
+        <section class="dashboard-analysis-tasks"><h3>Offene und nächste Aufträge</h3><ul id="overview-analysis-tasks" class="dashboard-analysis-list"></ul></section>
+      </div>
+      <div class="dashboard-analysis-actions">
+        <a class="analysis-dispatch-link" href="#auftragsverwaltung" onclick="document.getElementById('overview-analysis-dialog').close()">Disposition öffnen ↗</a>
+        <a class="analysis-fleet-link" href="#roboterverwaltung" onclick="document.getElementById('overview-analysis-dialog').close()">Flottenmanagement öffnen ↗</a>
+      </div>
+    </dialog>
   </div>
 </section>

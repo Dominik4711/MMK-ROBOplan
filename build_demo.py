@@ -25,6 +25,7 @@ def build_demo(output="ROBOplan-Demo.html"):
         'robotereinsatz.html',
         'fehler.html',
         'auftragsverwaltung.html',
+        'verwaltung.html',
         'benutzerkonto.html',
     ]
     content = '\n'.join((ROOT / 'pages' / page).read_text() for page in pages)
@@ -33,6 +34,10 @@ def build_demo(output="ROBOplan-Demo.html"):
     app = re.sub(r'<link\s+rel="stylesheet"\s+href="styles.css(?:\?[^"\s]*)?"\s*>',
                  lambda _: '<style>\n' + css + '\n</style>', app)
     app = re.sub(r'<script\s+src="bootstrap.js(?:\?[^"\s]*)?"\s+defer>\s*</script>', '', app)
+    app = app.replace(
+        '<head>',
+        '<head>\n<script>if(window.parent!==window&&window.parent.location.hash){location.hash=window.parent.location.hash;}</script>',
+    )
     app, count = re.subn(
         r'<main id="page-content" aria-busy="true">\s*</main>',
         lambda _: '<main id="page-content">\n' + content + '\n</main>', app,
@@ -43,7 +48,7 @@ def build_demo(output="ROBOplan-Demo.html"):
 
     # srcdoc erhält die unabhängige Anwendung innerhalb des iPad-Rahmens.
     frame = (ROOT / 'index.html').read_text()
-    frame, frame_count = re.subn(r'src="app\.html(?:\?[^"\s]*)?"',
+    frame, frame_count = re.subn(r'data-app-src="app\.html(?:\?[^"\s]*)?"',
                                   lambda _: 'srcdoc="' + escape(app, quote=True) + '"', frame)
     if frame_count != 1:
         raise ValueError('iPad-Rahmen mit app.html nicht gefunden.')

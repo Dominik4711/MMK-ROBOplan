@@ -11,8 +11,8 @@
     <title>
       ROBOplan
     </title>
-    <link rel="stylesheet" href="styles.css?v=20261125-studie">
-    <script src="bootstrap.js?v=20261125-studie" defer>
+    <link rel="stylesheet" href="styles.css?v=20261206-camera-v18">
+    <script src="bootstrap.js?v=20261204-overview-field-analysis-v1" defer>
     </script>
   </head>
   <body>
@@ -45,16 +45,15 @@
             Ackerschläge
           </span>
         </a>
-        <a href="#roboterverwaltung" data-page="roboterverwaltung">
+        <a href="#roboterverwaltung" data-page="roboterverwaltung" aria-label="Flottenmanagement">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="5" y="9" width="14" height="10" rx="3"/>
             </rect>
             <path d="M12 9V5M9 3a5 5 0 0 0 0 4m6-4a5 5 0 0 1 0 4M3 13v5m18-5v5M9 13h6"/>
             </path>
           </svg>
-          <span>
-            Flottenmanagement
-          </span>
+          <span class="nav-label-full">Flottenmanagement</span>
+          <span class="nav-label-short" aria-hidden="true">Flotte</span>
         </a>
         <a href="#auftragsverwaltung" data-page="auftragsverwaltung">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -65,6 +64,16 @@
           </svg>
           <span>
             Disposition
+          </span>
+        </a>
+        <a href="#verwaltung" data-page="verwaltung">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19V5m0 14h17"/>
+            <path d="M7 15l4-4 3 2 6-7"/>
+            <path d="M16 6h4v4"/>
+          </svg>
+          <span>
+            Verwaltung
           </span>
         </a>
       </nav>
@@ -105,7 +114,7 @@
             <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>
           </svg>
           <span class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-          <span class="voice-copy"><span id="voice-label">KI-Assistent</span><small id="voice-listening" hidden>Hört zu …</small></span>
+          <span class="voice-copy"><span id="voice-label">KI-Assistent</span><small class="voice-mode-label">Spracheingabe</small><small id="voice-listening" hidden>Hört zu …</small></span>
         </button>
       </div>
     </header>

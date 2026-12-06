@@ -52,10 +52,10 @@ Grundlage sind die Unterlagen „Use Cases: Auftragsplanung im Ackerbau“ (UC 1
 
 | Persona | Rechte in der App | Aufgaben (vorausgewählt) |
 | --- | --- | --- |
-| P-001 Moderne Betriebsleiterin (Lena Hofmann) | alle Bereiche inklusive Benutzerverwaltung | T-001, T-002, T-003, UC 1, UC 2, UC 3, UC 4 Wetter |
-| P-002 Erfahrener Landwirt (Heinrich Brandt) | alle Bereiche | T-003, UC 1, UC 4 Wetter, UC 4 Befehl, UC 5 |
-| P-003 Unerfahrene Hilfskraft (Tim Krüger) | Übersicht und Roboter | T-001, T-003, UC 5 |
-| P-004 Lohnunternehmer (Karl Wiesner) | alle Bereiche | T-002, UC 1, UC 3 |
+| P-001 Moderne Betriebsleiterin (Lena Hofmann) | alle Bereiche inklusive Verwaltung (Flächen- und Roboterdaten) und Benutzerverwaltung | T-001, T-002, T-003, UC 1, UC 2, UC 3, UC 4 Wetter |
+| P-002 Erfahrener Landwirt (Heinrich Brandt) | alle Bereiche außer Benutzerverwaltung; Verwaltung mit Flächen- und Roboterdaten | T-003, UC 1, UC 4 Wetter, UC 4 Befehl, UC 5 |
+| P-003 Unerfahrene Hilfskraft (Tim Krüger) | Übersicht und Roboter; kein Zugriff auf Verwaltung | T-001, T-003, UC 5 |
+| P-004 Lohnunternehmer (Karl Wiesner) | alle Bereiche außer Benutzerverwaltung; Verwaltung nur mit Roboterdaten | T-002, UC 1, UC 3 |
 
 | Aufgabe | Erfolgskriterium | Prüfung |
 | --- | --- | --- |
