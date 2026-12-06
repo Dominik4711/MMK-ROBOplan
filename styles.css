@@ -402,7 +402,7 @@ h2 {
   width:77px;
   height:77px;
   border-radius:50%;
-  background:conic-gradient(var(--green) calc(var(--p)*1%),#eaf0ec 0);
+  background:conic-gradient(var(--green) calc(var(--p)*1%),#c0c0c0 0);
   display:grid;
   place-items:center;
   position:relative
@@ -1373,7 +1373,7 @@ body>header{gap:18px}.headright{gap:14px}
 .fleet-mounted-tool{font-size:12px;font-weight:550;line-height:1.5}.fleet-mounted-tool.empty{color:var(--muted);font-weight:400}
 .fleet-open-robot{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 11px;border:1px solid #c5d8cc;border-radius:7px;background:#edf5ef;color:var(--green);font-size:11px;font-weight:550;text-decoration:none;white-space:nowrap}.fleet-open-robot:hover{background:#deede3}.robot-profile-page{display:flex;flex-direction:column;flex:1;min-height:0;gap:20px}.robot-profile-page>.planner-back{align-self:flex-start;min-height:44px}.robot-profile-placeholder{padding:28px}.robot-profile-placeholder h1{font-size:25px;margin:12px 0}.robot-profile-placeholder p{font-size:13px;color:var(--muted)}.fleet-table th:first-child{width:12%}.fleet-table th:nth-child(2){width:29%}.fleet-table th:nth-child(3){width:23%}@media(max-width:1050px){.fleet-table td,.fleet-table th{padding:11px 10px}.fleet-open-robot{font-size:10px;padding:8px}.fleet-table .fleet-robot-name strong{font-size:11px}}@media(max-width:650px){.fleet-table{min-width:740px}}
 /* Roboterleitstand: Status, Kamera, Karte und kompakte Bedienfelder. */
-.robot-dashboard{gap:10px;overflow:auto}.robot-dashboard-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-shrink:0}.robot-back{border:0;background:none;color:var(--green);font-size:12px;font-weight:600;min-height:28px;padding:3px 0}.robot-demo-label{font-size:9px;color:var(--muted);letter-spacing:.8px}.robot-summary-panel{display:flex;align-items:center;gap:20px;padding:15px 18px;flex-shrink:0}.robot-summary-identity{display:flex;gap:13px;align-items:center;flex:1;min-width:0}.robot-summary-icon{width:48px;height:48px;flex-shrink:0;display:grid;place-items:center;background:#e9f3ec;border-radius:14px;color:var(--green)}.robot-summary-icon svg{width:29px;height:29px}.robot-summary-identity .tiny{font-size:9px;letter-spacing:.4px}.robot-summary-identity h1{font-size:20px;margin:5px 0 7px;line-height:1.2;letter-spacing:-.4px}.robot-summary-sub{display:flex;align-items:center;gap:12px;font-size:11px;flex-wrap:wrap}.robot-summary-sub>span:first-child{display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}.robot-summary-sub>span:first-child:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}.robot-summary-sub>span:last-child{color:var(--muted)}.robot-status-active{color:var(--green)}.robot-status-paused,.robot-status-setup{color:#a47f36}.robot-status-maintenance{color:#b07460}.robot-summary-energy{min-width:78px}.robot-summary-energy>span,.robot-summary-time>span{font-size:10px;color:var(--muted);display:block;margin-bottom:7px}.robot-summary-energy>div{display:flex;align-items:center;gap:5px}.robot-summary-energy strong{font-size:17px}.robot-summary-energy .battery i{width:31px;height:16px}.robot-summary-progress{border-left:1px solid var(--line);padding-left:20px;display:flex;flex-direction:column;align-items:center;gap:6px}.robot-summary-progress .ring{width:53px;height:53px}.robot-summary-progress .ring:before{inset:5px}.robot-summary-progress .ring strong{font-size:16px}.robot-summary-progress>span{font-size:9px;color:var(--muted);white-space:nowrap}.robot-summary-time{border-left:1px solid var(--line);padding-left:20px;min-width:125px;max-width:170px}.robot-summary-time>strong{display:block;font-size:19px;white-space:nowrap}.robot-summary-time small{display:block;font-size:9px;color:var(--muted);line-height:1.4;margin-top:6px}.robot-dashboard-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:minmax(180px,1fr) minmax(220px,1.04fr);gap:10px;flex:1;min-height:410px}.robot-camera-panel,.robot-location-panel{display:flex;flex-direction:column;padding:11px;min-height:0;min-width:0;overflow:hidden}.robot-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;flex-shrink:0}.robot-panel-heading h2{font-size:13px;margin:0}.robot-panel-heading>span{font-size:9px;color:var(--muted)}.camera-demo-indicator{display:flex;align-items:center;gap:5px}.camera-demo-indicator i{width:5px;height:5px;background:#7e9e86;border-radius:50%}.robot-camera-view{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:8px;background:#c9dac6}.robot-camera-view>svg{display:block;width:100%;height:100%;position:absolute;inset:0}.robot-camera-badge{position:absolute;top:10px;left:10px;padding:5px 7px;border-radius:4px;background:#213d3460;color:#fff;font-size:8px;letter-spacing:.7px}.robot-camera-location{position:absolute;bottom:10px;right:10px;padding:5px 7px;border-radius:4px;background:#213d3460;color:#fff;font-size:9px}#robot-profile-map{position:relative;flex:1;min-height:0;border-radius:8px;background:#e4ebdc;overflow:hidden}.robot-dashboard-bottom{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.15fr);gap:10px;min-height:0}.robot-weather-panel,.robot-machine-panel,.robot-control-panel{padding:13px;min-width:0;overflow:auto}.robot-weather-temperature{display:flex;align-items:center;gap:15px;margin:5px 0 10px}.robot-weather-temperature>span{font-size:48px;color:#d7b858;line-height:1}.robot-weather-temperature strong{font-size:35px;letter-spacing:-1px}.robot-weather-temperature strong small{font-size:20px;margin-left:3px}.robot-weather-temperature>div>span{display:block;font-size:10px;color:var(--muted);margin-top:2px}.robot-weather-facts{margin:0}.robot-weather-facts>div{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:10px}.robot-weather-facts dt{color:var(--muted)}.robot-weather-facts dd{margin:0;font-weight:550;white-space:nowrap}.robot-machine-metric{margin:12px 0}.robot-machine-metric>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;margin-bottom:6px}.robot-machine-metric>div>span{color:var(--muted)}.robot-machine-metric strong{font-size:10px;font-weight:550;white-space:nowrap}.robot-metric-track{height:5px;background:#e9efeb;border-radius:4px;overflow:hidden}.robot-metric-track>span{display:block;height:100%;background:#63a284;border-radius:4px}.robot-action-buttons{display:flex;gap:7px}.robot-action-buttons button{flex:1;min-height:39px;font-size:12px;border-radius:7px;border:1px solid #c8dbcf;color:var(--green);background:#f4f8f5;font-weight:600}.robot-action-buttons button:first-child:not(:disabled){background:var(--green);color:white;border-color:var(--green)}.robot-action-buttons .robot-stop{border-color:#e0c6bc;color:#a66050;background:#fbf5f1}.robot-action-buttons button:disabled{opacity:.4;cursor:default}.robot-manual-controls{display:flex;gap:15px;align-items:center;margin-top:11px}.robot-control-caption{font-size:10px;font-weight:550}.robot-direction-pad{display:grid;grid-template-columns:repeat(3,26px);grid-template-rows:repeat(3,26px);gap:2px;margin-top:6px}.robot-direction-pad button,.pad-center{display:grid;place-items:center;border:1px solid #d6e3da;background:#f7faf8;border-radius:50%;font-size:17px;color:var(--green)}.robot-direction-pad button:disabled{opacity:.35;cursor:default}.pad-up{grid-column:2;grid-row:1}.pad-left{grid-column:1;grid-row:2}.pad-center{grid-column:2;grid-row:2;font-size:12px;background:#dcebe1}.pad-right{grid-column:3;grid-row:2}.pad-down{grid-column:2;grid-row:3}.robot-speed-controls{flex:1;min-width:0;border-left:1px solid var(--line);padding-left:14px}.robot-speed-controls>label{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}.robot-speed-controls output{color:var(--ink);font-variant-numeric:tabular-nums}.robot-speed-controls input{width:100%;accent-color:var(--green);margin:13px 0 12px;height:5px}.robot-mode-buttons{display:flex;gap:5px}.robot-mode-buttons button{padding:7px;min-height:32px;font-size:9px;background:white;border:1px solid #c8dbcf;border-radius:5px;color:var(--green)}.robot-mode-buttons button.active{background:var(--green);color:white}.robot-control-notice{display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);padding-top:9px;margin-top:10px;color:var(--green)}.robot-control-notice>span{font-size:17px}.robot-control-notice p{font-size:10px;line-height:1.5;margin:0}
+.robot-dashboard{gap:10px;overflow:auto}.robot-dashboard-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-shrink:0}.robot-back{border:0;background:none;color:var(--green);font-size:12px;font-weight:600;min-height:28px;padding:3px 0}.robot-demo-label{font-size:9px;color:var(--muted);letter-spacing:.8px}.robot-summary-panel{display:flex;align-items:center;gap:20px;padding:15px 18px;flex-shrink:0}.robot-summary-identity{display:flex;gap:13px;align-items:center;flex:1;min-width:0}.robot-summary-icon{width:48px;height:48px;flex-shrink:0;display:grid;place-items:center;background:#e9f3ec;border-radius:14px;color:var(--green)}.robot-summary-icon svg{width:29px;height:29px}.robot-summary-identity .tiny{font-size:9px;letter-spacing:.4px}.robot-summary-identity h1{font-size:20px;margin:5px 0 7px;line-height:1.2;letter-spacing:-.4px}.robot-summary-sub{display:flex;align-items:center;gap:12px;font-size:11px;flex-wrap:wrap}.robot-summary-sub>span:first-child{display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}.robot-summary-sub>span:first-child:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}.robot-summary-sub>span:last-child{color:var(--muted)}.robot-status-active{color:var(--green)}.robot-status-paused,.robot-status-setup{color:#a47f36}.robot-status-maintenance{color:#b07460}.robot-summary-energy{min-width:78px}.robot-summary-energy>span,.robot-summary-time>span{font-size:10px;color:var(--ink);display:block;/*margin-bottom:7px*/}.robot-summary-energy>div{display:flex;align-items:center;gap:5px}.robot-summary-energy strong{font-size:17px}.robot-summary-energy .battery i{width:31px;height:16px}.robot-summary-progress{border-left:1px solid var(--line);padding-left:20px;display:flex;flex-direction:column;align-items:center;gap:6px}.robot-summary-progress .ring{width:53px;height:53px}.robot-summary-progress .ring:before{inset:5px}.robot-summary-progress .ring strong{font-size:16px}.robot-summary-progress>span{font-size:9px;color:var(--muted);white-space:nowrap}.robot-summary-time{border-left:1px solid var(--line);padding-left:20px;min-width:125px;max-width:170px}.robot-summary-time>strong{display:block;font-size:19px;white-space:nowrap}.robot-summary-time small{display:block;font-size:9px;color:var(--muted);line-height:1.4;margin-top:6px}.robot-dashboard-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:minmax(180px,1fr) minmax(220px,1.04fr);gap:10px;flex:1;min-height:410px}.robot-camera-panel,.robot-location-panel{display:flex;flex-direction:column;padding:11px;min-height:0;min-width:0;overflow:hidden}.robot-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;flex-shrink:0}.robot-panel-heading h2{font-size:13px;margin:0}.robot-panel-heading>span{font-size:9px;color:var(--muted)}.camera-demo-indicator{display:flex;align-items:center;gap:5px}.camera-demo-indicator i{width:5px;height:5px;background:#7e9e86;border-radius:50%}.robot-camera-view{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:8px;background:#c9dac6}.robot-camera-view>svg{display:block;width:100%;height:100%;position:absolute;inset:0}.robot-camera-badge{position:absolute;top:10px;left:10px;padding:5px 7px;border-radius:4px;background:#213d3460;color:#fff;font-size:8px;letter-spacing:.7px}.robot-camera-location{position:absolute;bottom:10px;right:10px;padding:5px 7px;border-radius:4px;background:#213d3460;color:#fff;font-size:9px}#robot-profile-map{position:relative;flex:1;min-height:0;border-radius:8px;background:#e4ebdc;overflow:hidden}.robot-dashboard-bottom{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.15fr);gap:10px;min-height:0}.robot-weather-panel,.robot-machine-panel,.robot-control-panel{padding:13px;min-width:0;overflow:auto}.robot-weather-temperature{display:flex;align-items:center;gap:15px;margin:5px 0 10px}.robot-weather-temperature>span{font-size:48px;color:#d7b858;line-height:1}.robot-weather-temperature strong{font-size:35px;letter-spacing:-1px}.robot-weather-temperature strong small{font-size:20px;margin-left:3px}.robot-weather-temperature>div>span{display:block;font-size:10px;color:var(--muted);margin-top:2px}.robot-weather-facts{margin:0}.robot-weather-facts>div{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:10px}.robot-weather-facts dt{color:var(--muted)}.robot-weather-facts dd{margin:0;font-weight:550;white-space:nowrap}.robot-machine-metric{margin:12px 0}.robot-machine-metric>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;margin-bottom:6px}.robot-machine-metric>div>span{color:var(--muted)}.robot-machine-metric strong{font-size:10px;font-weight:550;white-space:nowrap}.robot-metric-track{height:5px;background:#e9efeb;border-radius:4px;overflow:hidden}.robot-metric-track>span{display:block;height:100%;background:#63a284;border-radius:4px}.robot-action-buttons{display:flex;gap:7px}.robot-action-buttons button{flex:1;min-height:39px;font-size:12px;border-radius:7px;border:1px solid #c8dbcf;color:var(--green);background:#f4f8f5;font-weight:600}.robot-action-buttons button:first-child:not(:disabled){background:var(--green);color:white;border-color:var(--green)}.robot-action-buttons .robot-stop{border-color:#e0c6bc;color:#a66050;background:#fbf5f1}.robot-action-buttons button:disabled{opacity:.4;cursor:default}.robot-manual-controls{display:flex;gap:15px;align-items:center;margin-top:11px}.robot-control-caption{font-size:10px;font-weight:550}.robot-direction-pad{display:grid;grid-template-columns:repeat(3,26px);grid-template-rows:repeat(3,26px);gap:2px;margin-top:6px}.robot-direction-pad button,.pad-center{display:grid;place-items:center;border:1px solid #d6e3da;background:#f7faf8;border-radius:50%;font-size:17px;color:var(--green)}.robot-direction-pad button:disabled{opacity:.35;cursor:default}.pad-up{grid-column:2;grid-row:1}.pad-left{grid-column:1;grid-row:2}.pad-center{grid-column:2;grid-row:2;font-size:12px;background:#dcebe1}.pad-right{grid-column:3;grid-row:2}.pad-down{grid-column:2;grid-row:3}.robot-speed-controls{flex:1;min-width:0;border-left:1px solid var(--line);padding-left:14px}.robot-speed-controls>label{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}.robot-speed-controls output{color:var(--ink);font-variant-numeric:tabular-nums}.robot-speed-controls input{width:100%;accent-color:var(--green);margin:13px 0 12px;height:5px}.robot-mode-buttons{display:flex;gap:5px}.robot-mode-buttons button{padding:7px;min-height:32px;font-size:9px;background:white;border:1px solid #c8dbcf;border-radius:5px;color:var(--green)}.robot-mode-buttons button.active{background:var(--green);color:white}.robot-control-notice{display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);padding-top:9px;margin-top:10px;color:var(--green)}.robot-control-notice>span{font-size:17px}.robot-control-notice p{font-size:10px;line-height:1.5;margin:0}
 @media(max-width:1050px){.robot-summary-panel{gap:13px;padding:13px}.robot-summary-identity h1{font-size:17px}.robot-summary-icon{width:40px;height:40px;border-radius:11px}.robot-summary-identity{gap:10px}.robot-summary-time,.robot-summary-progress{padding-left:13px}.robot-summary-time{min-width:105px;max-width:130px}.robot-summary-time>strong{font-size:16px}.robot-summary-sub{font-size:10px;gap:8px}.robot-summary-energy{min-width:68px}.robot-summary-energy strong{font-size:15px}.robot-dashboard-grid{grid-template-rows:minmax(175px,1fr) minmax(222px,1.05fr)}.robot-dashboard-bottom{grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.2fr)}.robot-weather-panel,.robot-machine-panel,.robot-control-panel{padding:11px}.robot-manual-controls{gap:10px}.robot-speed-controls{padding-left:10px}.robot-weather-temperature{gap:10px}.robot-weather-temperature strong{font-size:32px}.robot-weather-facts>div{font-size:9px}.robot-machine-metric{margin:12px 0}.robot-mode-buttons{gap:3px}.robot-mode-buttons button{font-size:8px;padding:6px}.robot-summary-identity .tiny{font-size:8px}}
 @media(max-width:760px){.robot-summary-panel{flex-wrap:wrap;gap:12px}.robot-summary-identity{flex-basis:65%}.robot-summary-energy{margin-left:auto}.robot-summary-progress{flex-direction:row;padding-left:0;border:0;gap:8px}.robot-summary-progress .ring{width:43px;height:43px}.robot-summary-time{display:flex;align-items:center;gap:12px;max-width:none;flex:1;border:0;padding:0}.robot-summary-time>span{margin:0}.robot-summary-time small{margin:0;max-width:150px}.robot-dashboard-grid{min-height:650px;grid-template-columns:1fr 1fr;grid-template-rows:230px auto}.robot-dashboard-bottom{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}.robot-control-panel{grid-column:1/-1}.robot-manual-controls{max-width:430px}.robot-control-panel .robot-action-buttons{max-width:430px}.robot-mode-buttons button{font-size:11px;min-height:40px}.robot-direction-pad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px)}.robot-panel-heading h2{font-size:14px}}
 @media(max-width:500px){.robot-summary-identity{flex-basis:100%}.robot-summary-identity h1{font-size:19px}.robot-summary-energy{margin-left:0}.robot-summary-time{flex-basis:100%}.robot-summary-progress{margin-left:auto}.robot-dashboard-grid{display:flex;flex-direction:column;min-height:0;flex:none}.robot-camera-panel,.robot-location-panel{height:235px;flex-shrink:0}.robot-dashboard-bottom{display:flex;flex-direction:column}.robot-weather-panel,.robot-machine-panel,.robot-control-panel{overflow:visible}.robot-weather-temperature{margin-bottom:8px}.robot-weather-facts>div{font-size:11px}.robot-machine-metric>div:first-child{font-size:12px}.robot-machine-metric strong{font-size:12px}.robot-speed-controls>label{font-size:12px}.robot-camera-badge{font-size:7px}}
@@ -1417,11 +1417,11 @@ body>header{gap:18px}.headright{gap:14px}
 #roboterdetail .robot-summary-time>strong{font-size:16px}
 #roboterdetail #robot-profile-finish-time{font-weight:600;color:var(--green)}
 #roboterdetail .robot-dashboard-grid{display:grid;flex:1;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;overflow:hidden}
-#roboterdetail .robot-tile{padding:8px;overflow:hidden;height:auto;min-height:0}
+#roboterdetail .robot-tile{padding:8px;overflow:hidden;height:auto;min-height:0;border-top: 3px solid var(--area-fill);}
 #roboterdetail .robot-panel-heading{margin-bottom:5px;min-height:30px}
 #roboterdetail .robot-tile-toggle{width:32px;height:32px;font-size:20px}
 #roboterdetail .robot-camera-pair,#roboterdetail .robot-camera-main>.robot-camera-view{min-height:0}
-#roboterdetail .robot-camera-switch button{min-height:30px;font-size:10px}
+#roboterdetail .robot-camera-switch button{min-height:30px;font-size:10px;color: var(--fleet-color)}
 #roboterdetail #robot-machine-data{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around}
 #roboterdetail .robot-machine-metric{margin:3px 0}
 #roboterdetail .robot-machine-metric>div:first-child{margin-bottom:3px}
@@ -1464,7 +1464,7 @@ body>header{gap:18px}.headright{gap:14px}
 .lift-height-track>span{display:block;height:100%;background:var(--green);border-radius:6px}
 .pto-speed-label{flex:1;min-width:0;display:block}
 .pto-speed-label>span{display:none}
-#roboterdetail .pto-speed-label select{width:100%;min-height:25px;padding:3px;border:1px solid #c8dbcf;border-radius:5px;background:#f4f8f5;color:var(--green);font-size:10px}
+#roboterdetail .pto-speed-label select{width:100%;min-height:25px;padding:3px;border:1px solid #c8dbcf;border-radius:5px;background:#ffffff16;/*#f4f8f5*/;color:white;font-size:12px}
 .hydraulic-slider{flex:1;min-width:0;position:relative;padding-top:4px}
 .hydraulic-slider input{display:block;width:100%;height:18px;margin:0;accent-color:var(--green);cursor:ew-resize}
 .hydraulic-scale{display:flex;justify-content:space-between;font-size:9px;line-height:10px;color:var(--muted);padding:0 5px}
@@ -1558,7 +1558,7 @@ body>header{gap:18px}.headright{gap:14px}
 .machine-data-group-heading{margin-bottom:9px}
 .machine-data-group-heading h3{font-size:12px;margin:0 0 4px;color:var(--green)}
 .machine-data-group-heading>span{font-size:10px;color:var(--muted)}
-#roboterdetail .machine-data-group .robot-machine-metric{margin:0;padding:10px 0}
+#roboterdetail .machine-data-group .robot-machine-metric{margin:0;/*padding:10px 0*/}
 #roboterdetail .robot-machine-panel.is-expanded #robot-machine-data{display:block}
 #roboterdetail .robot-machine-panel.is-expanded .machine-data-group-heading{padding:12px 0 8px}
 #roboterdetail .robot-machine-panel.is-expanded .machine-data-group-heading h3{font-size:18px;margin-bottom:6px}
@@ -1574,8 +1574,8 @@ body>header{gap:18px}.headright{gap:14px}
 #roboterdetail .robot-action-buttons .robot-stop{background:#c42e27;color:#fff;border:2px solid #eecc53;box-shadow:0 0 0 1px #c42e27;font-weight:700}
 #roboterdetail .robot-action-buttons .robot-stop:disabled{opacity:1;background:#8f2420;color:#fff;border-color:#e5bb3f}
 #roboterdetail .robot-action-buttons .robot-stop:not(:disabled):active{background:#8f2420}
-#roboterdetail .robot-action-buttons #robot-action-pause{background:#f4f8f5;color:var(--green);border-color:#c8dbcf}
-#roboterdetail .robot-action-buttons #robot-action-resume:not(:disabled){background:var(--green);color:white;border-color:var(--green)}
+#roboterdetail .robot-action-buttons #robot-action-pause{background:#f4f8f5;color:var(--fleet-color);border-color:var(--fleet-color);}
+#roboterdetail .robot-action-buttons #robot-action-resume:not(:disabled){background:var(--fleet-color);color:white;border-color:var(--fleet-color);}
 #roboterdetail .robot-implement-controls button:disabled,#roboterdetail .robot-implement-controls input:disabled,#roboterdetail .robot-implement-controls select:disabled{opacity:.4;cursor:default}
 .robot-status-emergency{color:#b32924}
 
@@ -1659,7 +1659,6 @@ body>header{gap:18px}.headright{gap:14px}
 #roboterdetail .robot-control-panel:not(.is-expanded) .robot-action-buttons{flex:0 0 auto;align-items:stretch;gap:7px}
 #roboterdetail .robot-control-panel:not(.is-expanded) .robot-action-buttons button{min-height:42px;padding:6px 4px;font-size:11px}
 .robot-fault-memory{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:6px;padding:10px 12px;margin-top:10px;border:1px solid var(--line);border-left-width:4px;border-radius:8px;background:#f6f9f6;color:var(--ink);font:inherit;cursor:pointer;min-height:0}
-.fault-memory-title{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px;font-weight:600}.fault-memory-title>span{font-size:9px;font-weight:400;color:var(--muted)}
 .robot-fault-memory>strong{font-size:12px;line-height:1.4}.fault-memory-link{font-size:10px;color:var(--green)}
 .fault-memory-error{border-color:#d35d54;background:#fff6f4}.fault-memory-error>strong{color:#b62b25}.fault-memory-warning{border-color:#d9a143;background:#fffbf1}.fault-memory-warning>strong{color:#a5650c}.fault-memory-ok{border-left-color:var(--green)}
 #roboterdetail .robot-control-panel.is-expanded .robot-fault-memory{display:none}
@@ -1763,9 +1762,9 @@ header nav a[data-page].active{background:var(--nav-fill);color:var(--nav-ink);b
 :is(#roboterdetail,#robotereinsatz,#fehler) .robot-back{color:var(--area-color)}
 #roboterdetail .robot-summary-panel{border-top:3px solid var(--area-fill)}
 #roboterdetail .robot-summary-icon{background:var(--area-soft);color:var(--area-color)}
-#roboterdetail :is(.robot-tile-toggle,.robot-camera-switch button,.robot-implement-controls button){border-color:var(--area-line);color:var(--area-color)}
+#roboterdetail :is(.robot-tile-toggle,.robot-camera-switch button,.robot-implement-controls button){border-color:var(--area-line);/*color: white*/}
 #roboterdetail :is(.robot-camera-switch button[aria-pressed="true"],.robot-action-buttons button:first-child:not(:disabled)){background:var(--area-fill);border-color:var(--area-fill);color:#fff}
-#roboterdetail .robot-action-buttons button:not(.robot-stop):not(:first-child){border-color:var(--area-line);background:var(--area-soft);color:var(--area-color)}
+#roboterdetail .robot-action-buttons button:not(.robot-stop):not(:first-child){border-color:var(--fleet-color);background:var(--area-soft);color:var(--area-color)}
 #roboterdetail .robot-implement-controls input{accent-color:var(--area-color)}
 #robotereinsatz .robot-plan-step.selected{outline-color:var(--area-color)}
 #robotereinsatz .robot-plan-heading a{background:var(--dispatch-soft);color:var(--dispatch-color)}
@@ -1843,7 +1842,9 @@ header nav a[data-page].active{background:var(--nav-fill);color:var(--nav-ink);b
 .fleet-machine-identity strong{font-size:15px;line-height:1.4;color:var(--ink)}
 .fleet-machine-identity small{font-size:11px;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
 .fleet-machine-context{font-size:12px;color:var(--muted);max-width:180px;line-height:1.5}
-#roboterverwaltung .fleet-machine-item>summary>.fleet-state{font-size:11px;white-space:nowrap}
+#roboterverwaltung .fleet-machine-item>summary>.fleet-state{font-size:11px;white-space:nowrap;background-color: var(--green);color: white;}
+#roboterverwaltung .fleet-machine-item>summary>.fleet-state-clickable{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+#roboterverwaltung .fleet-machine-item>summary>.fleet-state-clickable:focus-visible{outline:3px solid #51a789;outline-offset:3px}
 .fleet-machine-chevron{font-size:23px;color:var(--fleet-color);flex-shrink:0;transition:transform .15s}
 .fleet-machine-item[open]>summary .fleet-machine-chevron{transform:rotate(180deg)}
 .fleet-machine-details{padding:18px 20px;background:#fff}
@@ -2124,7 +2125,7 @@ body{font-size:16px;line-height:1.5}
   main p{font-size:15px!important;line-height:1.5}
   main :is(label,dt,dd,th,td,small,summary,legend){/*font-size:14px!important*/;line-height:1.4}
   main :is(.tiny,.sub,.day,.area,.robotid,.robotfoot,.footer,.live,.notice,.badge,.battery,.remaining span,.remaining small,.robot-mounted-tool,.detail,.weather-row,.weather-values span,.weather-hour-grid span,.weather-provider-current dt,.weather-provider-current>div>span,.weather-provider-heading>span,.weather-day-list>div,.weather-radar-key,.weather-radar-label,.field-legend,.field-active-robot,.field-activity h4,.field-activity p,.field-card p,.field-customer-picker>span,.fleet-state,.fleet-mounted-tool,.fleet-mount-badge,.fleet-alert-summary,.fleet-group-heading>span,.fleet-machine-context,.fleet-selection-alert,.fleet-inline-map-heading>span,.fleet-inline-map-panel figcaption,.dispatch-steps,.dispatch-map-caption,.dispatch-map-caption span,.dispatch-map-key,.dispatch-task h3,.dispatch-task p,.dispatch-toolbar p,.buffer-hint,.buffer-footer,.buffer-footer span,.plan-heading p,.plan-rationale,.plan-robot,.plan-robot small,.plan-job,.plan-job b,.plan-footer span,.planner-breadcrumb .sub,.planner-breadcrumb>span:first-child,.planner-suggestion,.planner-help,.planner-save span,.planner-specs>div,.route-legend,.route-note,.record-demo,.record-explanation,.record-facts dt,.record-work time,.record-work span,.robot-back,.robot-demo-label,.robot-summary-sub,.robot-summary-energy>span,.robot-summary-progress>span,.robot-summary-time>span,.robot-summary-time small,.robot-panel-heading>span,.robot-control-caption,.robot-control-notice p,.robot-speed-controls>label,.robot-weather-facts>div,.robot-weather-temperature>div>span,.robot-machine-metric>div:first-child,.robot-machine-metric strong,.machine-data-group-heading h3,.machine-data-group-heading>span,.robot-plan-heading p,.robot-plan-notice,.robot-plan-step>span,.robot-plan-step>strong,.robot-plan-step>small,.robot-plan-end,.robot-plan-empty,.robot-profile-placeholder p,.fault-entry-top,.fault-entry p,.fault-entry dl,.fault-page-heading p,.fault-memory-title,.fault-memory-link,.list-search,.list-search-empty,.list-search-results,.list-search input,.field-sort-label select,.storage-sort-label select,.customer-picker-search input,.seed-mode,.seed-caption,.seed-key-sub,.seed-map-key>strong,.seed-zone-row,.seed-tram-key,.standard-direction,.standard-direction strong,.direction-preview-note,.priority-badge,.task-number,.task-operation,.task-label,.task-assignment-label,.task-assignment-note,.task-assignment-status,.task-assignment-summary,.task-assignment-validation,.stored-task-top,.stored-task label,.stored-task p,.storage-empty,.storage-empty a,.storage-filter>span,.storage-operation,.storage-page-footer,.storage-sort-label,.storage-heading .tiny,.storage-page-title .tiny,.storage-table td,.storage-table th,.task-overview-heading .tiny,.task-overview-title p,.task-overview-meta .tiny,.task-overview-meta p,.task-unit-card small,.task-unit-card>span>span,.account-eyebrow,.account-page-heading>span,.account-pane-heading p,.account-local-note,.account-form label>small,.account-form>label,.account-form-footer>span,.account-logout-card p,.account-profile-intro>div>span,.account-sidebar-identity small,.account-toggle-setting small,.account-user-badge,.account-users-feedback,.account-users-summary,.account-role-table td,.account-role-table .account-user-access,.account-users-table,.account-users-table th,.account-users-table td small,.account-settings-menu>a,.user-dropdown-identity span,.robot-more-info,.robot-action-buttons button,.robot-camera-switch button,.robot-mode-buttons button,.weather-view-buttons button,.suggest-button,.planner-back,.field-info-button,.plan-footer .primary){font-size:14px!important;line-height:1.4}
-  main :is(.maplabel,.dispatch-map-key,.task-operation,.priority-badge,.robot-camera-badge,.robot-camera-location,.robot-control-caption,.robot-summary-progress>span,.robot-demo-label,.seed-zone-row,.seed-caption,.seed-key-sub,.seed-tram-key,.direction-preview-note,.time-block span,.time-block strong,.timeline-idle,.timeline-robot-label small,.timeline-robot-label strong,.schedule-axis small,.schedule-axis>span,.schedule-axis>div>span,.schedule-heading>div>span,.schedule-legend span,.schedule-demo-note,.schedule-navigation>label,.time-navigation output,.robot-control-panel:not(.is-expanded) .implement-row>strong,.robot-control-panel:not(.is-expanded) .implement-row output,.manual-control-view .hydraulic-scale,.fleet-open-robot){font-size:12px!important;line-height:1.3}
+  main :is(.maplabel,.dispatch-map-key,.task-operation,.priority-badge,.robot-camera-badge,.robot-camera-location,.robot-control-caption,.robot-summary-progress>span,.robot-demo-label,.seed-zone-row,.seed-caption,.seed-key-sub,.seed-tram-key,.direction-preview-note,.time-block span,.time-block strong,.timeline-idle,.timeline-robot-label small,.timeline-robot-label strong,.schedule-axis small,.schedule-axis>span,.schedule-axis>div>span,.schedule-heading>div>span,.schedule-legend span,.schedule-demo-note,.schedule-navigation>label,.time-navigation output,.robot-control-panel:not(.is-expanded) .implement-row>strong,.robot-control-panel:not(.is-expanded) .implement-row output,.manual-control-view .hydraulic-scale,.fleet-open-robot){font-size:13px!important;line-height:1.3}
   main :is(.robot-panel-heading h2,.robot-plan-timeline-panel h2,.machine-data-group-heading h3,.dispatch-task h3,.field-activity h4){font-size:16px!important;line-height:1.3}
   header .header-clock span,header .connection,header .header-alerts,header .voice-copy small,header .user-dropdown :is(a,span,strong){font-size:14px!important;line-height:1.3}
   header nav a{min-height:48px;padding:10px 12px;font-size:14px}
@@ -2190,6 +2191,8 @@ body{font-size:16px;line-height:1.5}
   max-width:100%;
   overflow-wrap:anywhere;
 }
+#home #robots .statusline .robot-status-badge-clickable{cursor:pointer}
+#home #robots .statusline .robot-status-badge-clickable:focus-visible{outline:3px solid #51a789;outline-offset:2px}
 #home #robots .statusline .area{
   grid-column:1/-1;
   grid-row:2;
@@ -3371,7 +3374,7 @@ strong[data-value] {
 /* Die Roboterdatenzeile darf bei kleinen Fensterhöhen nicht unter Bild und Beschreibung schrumpfen. */
 #auftragsverwaltung .timeline-row{height:auto;min-height:62px}
 #auftragsverwaltung .timeline-robot-label{min-height:62px;height:auto;box-sizing:border-box}
-#auftragsverwaltung .timeline-robot-label small{display:block;white-space:normal;line-height:1.35;overflow:visible}
+#auftragsverwaltung .timeline-robot-label small{display:block;white-space:normal;line-height:1.35;overflow:visible;margin-top: 0px;}
 #dispatch-drop-consequence{margin:10px 0 0;color:var(--dispatch-color);font-size:13px;font-weight:650}
 .dispatch-confirm-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 22px 18px;border-top:1px solid var(--line)}
 .dispatch-confirm-actions button{min-height:44px;padding:9px 14px;border-radius:8px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
@@ -4525,14 +4528,14 @@ body.field-record-open #field-record{display:flex;flex:1 1 auto;flex-direction:c
   border:2px solid #c93730;
   border-top-width:3px;
 }
-#roboterverwaltung .fleet-machine-item[data-alert-level="error"]>summary{background:#fff4f2;box-shadow:inset 4px 0 #c93730}
+#roboterverwaltung .fleet-machine-item[data-alert-level="error"]>summary{background:#ffcbc3;box-shadow:inset 4px 0 #c93730}
 #roboterverwaltung .fleet-machine-item[data-alert-level="error"][open]>summary{background:#ffcbc3}
 #roboterverwaltung .fleet-machine-item[data-alert-level="error"] .fleet-state{background:#b62b25;color:#fff}
 #roboterverwaltung .fleet-machine-item[data-alert-level="warning"]{
   border:2px solid #d38b20;
   border-top-width:3px;
 }
-#roboterverwaltung .fleet-machine-item[data-alert-level="warning"]>summary{background:#fff8e9;box-shadow:inset 4px 0 #d38b20}
+#roboterverwaltung .fleet-machine-item[data-alert-level="warning"]>summary{background:#ffe0a1;box-shadow:inset 4px 0 #d38b20}
 #roboterverwaltung .fleet-machine-item[data-alert-level="warning"][open]>summary{background:#ffe0a1}
 #roboterverwaltung .fleet-machine-item[data-alert-level="warning"] .fleet-state{background:#a5650c;color:#fff}
 #roboterverwaltung .fleet-machine-item>summary:hover{background:#d8efff}
@@ -4793,3 +4796,359 @@ body.user-robot-images .pin .robot-vehicle-icon{width:64px;height:42px}
   .dashboard-analysis-dialog{padding:18px}
   .dashboard-analysis-list li{align-items:flex-start}
 }
+#roboterdetail .robot-perspective-nav{display:flex;align-items:center;gap:4px;flex-shrink:0;border-bottom:1px solid var(--line);padding:0 2px}
+#roboterdetail .robot-perspective-nav button{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);padding:7px 12px 6px;font:inherit;font-size:11px;cursor:pointer}
+#roboterdetail .robot-perspective-nav button:hover,#roboterdetail .robot-perspective-nav button.is-active{color:var(--green);border-bottom-color:var(--green);font-weight:650}
+#roboterdetail .robot-perspective-nav button:focus-visible{outline:2px solid var(--green);outline-offset:-2px;border-radius:4px}
+#roboterdetail .robot-summary-panel{display:grid;grid-template-columns:minmax(180px,1.05fr) minmax(270px,1.55fr) minmax(125px,.7fr) auto;align-items:center;gap:16px;padding:8px 12px;min-height:78px}
+#roboterdetail .robot-summary-identity{min-width:0;gap:10px}
+#roboterdetail .robot-summary-icon{width:58px;height:58px;border-radius:10px;background:#edf4ee}
+#roboterdetail .robot-summary-icon svg{width:48px;height:48px}
+#roboterdetail .robot-summary-identity h1{font-size:17px;margin:2px 0 3px}
+#roboterdetail .robot-summary-implement{display:block;color:var(--muted);font-size:10px;font-weight:500;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+#roboterdetail .robot-summary-job{display:flex;align-items:center;gap:14px;min-width:0;border-left:1px solid var(--line);padding-left:14px;margin-left: 100px;}
+#roboterdetail .robot-summary-job .robot-summary-progress{border:0;padding:0;flex-shrink:0}
+#roboterdetail .robot-summary-job .robot-summary-time{border:0;padding:0;min-width:0;max-width:none;display:grid;gap:3px}
+#roboterdetail .robot-summary-job .robot-summary-time>strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roboterdetail .robot-summary-job .robot-summary-time>span{font-size:10px;color:var(--muted);margin:0;white-space:nowrap}
+#roboterdetail .robot-summary-job .robot-summary-time>span b{color:var(--ink);font-weight:650}
+#roboterdetail .robot-summary-job .robot-summary-time small{font-size:10px;color:var(--green);margin:0;white-space:nowrap}
+#roboterdetail .robot-summary-health{display:grid;grid-template-columns:1fr;gap:5px;border-left:1px solid var(--line);padding-left:14px;min-width:0}
+#roboterdetail .robot-summary-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+#roboterdetail .robot-summary-battery{display:flex;align-items:center;gap:5px}
+#roboterdetail .robot-summary-battery .battery i{width:29px;height:14px}
+#roboterdetail .robot-summary-battery strong{font-size:14px}
+#roboterdetail .robot-summary-battery small{font-size:9px;color:var(--muted)}
+#roboterdetail .robot-health-status{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--green)}
+#roboterdetail .robot-health-status i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 15%,transparent)}
+#roboterdetail .robot-health-status.robot-status-paused,#roboterdetail .robot-health-status.robot-status-setup{color:#a47f36}
+#roboterdetail .robot-health-status.robot-status-maintenance{color:#b07460}
+#roboterdetail .robot-health-status.robot-status-emergency{color:#b44436}
+#roboterdetail .robot-health-status .robot-status-paused,#roboterdetail .robot-health-status .robot-status-maintenance{color:#a47f36}
+#roboterdetail .robot-emergency-stop{align-self:start;min-width:128px;min-height:46px;padding:8px 12px;border:1px solid #c96b5d;border-radius:8px;background:#fff2ef;color:#a33f31;font:inherit;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 1px 0 #e8c1ba}
+#roboterdetail .robot-emergency-stop:hover{background:#fce2dd}
+#roboterdetail .robot-emergency-stop:focus-visible{outline:3px solid #e6a49a;outline-offset:2px}
+#roboterdetail .robot-emergency-stop:disabled{opacity:.55;cursor:default}
+.robot-emergency-stop{display:inline-flex;align-items:center;justify-content:center;gap:7px}.robot-emergency-stop .robot-stop-icon{display:inline-grid;place-items:center;width:20px;height:11px;background:#fff;color:#fff;font-size:8px;line-height:1;border-radius:1px}
+@media(max-width:850px){#roboterdetail .robot-summary-panel{grid-template-columns:minmax(150px,1fr) minmax(220px,1.3fr) minmax(110px,.7fr);gap:10px}#roboterdetail .robot-emergency-stop{grid-column:4;grid-row:1;min-width:104px;font-size:10px}.robot-summary-job{padding-left:8px!important}.robot-summary-health{padding-left:8px!important}}
+@media(max-width:650px){#roboterdetail .robot-perspective-nav{overflow:auto}#roboterdetail .robot-perspective-nav button{white-space:nowrap}#roboterdetail .robot-summary-panel{grid-template-columns:1fr 1fr;align-items:start}#roboterdetail .robot-summary-identity{grid-column:1}#roboterdetail .robot-summary-job{grid-column:1/-1;grid-row:2;border-left:0;border-top:1px solid var(--line);padding:7px 0 0}#roboterdetail .robot-summary-health{grid-column:2;grid-row:1;border-left:1px solid var(--line)}#roboterdetail .robot-emergency-stop{grid-column:1/-1;grid-row:3;width:100%;min-height:38px}}
+
+/* Roboter-Detailseite: Header mit Info-Kachel und separatem Nothalt. */
+#roboterdetail .robot-perspective-nav{display:none!important}
+#roboterdetail .robot-header-row{display:grid;grid-template-columns:minmax(0,3fr) minmax(150px,1fr);gap:10px;align-items:stretch;flex-shrink:0}
+#roboterdetail .robot-header-row .robot-summary-panel{width:auto;min-width:0; padding:2px;}
+#roboterdetail .robot-header-row>.robot-emergency-stop{position:static;width:100%;height:100%;min-width:0;align-self:stretch;background:#c93730;border:1px solid #a92c27;color:#fff;border-radius:9px;box-shadow:none;font-size:13px;font-weight:700}
+#roboterdetail .robot-header-row>.robot-emergency-stop:hover{background:#a92c27}
+#roboterdetail .robot-header-row>.robot-emergency-stop:focus-visible{outline-color:#c93730}
+#roboterdetail .robot-summary-icon{width:72px;height:72px;border-radius:8px}
+#roboterdetail .robot-summary-icon svg{width:64px;height:64px}
+#roboterdetail .robot-summary-health{align-content:center}
+#roboterdetail .robot-summary-health .robot-health-status{/*margin-top:2px*/}
+#roboterdetail .robot-summary-time>strong{font-size:14px;line-height:1.25}
+#roboterdetail .robot-summary-time>small{font-size:10px;margin-top:3px}
+#roboterdetail .robot-summary-time>span{font-size:10px;margin:0}
+#roboterdetail .robot-back{display:inline-flex;align-items:center;min-height:42px;padding:10px 14px;background:#fff;border:1px solid var(--area-fill);border-radius:8px;color:var(--area-color);font-size:12px;font-weight:650}
+#roboterdetail .robot-back:hover{background:var(--area-soft)}
+#roboterdetail .robot-back:focus-visible{outline:2px solid var(--area-color);outline-offset:2px}
+@media(max-width:650px){#roboterdetail .robot-header-row{grid-template-columns:1fr;gap:8px}#roboterdetail .robot-header-row>.robot-emergency-stop{min-height:44px;height:auto}#roboterdetail .robot-summary-icon{width:60px;height:60px}#roboterdetail .robot-summary-icon svg{width:54px;height:54px}}
+
+/* Kompakte Header-Geometrie: der Nothalt bleibt quadratisch oben rechts. */
+#roboterdetail .robot-header-row{grid-template-columns:minmax(0,1fr) 82px;grid-template-rows:88px;gap:10px;height:88px}
+#roboterdetail .robot-header-row>.robot-emergency-stop{grid-column:auto;grid-row:auto;width:82px;height:82px;aspect-ratio:1;align-self:start;padding:8px;font-size:11px;line-height:1.2}
+#roboterdetail .robot-summary-panel{grid-template-columns:minmax(170px,1fr) minmax(340px,2fr) minmax(95px,.65fr);grid-template-rows:1fr;height:88px;min-height:0;box-sizing:border-box}
+#roboterdetail .robot-summary-identity h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin:2px 0 3px}
+#roboterdetail .robot-summary-name{min-width:0}
+#roboterdetail .robot-summary-identity>div:last-child{min-width:0;max-width:100%;overflow:hidden}
+#roboterdetail #robot-profile-id{display:block;max-width:100%;font-size:12px!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roboterdetail #robot-profile-tool{display:block!important;max-width:100%;font-size:13px!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roboterdetail .robot-dashboard-toolbar{height:42px;min-height:42px;align-items:flex-start}
+#roboterdetail .robot-summary-job{min-width:0}
+#roboterdetail .robot-summary-time{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:repeat(4,min-content);column-gap:4px;row-gap:2px;min-width:0;max-width:none;white-space:nowrap}
+#roboterdetail .robot-summary-time>span,#roboterdetail .robot-summary-time>strong,#roboterdetail .robot-summary-time>small{display:block!important;order:initial;margin:0;font-size:13px!important;line-height:1.2;font-weight:550;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roboterdetail .robot-summary-time>span:first-child{grid-column:1;grid-row:1}
+#roboterdetail .robot-summary-time>#robot-profile-time{grid-column:2;grid-row:1}
+#roboterdetail .robot-summary-time>#robot-profile-finish-time{grid-column:1/-1;grid-row:2;color:var(--ink)}
+#roboterdetail .robot-summary-time>#robot-profile-task{grid-column:1/-1;grid-row:3}
+#roboterdetail .robot-summary-time>#robot-profile-location{grid-column:1/-1;grid-row:4}
+#roboterdetail .robot-summary-time>span b{font-size:inherit;font-weight:inherit;color:inherit}
+#roboterdetail .robot-summary-health{gap:4px;padding-left:10px}
+#roboterdetail .robot-summary-battery strong{font-size:16px}
+@media(max-width:650px){#roboterdetail .robot-header-row{grid-template-columns:minmax(0,1fr) 68px;grid-template-rows:80px;height:80px}#roboterdetail .robot-header-row>.robot-emergency-stop{width:68px;height:68px}#roboterdetail .robot-summary-panel{grid-template-columns:minmax(145px,1fr) minmax(0,1.5fr) minmax(95px,.7fr);height:80px}#roboterdetail .robot-summary-icon{width:60px;height:60px}#roboterdetail .robot-summary-icon svg{width:54px;height:54px}}
+
+/* Standort und Aufträge: eigene Detailseite mit Karte links und Auftragsliste rechts. */
+#robotereinsatz.robot-plan-page{gap:10px;overflow:hidden}
+#robotereinsatz.robot-plan-page> :not(.robot-orders-workspace){display:none!important}
+#robotereinsatz + .robot-orders-workspace{display:none!important}
+#robotereinsatz:not([hidden]) + .robot-orders-workspace{display:flex!important}
+#robotereinsatz .robot-orders-workspace{display:flex;flex-direction:column;flex:1;min-height:0;gap:12px;overflow:hidden}
+#robotereinsatz .robot-orders-workspace>.robot-back{align-self:flex-start;flex-shrink:0;min-height:42px;padding:10px 14px;background:#fff;border:1px solid var(--area-line);border-radius:8px;color:var(--area-color);font-size:12px;font-weight:650}
+#robotereinsatz .robot-orders-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-shrink:0}
+#robotereinsatz .robot-orders-title h1{display:flex;align-items:center;gap:10px;margin:0 0 4px;color:var(--area-strong);font-size:23px}
+#robotereinsatz .robot-orders-title h1>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#robotereinsatz #robot-orders-icon{display:grid;place-items:center;width:42px;height:42px;background:var(--area-soft);border-radius:8px;color:var(--area-color);flex-shrink:0}
+#robotereinsatz #robot-orders-icon svg{width:38px;height:38px}
+#robotereinsatz .robot-orders-title p{margin:0;color:var(--muted);font-size:11px}
+#robotereinsatz .robot-orders-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+#robotereinsatz .robot-orders-search{display:flex;align-items:center;gap:7px;width:220px;height:42px;padding:0 10px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--muted)}
+#robotereinsatz .robot-orders-search svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;flex-shrink:0}
+#robotereinsatz .robot-orders-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:12px}
+#robotereinsatz .robot-orders-filter-trigger{display:grid;place-items:center;width:42px;height:42px;padding:0;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--area-color);cursor:pointer}
+#robotereinsatz .robot-orders-filter-trigger svg{width:21px;height:21px}
+#robotereinsatz .robot-orders-filter-trigger:hover{border-color:var(--dispatch-color);color:var(--dispatch-color)}
+#robotereinsatz .robot-orders-filter-trigger.is-active{background:var(--dispatch-color);border-color:var(--dispatch-color);color:#fff}
+#robotereinsatz .robot-orders-filter-summary{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;font-size:10px;color:var(--area-color)}
+#robotereinsatz .robot-orders-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,.9fr);gap:12px;flex:1;min-height:0;overflow:hidden}
+#robotereinsatz .robot-orders-map-panel,#robotereinsatz .robot-orders-list-panel{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px;overflow:hidden}
+#robotereinsatz .robot-orders-map-panel .robot-panel-heading,#robotereinsatz .robot-orders-list-panel .robot-panel-heading{margin-bottom:8px}
+#robotereinsatz .robot-orders-map-panel .robot-panel-heading h2,#robotereinsatz .robot-orders-list-panel .robot-panel-heading h2{font-size:15px}
+#robotereinsatz #robot-orders-map{position:relative;flex:1;min-height:220px;border-radius:8px;background:#e4ebdc;overflow:hidden}
+#robotereinsatz .robot-orders-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#88a693 #edf3ee}
+#robotereinsatz .robot-order-row{display:grid;grid-template-columns:78px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+#robotereinsatz .robot-order-row time{font-size:11px;color:var(--muted);white-space:nowrap}
+#robotereinsatz .robot-order-copy{display:grid;gap:3px;min-width:0}
+#robotereinsatz .robot-order-copy strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#robotereinsatz .robot-order-copy span{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#robotereinsatz .robot-order-status{font-size:9px;white-space:nowrap;color:var(--muted)}
+#robotereinsatz .robot-order-status-planned{color:#8a6c32}.robot-order-status-past{color:#365f7d}.robot-order-status-open{color:#8a6c32}
+#robotereinsatz .robot-order-details{padding:7px 10px;border:1px solid #274e72;border-radius:6px;background:#274e72;color:#fff;font:inherit;font-size:10px;cursor:pointer;white-space:nowrap}
+#robotereinsatz .robot-order-details:hover{background:#1e3d59}
+#robotereinsatz .robot-orders-empty{padding:20px 4px;color:var(--muted);font-size:12px}
+#robotereinsatz #robot-orders-filter-dialog{max-width:560px}
+
+/* Auftrags-Detailansicht sitzt innerhalb der Roboterseite, unter Kopfzeile und Nothalt. */
+#roboterdetail.has-robot-orders{gap:10px;overflow:hidden}
+#roboterdetail:not(.has-robot-orders)>.robot-orders-workspace{display:none!important}
+#roboterdetail.has-robot-orders .robot-dashboard-grid{display:none!important}
+#roboterdetail.has-robot-orders>.robot-orders-workspace{display:flex!important;position:relative;flex:1 1 0;min-height:0;width:100%;flex-direction:column;gap:10px;overflow:hidden}
+#roboterdetail.has-robot-orders>.robot-orders-workspace>.robot-orders-heading{display:none}
+#roboterdetail.has-robot-orders>.robot-orders-workspace>.robot-back{display:none!important}
+#roboterdetail.has-robot-orders .robot-orders-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-shrink:0}
+#roboterdetail.has-robot-orders .robot-orders-title h1{display:flex;align-items:center;gap:10px;margin:0 0 4px;color:var(--area-strong);font-size:23px}
+#roboterdetail.has-robot-orders .robot-orders-title h1>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roboterdetail.has-robot-orders #robot-orders-icon{display:grid;place-items:center;width:42px;height:42px;background:var(--area-soft);border-radius:8px;color:var(--area-color);flex-shrink:0}
+#roboterdetail.has-robot-orders #robot-orders-icon svg{width:38px;height:38px}
+#roboterdetail.has-robot-orders .robot-orders-title p{margin:0;color:var(--muted);font-size:11px}
+#roboterdetail.has-robot-orders .robot-orders-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+#roboterdetail.has-robot-orders .robot-orders-search{display:flex;align-items:center;gap:7px;width:220px;height:42px;padding:0 10px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--muted)}
+#roboterdetail.has-robot-orders .robot-orders-search svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;flex-shrink:0}
+#roboterdetail.has-robot-orders .robot-orders-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:15px}
+#roboterdetail.has-robot-orders .robot-orders-filter-trigger{display:grid;place-items:center;width:42px;height:42px;padding:0;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--area-color);cursor:pointer}
+#roboterdetail.has-robot-orders .robot-orders-filter-trigger svg{width:21px;height:21px}
+#roboterdetail.has-robot-orders .robot-orders-filter-trigger.is-active{background:var(--dispatch-color);border-color:var(--dispatch-color);color:#fff}
+#roboterdetail.has-robot-orders .robot-orders-filter-summary{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;font-size:10px;color:var(--area-color)}
+#roboterdetail.has-robot-orders .robot-orders-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;flex:1;min-height:0;overflow:hidden}
+#roboterdetail.has-robot-orders .robot-orders-map-panel,#roboterdetail.has-robot-orders .robot-orders-list-panel{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px;overflow:hidden;border-top: 3px solid var(--area-fill);}
+#roboterdetail.has-robot-orders .robot-orders-map-panel .robot-panel-heading,#roboterdetail.has-robot-orders .robot-orders-list-panel .robot-panel-heading{margin-bottom:8px}
+#roboterdetail.has-robot-orders .robot-orders-map-panel .robot-panel-heading h2,#roboterdetail.has-robot-orders .robot-orders-list-panel .robot-panel-heading h2{font-size:15px}
+#roboterdetail.has-robot-orders #robot-orders-map{position:relative;flex:1;min-height:0;border-radius:8px;background:#e4ebdc;overflow:hidden}
+#roboterdetail.has-robot-orders .robot-orders-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#88a693 #edf3ee}
+#roboterdetail.has-robot-orders .robot-order-row{display:grid;grid-template-columns:78px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+#roboterdetail.has-robot-orders .robot-order-row time{font-size:15px;color:var(--muted);white-space:nowrap}
+#roboterdetail.has-robot-orders .robot-order-copy{display:grid;gap:3px;min-width:0}
+#roboterdetail.has-robot-orders .robot-order-copy strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roboterdetail.has-robot-orders .robot-order-copy span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roboterdetail.has-robot-orders .robot-order-status{font-size:13px;white-space:nowrap;color:var(--muted)}
+#roboterdetail.has-robot-orders .robot-order-status-current{color:#28724e}
+#roboterdetail.has-robot-orders .robot-order-details{padding:7px 10px;border:1px solid #274e72;border-radius:6px;background:var(--dispatch-color);color:#fff;font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+#roboterdetail.has-robot-orders .robot-orders-empty{padding:20px 4px;color:var(--muted);font-size:12px}
+#roboterdetail.has-robot-orders #robot-orders-filter-dialog{max-width:560px}
+/* Monitoring-Detailseite: Kamera links, scrollbare Maschinendaten rechts. */
+#roboterdetail.has-robot-monitoring{gap:10px;overflow:hidden}
+#roboterdetail.has-robot-monitoring .robot-dashboard-grid{display:none!important}
+#roboterdetail.has-robot-monitoring>.robot-monitoring-workspace{display:flex;flex:1 1 0;min-height:0;width:100%;overflow:hidden}
+#roboterdetail.has-robot-monitoring .robot-monitoring-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;flex:1;min-height:0;overflow:hidden}
+#roboterdetail.has-robot-monitoring .robot-monitoring-layout>.robot-tile{display:flex;flex-direction:column;min-width:0;min-height:0;height:auto;padding:12px;overflow:hidden}
+#roboterdetail.has-robot-monitoring .robot-monitoring-layout .robot-panel-heading{flex-shrink:0;margin-bottom:8px}
+#roboterdetail.has-robot-monitoring .robot-monitoring-layout .robot-panel-heading h2{font-size:15px}
+#roboterdetail.has-robot-monitoring .robot-monitoring-layout .robot-tile-toggle{display:none}
+#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel .robot-camera-pair{display:flex;flex-direction:column;flex:1;min-height:0;gap:8px}
+#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel .robot-camera-main{flex:1;min-height:0}
+#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel .robot-camera-main>.robot-camera-view{height:auto;min-height:0;flex:1}
+#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel .robot-camera-pair>.robot-camera-switch{order:3;flex:0 0 auto;width:100%}
+#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel .robot-camera-pair>#robot-camera-360{order:2;width:100%;min-height:0;flex:1}
+#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel .robot-camera-switch{gap:5px}
+#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel .robot-camera-switch button{min-height:40px;font-size:11px}
+#roboterdetail.has-robot-monitoring .robot-monitoring-machine-panel #robot-machine-data{display:block;flex:1;min-height:0;overflow:auto;padding-right:4px}
+#roboterdetail.has-robot-monitoring .robot-monitoring-machine-panel .robot-machine-metric{/*margin:10px 0*/}
+#roboterdetail.has-robot-monitoring .robot-monitoring-machine-panel .robot-machine-metric>div:first-child{margin-bottom:6px}
+#roboterdetail .robot-camera-view,#roboterdetail .robot-camera-surround{flex:1;min-height:0;width:100%;height:auto;position:relative;overflow:hidden;border-radius:8px}
+#roboterdetail .robot-camera-main{flex:1;min-height:0}
+#roboterdetail .robot-camera-main>.robot-camera-view{height:auto;min-height:0}
+#roboterdetail .robot-camera-pair>#robot-camera-360[hidden],#roboterdetail .robot-camera-main[hidden]{display:none!important}
+#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel .robot-camera-pair{display:flex;flex-direction:column;flex:1;min-height:0;gap:8px}
+#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel .robot-camera-content{display:flex;flex-direction:column;flex:1;min-width:0;width:100%;gap:0}
+#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel .robot-camera-content>.robot-camera-pair{width:100%;max-width:none;min-width:0}
+#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel .robot-camera-main{display:flex;flex-direction:column;flex:1;min-height:0}
+#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel .robot-camera-main>.robot-camera-view{flex:1;min-height:0}
+#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel #robot-camera-360:not([hidden]){display:flex;flex:1;min-height:0}
+#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel #robot-camera-360:not([hidden])>svg{width:100%;height:100%;object-fit:contain}
+#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel .robot-camera-switch{order:3;flex:0 0 auto;width:100%;margin-top:auto}
+@media(max-width:760px){#roboterdetail.has-robot-monitoring .robot-monitoring-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#roboterdetail.has-robot-monitoring .robot-monitoring-layout>.robot-tile{padding:8px}#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel .robot-camera-switch{flex-wrap:wrap}#roboterdetail.has-robot-monitoring .robot-monitoring-camera-panel .robot-camera-switch button{flex:1 1 30%;min-height:36px;font-size:10px}}
+@media(max-width:560px){#roboterdetail.has-robot-monitoring>.robot-monitoring-workspace{overflow:auto}#roboterdetail.has-robot-monitoring .robot-monitoring-layout{grid-template-columns:1fr;grid-template-rows:minmax(260px,1fr) minmax(260px,1fr);overflow:auto}#roboterdetail.has-robot-monitoring .robot-monitoring-layout>.robot-tile{min-height:260px}}
+@media(max-width:760px){#roboterdetail.has-robot-orders .robot-orders-heading{align-items:flex-start;flex-direction:column;gap:8px}#roboterdetail.has-robot-orders .robot-orders-actions{width:100%}#roboterdetail.has-robot-orders .robot-orders-search{flex:1;width:auto}#roboterdetail.has-robot-orders .robot-orders-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#roboterdetail.has-robot-orders .robot-order-row{grid-template-columns:66px minmax(0,1fr) auto}.robot-order-status{display:none}}
+@media(max-width:560px){#roboterdetail.has-robot-orders>.robot-orders-workspace{overflow:auto}#roboterdetail.has-robot-orders .robot-orders-layout{grid-template-columns:1fr;grid-template-rows:minmax(230px,1fr) minmax(260px,1fr);overflow:auto}#roboterdetail.has-robot-orders .robot-orders-map-panel{min-height:230px}#roboterdetail.has-robot-orders .robot-orders-list-panel{min-height:260px}}
+@media(max-height:650px){body:has(#roboterdetail:not([hidden]))>header{height:auto;min-height:120px;flex-basis:auto}}
+#roboterdetail .robot-tile-toggle{width:46px;height:46px;background:var(--area-fill);border-color:var(--area-fill);color:#fff;font-size:25px}
+#roboterdetail .robot-tile-toggle:hover{background:var(--area-color);border-color:var(--area-color)}
+#roboterdetail .robot-camera-content{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(150px,.8fr);gap:10px;flex:1;min-height:0;overflow:hidden}
+#roboterdetail .robot-camera-content>.robot-camera-pair{min-width:0;min-height:0}
+#roboterdetail .robot-camera-controls{display:flex;align-items:center;min-width:0;min-height:0}
+#roboterdetail .robot-camera-controls .robot-action-buttons{width:100%;display:flex;flex-direction:column;gap:8px}
+#roboterdetail .robot-camera-controls .robot-action-buttons button{min-height:44px;font-size:12px}
+#roboterdetail:not(.has-robot-monitoring) .robot-camera-content{grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:8px}
+#roboterdetail:not(.has-robot-monitoring) .robot-camera-content>.robot-camera-pair{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+#roboterdetail:not(.has-robot-monitoring) .robot-camera-content .robot-camera-main{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0}
+#roboterdetail:not(.has-robot-monitoring) .robot-camera-content .robot-camera-main>.robot-camera-view{flex:1;min-height:0}
+#roboterdetail:not(.has-robot-monitoring) .robot-camera-content>.robot-camera-pair>#robot-camera-360:not([hidden]){display:flex;flex:1;min-height:0;order:1}
+#roboterdetail:not(.has-robot-monitoring) .robot-camera-content>.robot-camera-pair>#robot-camera-360:not([hidden])>svg{width:100%;height:100%;object-fit:contain}
+#roboterdetail:not(.has-robot-monitoring) .robot-camera-content>.robot-camera-pair>.robot-camera-switch{order:2;width:100%;margin-top:auto}
+#roboterdetail:not(.has-robot-monitoring) .robot-camera-controls{align-items:flex-start}
+#roboterdetail:not(.has-robot-monitoring) .robot-camera-controls .robot-action-buttons{align-items:stretch;gap:8px}
+#roboterdetail:not(.has-robot-monitoring) .robot-camera-controls .robot-action-buttons button{width:100%;aspect-ratio:auto;min-height:44px;height:auto;padding:8px;font-size:11px;line-height:1.25}
+/* Geöffnete Kameraansicht: Vollbildbild mit überlagerten Bedienelementen. */
+#roboterdetail.has-robot-camera-control{position:relative;display:flex;gap:0;padding:0!important;overflow:hidden}
+#roboterdetail.has-robot-camera-control .robot-dashboard-toolbar{position:absolute;z-index:30;top:10px;left:14px;width:auto;height:auto;min-height:0}
+#roboterdetail.has-robot-camera-control .robot-dashboard-toolbar .robot-back{background:#ffffffdd;box-shadow:0 2px 8px #18352d33}
+#roboterdetail.has-robot-camera-control .robot-header-row{display:none!important}
+#roboterdetail.has-robot-camera-control .robot-dashboard-grid{position:absolute;inset:0;display:block;min-height:0;height:100%;overflow:hidden}
+#roboterdetail.has-robot-camera-control .robot-dashboard-grid.has-expanded-tile>.robot-tile.is-expanded{display:flex;position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;overflow:hidden}
+#roboterdetail.has-robot-camera-control .robot-camera-panel .robot-panel-heading{display:none}
+#roboterdetail.has-robot-camera-control .robot-camera-content{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#roboterdetail.has-robot-camera-control .robot-camera-content>.robot-camera-pair{display:flex;flex-direction:column;position:absolute;inset:0;width:100%;height:100%;padding:0;gap:0}
+#roboterdetail.has-robot-camera-control .robot-camera-content .robot-camera-main{display:flex;flex:1;min-height:0;width:100%;padding:0;background-color: #bfbfbf;}
+#roboterdetail.has-robot-camera-control .robot-camera-content .robot-camera-main>.robot-camera-view{flex:1;min-height:0;width:100%;height:100%;border-radius:12px;}
+#roboterdetail.has-robot-camera-control .robot-camera-content>.robot-camera-pair>#robot-camera-360:not([hidden]){display:flex;flex:1;min-height:0;width:100%;height:100%;order:1;border-radius:0}
+#roboterdetail.has-robot-camera-control .robot-camera-content>.robot-camera-pair>#robot-camera-360:not([hidden])>svg{width:100%;height:100%;object-fit:contain}
+#roboterdetail.has-robot-camera-control .robot-camera-content>.robot-camera-pair>.robot-camera-switch{order:2;z-index:20;width:calc(100% - 28px);margin:0 14px 14px;flex:0 0 auto}
+#roboterdetail.has-robot-camera-control .robot-camera-controls{position:absolute;z-index:30;top:10px;right:112px;width:210px;min-height:0;padding:0}
+#roboterdetail.has-robot-camera-control .robot-camera-controls .robot-action-buttons{display:flex;flex-direction:row;gap:8px;width:100%}
+#roboterdetail.has-robot-camera-control .robot-camera-controls .robot-action-buttons button{flex:1;min-width:0;min-height:44px;padding:8px;font-size:11px;line-height:1.2;background:#ffffffdd;box-shadow:0 2px 8px #18352d33}
+#roboterdetail.has-robot-camera-control .robot-camera-controls .robot-action-buttons button:first-child:not(:disabled){background:var(--green);color:#fff}
+#roboterdetail.has-robot-camera-control .robot-camera-overlay-stop{position:absolute;z-index:35;top:10px;right:14px;width:90px;height:50px;min-width:0;min-height:0;padding:7px;font-size:10px;box-shadow:0 2px 8px #18352d55;color: #fff2ef;background: #a33f31;}
+#roboterdetail.has-robot-camera-control .camera-control-overlays{position:absolute;inset:0;z-index:25;pointer-events:none}
+#roboterdetail.has-robot-camera-control:not(.camera-manual-active) .camera-throttle,#roboterdetail.has-robot-camera-control:not(.camera-manual-active) .camera-joystick{opacity:0!important;visibility:hidden;pointer-events:none}
+#roboterdetail.has-robot-camera-control .camera-throttle{position:absolute;left:14px;top:50%;width:46px;height:230px;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 5px;border:1px solid #fff8;border-radius:22px;background:#18352d99;opacity:.65;transition:opacity .15s;pointer-events:none}
+#roboterdetail.has-robot-camera-control.camera-manual-active .camera-throttle{pointer-events:auto}
+#roboterdetail.has-robot-camera-control .camera-throttle.is-touched,#roboterdetail.has-robot-camera-control .camera-throttle:focus-within{opacity:.72}
+#roboterdetail.has-robot-camera-control .camera-throttle span{color:#fff;font-size:16px;font-weight:700;line-height:1}
+#roboterdetail.has-robot-camera-control .camera-throttle-scale{position:absolute;top:50%;left:0;right:0;display:flex;align-items:center;justify-content:space-between;transform:translateY(-50%);pointer-events:none}
+#roboterdetail.has-robot-camera-control .camera-throttle-scale i{display:block;width:9px;height:1px;background:#fff;opacity:.9}
+#roboterdetail.has-robot-camera-control .camera-throttle-scale b{font-size:10px;color:#fff;font-weight:800;background:#18352dcc;border-radius:3px;padding:2px 3px}
+#roboterdetail.has-robot-camera-control .camera-throttle input{width:205px;height:30px;margin:0;transform:rotate(-90deg);accent-color:#fff;cursor:ns-resize;opacity:.85}
+#roboterdetail.has-robot-camera-control .camera-joystick{position:absolute;right:18px;top:50%;width:150px;height:150px;transform:translateY(-50%);display:grid;place-items:center;border:1px solid #fff8;border-radius:50%;background:#18352d88;opacity:.6;transition:opacity .15s;pointer-events:none;touch-action:none}
+#roboterdetail.has-robot-camera-control.camera-manual-active .camera-joystick{pointer-events:auto}
+#roboterdetail.has-robot-camera-control .camera-joystick.is-touched{opacity:.72}
+#roboterdetail.has-robot-camera-control .camera-joystick-ring{width:106px;height:106px;border:2px solid #fff9;border-radius:50%;box-shadow:0 0 0 24px #fff1}
+#roboterdetail.has-robot-camera-control .camera-joystick-knob{position:absolute;width:44px;height:44px;border:2px solid #fff;background:#285c4dcc;border-radius:50%;box-shadow:0 2px 8px #18352d66;transition:transform .05s}
+#roboterdetail.has-robot-camera-control .camera-telemetry{position:absolute;top:78px;right:14px;display:flex;flex-direction:column;gap:5px;min-width:190px;padding:11px 13px;border:1px solid #fff8;border-radius:8px;background:#18352db3;color:#fff;pointer-events:none}
+#roboterdetail.has-robot-camera-control .camera-telemetry div{display:flex;justify-content:space-between;gap:14px;font-size:12px;white-space:nowrap}
+#roboterdetail.has-robot-camera-control .camera-telemetry span{opacity:.75}.camera-telemetry strong{font-weight:700}
+#roboterdetail.has-robot-camera-control .camera-implements-toggle{position:absolute;z-index:32;left:14px;bottom:68px;min-height:54px;padding:12px 17px;border:1px solid #fff9;border-radius:8px;background:#18352d99;color:#fff;font:inherit;font-size:14px;font-weight:700;box-shadow:0 2px 8px #18352d66;cursor:pointer}
+#roboterdetail.has-robot-camera-control .camera-implement-overlay{position:absolute;z-index:40;left:50%;top:50%;width:min(760px,calc(100% - 48px));max-height:calc(100% - 110px);transform:translate(-50%,-50%) scale(.98);display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #fff9;border-radius:10px;background:#18352db3;color:#fff;box-shadow:0 8px 30px #10241966;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s,visibility .15s}
+#roboterdetail.has-robot-camera-control .camera-implement-overlay.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+#roboterdetail.has-robot-camera-control .camera-implement-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px}
+#roboterdetail.has-robot-camera-control .camera-implement-close{width:30px;height:30px;border:1px solid #fff8;border-radius:5px;background:#ffffff22;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+#roboterdetail.has-robot-camera-control .camera-implement-overlay .robot-implement-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:7px;margin:0;min-height:0;overflow:auto;padding-right:2px}
+#roboterdetail.has-robot-camera-control .camera-implement-overlay .implement-row{display:grid;grid-template-columns:minmax(110px,.8fr) minmax(0,1.2fr);gap:10px;min-height:92px;padding:11px;border:1px solid #fff4;border-radius:7px;background:#ffffff16}
+#roboterdetail.has-robot-camera-control .camera-implement-overlay .implement-row>strong{font-size:15px;color:#fff}
+#roboterdetail.has-robot-camera-control .camera-implement-overlay .implement-row output{color:#fff;font-size:12px}
+#roboterdetail.has-robot-camera-control .camera-implement-overlay .implement-inputs{width:100%;height:100%;max-height:none;min-height:0;display:flex;align-items:center;gap:5px}
+#roboterdetail.has-robot-camera-control .camera-implement-overlay .implement-row button{min-height:42px;border-color:#fff8;background:#ffffff22;color:#fff;font-size:15px}
+#roboterdetail.has-robot-camera-control .camera-implement-overlay .hydraulic-slider input{height:28px;background:linear-gradient(90deg,transparent calc(50% - 1px),#ffffff99 calc(50% - 1px),#ffffff99 calc(50% + 1px),transparent calc(50% + 1px)),#ffffff26;box-shadow:none}
+#roboterdetail.has-robot-camera-control .camera-implement-overlay .hydraulic-scale{color:#fff}
+#roboterdetail.has-robot-camera-control .camera-implement-overlay .lift-height-track{background:#ffffff33}
+#roboterdetail.has-robot-camera-control .camera-implement-overlay .lift-height-track>span{background:#a5d6b1}
+#roboterdetail.has-robot-camera-control .camera-implement-overlay .float-button[aria-pressed="true"],#roboterdetail.has-robot-camera-control .camera-implement-overlay #robot-pto-toggle[aria-pressed="true"]{background:#51a789;color:#fff}
+@media(max-width:700px){#roboterdetail.has-robot-camera-control .camera-joystick{right:10px;width:120px;height:120px}#roboterdetail.has-robot-camera-control .camera-joystick-ring{width:84px;height:84px}#roboterdetail.has-robot-camera-control .camera-throttle{left:8px;height:200px}#roboterdetail.has-robot-camera-control .camera-telemetry{right:10px;top:74px;min-width:130px}}
+#roboterdetail [data-tile="control"] .robot-implement-controls{display:none!important}
+#roboterdetail [data-tile="control"] .robot-fault-memory{flex:1;min-height:58px}
+#roboterdetail .robot-maintenance-workspace{display:flex;flex:1 1 0;min-height:0;width:100%;overflow:hidden}
+#roboterdetail.has-robot-maintenance .robot-dashboard-grid{display:none!important}
+#roboterdetail.has-robot-maintenance>.robot-maintenance-workspace{display:flex}
+#roboterdetail .robot-maintenance-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;flex:1;min-height:0;overflow:hidden}
+#roboterdetail .robot-maintenance-panel{display:flex;flex-direction:column;min-width:0;min-height:0;padding:14px;overflow:hidden;border-top: 3px solid var(--area-fill);}
+#roboterdetail .robot-maintenance-panel .robot-panel-heading{flex-shrink:0;margin-bottom:10px}
+#roboterdetail .robot-maintenance-panel .robot-panel-heading h2{font-size:15px}
+#roboterdetail .robot-maintenance-fault-list,#roboterdetail .robot-maintenance-history-list{min-height:0;overflow:auto;scrollbar-width:thin;padding-right:4px;border-top: 2px solid var(--line);border-bottom: 2px solid var(--line);}
+#roboterdetail .robot-maintenance-entry{border-top:1px solid var(--line);padding:12px 0}
+#roboterdetail .robot-maintenance-entry:first-child{/*border-top:0*/;padding-top:2px;margin-top: 7px;}
+#roboterdetail .robot-maintenance-entry>div:first-child{display:flex;justify-content:space-between;gap:8px;color:var(--area-color);font-size:11px}
+#roboterdetail .robot-maintenance-entry h3{margin:5px 0 3px;font-size:14px}
+#roboterdetail .robot-maintenance-entry p{margin:0;color:var(--muted);font-size:11px;line-height:1.45}
+#roboterdetail .robot-maintenance-entry time{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}
+#roboterdetail .robot-maintenance-status{color:var(--green);font-size:10px;white-space:nowrap}
+#roboterdetail .robot-maintenance-alert{border:1px solid #e6c1b8;border-left:4px solid #c24e42;border-radius:7px;padding:12px;background:#fff8f5}
+#roboterdetail .robot-maintenance-alert h3{color:#9e3b32}
+#roboterdetail .robot-maintenance-empty{padding:18px 4px;color:var(--muted);font-size:12px}
+#roboterdetail .robot-maintenance-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-shrink:0;margin-bottom:10px}
+#roboterdetail .robot-maintenance-toolbar .robot-panel-heading{margin:0;min-width:0;display:block}
+#roboterdetail .robot-maintenance-toolbar .robot-panel-heading h2{margin-bottom:3px}
+#roboterdetail .robot-maintenance-count{font-size:10px;color:var(--muted)}
+#roboterdetail .robot-maintenance-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+#roboterdetail .robot-maintenance-search input{width:125px;height:34px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:6px 8px;color:var(--ink);font:inherit;font-size:11px}
+#roboterdetail .robot-maintenance-search{position:relative;display:block}
+#roboterdetail .robot-maintenance-search .sr-only{display:none}
+#roboterdetail .robot-maintenance-search:before{content:'⌕';position:absolute;left:8px;top:6px;color:var(--area-color);font-size:18px;line-height:20px;z-index:1;pointer-events:none}
+#roboterdetail .robot-maintenance-search input{padding-left:30px}
+#roboterdetail .robot-maintenance-search input:focus{outline:2px solid var(--area-color);outline-offset:1px}
+#roboterdetail .robot-maintenance-filter-trigger{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--area-line);border-radius:6px;background:#fff;color:var(--area-color);font-size:20px;cursor:pointer}
+#roboterdetail .robot-maintenance-filter-trigger svg{width:17px;height:17px}
+#roboterdetail .robot-maintenance-filter-trigger.is-active{background:var(--area-fill);border-color:var(--area-fill);color:#fff}
+#roboterdetail .robot-issue-card{border:1px solid #e6ddd8;border-left:4px solid #db8b2f;border-radius:7px;padding:10px;margin:0 0 8px;background:#ffe0a1}
+#roboterdetail .robot-issue-card.robot-issue-error{border-color:#e8c1bb;border-left-color:#c63c32;background:#ffcbc3}
+#roboterdetail .robot-issue-card.robot-issue-info{border-color:#c9dbe5;border-left-color:#4b88a5;background:#f6fbfd}
+#roboterdetail .robot-issue-card .robot-issue-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px}
+#roboterdetail .robot-issue-card .robot-issue-card-top strong{font-size:14px;line-height:1.25;color:var(--ink)}
+#roboterdetail .robot-issue-kind{font-weight:700;color:#bf7220}.robot-issue-error .robot-issue-kind{color:#b63129}.robot-issue-info .robot-issue-kind{color:#3f718c}
+#roboterdetail .robot-issue-card time{color:var(--muted);font-size:12px;white-space:nowrap}
+#roboterdetail .robot-issue-card h3{margin:7px 0 4px;font-size:16px}.robot-issue-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+#roboterdetail .robot-issue-card-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+#roboterdetail .robot-issue-card-footer>div{display:flex;gap:5px;align-items:center}
+#roboterdetail .robot-issue-status{font-size:10px;font-weight:650}.robot-issue-status-active{color:#b63129}.robot-issue-status-acknowledged{color:#a57528}.robot-issue-status-resolved{color:var(--green)}
+#roboterdetail .robot-issue-detail-button,#roboterdetail .robot-maintenance-detail-button{width:44px;height:40px;border:0;border-radius:6px;background:#c63c32;color:#fff;font-size:24px;line-height:1;cursor:pointer}
+#roboterdetail .robot-issue-warning .robot-issue-detail-button{background:#d8892c}.robot-maintenance-history-card{border-color:var(--area-fill)!important;border-left-color:var(--area-fill)!important;background:#fff!important}.robot-maintenance-history-card .robot-maintenance-detail-button{background:var(--area-fill)}#roboterdetail .robot-maintenance-history-card .robot-maintenance-detail-button{background:var(--area-fill)!important}
+#roboterdetail .robot-issue-acknowledge,#roboterdetail .robot-ack-all{border:1px solid var(--area-fill);border-radius:6px;background:var(--area-fill);color:#fff;font:inherit;font-size:13px;min-height:40px;padding:7px 14px;cursor:pointer;font-weight:650}
+#roboterdetail .robot-issue-acknowledge:disabled,#roboterdetail .robot-ack-all:disabled{opacity:.9;cursor:default}
+#roboterdetail .robot-ack-all{margin-top:8px;flex-shrink:0;width:100%;font-weight:700}
+#roboterdetail .robot-issue-feedback{margin-top:8px;padding:7px 9px;border-radius:5px;background:var(--area-soft);color:var(--area-color);font-size:11px;font-weight:650}
+#roboterdetail .robot-detail-actions{display:flex;flex-wrap:wrap;gap:8px}.robot-detail-actions button{min-height:42px;padding:8px 13px;border-radius:6px;font:inherit;font-size:12px;font-weight:650;cursor:pointer}.robot-detail-actions .robot-detail-ack{border:1px solid var(--area-fill);background:var(--area-fill);color:#fff}.robot-detail-actions button:disabled{opacity:.9;cursor:default}
+#roboterdetail .robot-maintenance-dialog{width:min(560px,calc(100vw - 32px));max-height:min(86vh,680px);border:0;border-radius:10px;padding:0;background:#fff;color:var(--ink);box-shadow:0 18px 60px #193b2b35}
+#roboterdetail .robot-maintenance-dialog::backdrop{background:#193b2b55}
+#roboterdetail .robot-maintenance-dialog-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+#roboterdetail .robot-maintenance-dialog-heading h2{margin:2px 0 0;font-size:18px}.robot-maintenance-dialog-heading button{border:0;background:none;color:var(--muted);font-size:24px;cursor:pointer;line-height:1}
+#roboterdetail .robot-maintenance-dialog-eyebrow{font-size:10px;color:var(--area-color);font-weight:650;text-transform:uppercase;letter-spacing:.5px}
+#roboterdetail .robot-maintenance-dialog>form,#roboterdetail .robot-maintenance-dialog>#robot-maintenance-filter-content{padding:14px 18px;max-height:58vh;overflow:auto}
+#roboterdetail .robot-maintenance-dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+#roboterdetail .robot-maintenance-dialog-actions button,.robot-maintenance-dialog .primary{border:1px solid var(--area-line);border-radius:6px;padding:8px 12px;background:var(--area-color);color:#fff;font:inherit;font-size:11px;cursor:pointer;margin-top: 0px;}.robot-maintenance-dialog-actions .primary,.robot-maintenance-detail-section .primary{background:var(--area-fill);border-color:var(--area-fill);color:#fff}
+#roboterdetail .robot-maintenance-date-range{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.robot-maintenance-date-range label{display:grid;gap:4px;font-size:10px;color:var(--muted)}.robot-maintenance-date-range input{height:32px;border:1px solid var(--line);border-radius:5px;padding:5px;font:inherit}
+#roboterdetail .robot-maintenance-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:0;padding:14px 18px;border-bottom:1px solid var(--line)}.robot-maintenance-detail-grid div{padding:7px 0;border-bottom:1px solid #edf1ed}.robot-maintenance-detail-grid dt{font-size:10px;color:var(--muted)}.robot-maintenance-detail-grid dd{margin:2px 0 0;font-size:12px;font-weight:600}
+#roboterdetail .robot-maintenance-detail-section{padding:12px 18px}.robot-maintenance-detail-section h3{font-size:13px;margin:0 0 5px}.robot-maintenance-detail-section p{font-size:12px;line-height:1.55;margin:0 0 10px;color:var(--muted)}
+#roboterdetail .robot-fault-memory{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:8px 10px;margin-top:8px;text-align:left;background:#fff;color:var(--ink);border-left-width:4px}
+#roboterdetail .robot-fault-memory-list{flex:1 1 20px;min-height:20px;overflow:auto;scrollbar-width:thin;padding-right:3px}
+#roboterdetail .robot-fault-memory-list .robot-issue-card{margin-bottom:6px;padding:8px}
+#roboterdetail .robot-fault-memory-list .robot-issue-card .robot-issue-card-top strong{font-size:11px}
+#roboterdetail .robot-fault-memory-list .robot-issue-card time{font-size:9px}
+#roboterdetail .robot-fault-memory-list .robot-issue-card h3{font-size:12px;margin:4px 0 2px}
+#roboterdetail .robot-fault-memory-list .robot-issue-card p{font-size:9px}
+#roboterdetail .robot-fault-memory-list .robot-issue-detail-button,#roboterdetail .robot-fault-memory-list .robot-issue-acknowledge{min-height:32px;height:32px;font-size:15px;padding:4px 8px}
+#roboterdetail .fault-memory-open{margin-top:7px;border:1px solid var(--area-fill);border-radius:5px;background:var(--area-soft);color:var(--area-color);font:inherit;font-size:11px;min-height:32px;cursor:pointer}
+#roboterdetail .fault-memory-empty{padding:10px 3px;color:var(--muted);font-size:11px}
+#roboterdetail .robot-control-panel:not(.is-expanded) #robot-fault-memory{border:0!important;border-left:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important;flex:1;min-height:0}
+#roboterdetail .robot-control-panel:not(.is-expanded) #robot-fault-memory .fault-memory-title{display:block;padding:0 0 5px;color:var(--muted);font-size:11px}
+#roboterdetail .robot-control-panel:not(.is-expanded) #robot-fault-memory .robot-fault-memory-list{flex:1 1 0;min-height:0}
+#roboterdetail #robot-maintenance-filter-dialog{--dispatch-color:#075d64;--dispatch-line:#b8d5d0;--dispatch-soft:#e4f0ee}
+#roboterdetail .robot-detail-actions .robot-action-feedback{display:inline-flex;align-items:center;min-height:42px;padding:8px 13px;border-radius:6px;background:#dfe9e2;color:#64776b;font-size:12px;font-weight:650}
+#roboterdetail .robot-detail-actions button.is-complete{background:#dfe9e2;border-color:#cbd9ce;color:#64776b;opacity:.85}
+#auftragsverwaltung .storage-filter-dialog,#auftragsverwaltung .storage-filter-trigger,#auftragsverwaltung .storage-filter-group,#auftragsverwaltung .storage-filter-dialog-heading,#auftragsverwaltung .storage-filter-dialog-actions{--dispatch-color:var(--area-fill);--dispatch-line:var(--area-line);--dispatch-soft:var(--area-soft)}
+body[data-area="auftragsverwaltung"] #storage-filter-dialog,body[data-area="auftragsverwaltung"] #robot-orders-filter-dialog{--dispatch-color:#28659b;--dispatch-line:#bcd2e7;--dispatch-soft:#c1e0ff}
+#roboterdetail .robot-maintenance-dialog#robot-maintenance-filter-dialog{max-height:calc(100vh - 24px)}
+#roboterdetail .robot-maintenance-dialog#robot-maintenance-filter-dialog>#robot-maintenance-filter-content{max-height:none;overflow:visible}
+#roboterdetail #robot-maintenance-filter-content .storage-filter-choice{min-height:36px;font-size:13px}
+#roboterdetail #robot-maintenance-filter-content .storage-filter-options{gap:6px}
+#roboterdetail #robot-maintenance-filter-content legend{font-size:13px}
+@media(max-width:760px){#roboterdetail .robot-maintenance-toolbar{display:block}.robot-maintenance-actions{margin-top:7px}.robot-maintenance-search{flex:1}.robot-maintenance-search input{width:100%}.robot-maintenance-actions .robot-maintenance-search{display:block}.robot-maintenance-actions{display:flex}.robot-maintenance-detail-grid{grid-template-columns:1fr}}
+@media(max-width:760px){#roboterdetail .robot-camera-content{grid-template-columns:minmax(0,1.35fr) minmax(125px,.8fr);gap:7px}#roboterdetail .robot-camera-controls .robot-action-buttons button{font-size:10px;min-height:40px}#roboterdetail .robot-maintenance-layout{gap:8px}#roboterdetail .robot-maintenance-panel{padding:10px}}
+@media(max-width:560px){#roboterdetail .robot-camera-content{grid-template-columns:1fr;grid-template-rows:minmax(150px,1fr) auto;overflow:auto}#roboterdetail .robot-camera-controls{min-height:82px}#roboterdetail .robot-camera-controls .robot-action-buttons{flex-direction:row}#roboterdetail .robot-camera-controls .robot-action-buttons button{flex:1}#roboterdetail .robot-maintenance-workspace{overflow:auto}#roboterdetail .robot-maintenance-layout{grid-template-columns:1fr;grid-template-rows:minmax(220px,1fr) minmax(220px,1fr);overflow:auto}#roboterdetail .robot-maintenance-panel{min-height:220px}}
+#roboterdetail .robot-tile-toggle:focus-visible{outline:3px solid var(--area-color);outline-offset:2px}
+@media(max-width:760px){#robotereinsatz .robot-orders-heading{align-items:flex-start;flex-direction:column;gap:10px}#robotereinsatz .robot-orders-actions{width:100%}#robotereinsatz .robot-orders-search{flex:1;width:auto}#robotereinsatz .robot-orders-layout{grid-template-columns:minmax(0,1fr) minmax(290px,.9fr)}#robotereinsatz .robot-order-row{grid-template-columns:66px minmax(0,1fr) auto}.robot-order-status{display:none}}
+@media(max-width:560px){#robotereinsatz .robot-orders-layout{grid-template-columns:1fr;grid-template-rows:minmax(230px,1fr) minmax(260px,1fr);overflow:auto}#robotereinsatz .robot-orders-map-panel{min-height:230px}#robotereinsatz .robot-orders-list-panel{min-height:260px}}

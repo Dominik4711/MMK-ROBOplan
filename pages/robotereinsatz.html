@@ -5,3 +5,23 @@
   <section class="panel robot-plan-timeline-panel"><h2>Nächste Schritte</h2><div id="robot-plan-timeline" class="robot-plan-timeline" tabindex="0" role="region" aria-label="Zeitstrahl der Aufträge"></div></section>
   <section class="panel robot-plan-map-panel"><div class="robot-panel-heading"><h2 id="robot-plan-map-title">Aufträge und Fahrwege</h2><span>Auftrag im Zeitstrahl antippen</span></div><div id="robot-plan-map" class="map"></div><div class="robot-route-map-key"><span class="road-key">Straßenfahrt</span><span class="track-key">Arbeitsspuren · bereits bearbeitete Spuren hervorgehoben</span></div></section>
 </section>
+<div class="robot-orders-workspace" aria-label="Standort und Aufträge">
+  <button id="robot-orders-back" class="robot-back">← Zurück zum Roboter</button>
+  <div class="robot-orders-heading">
+    <div class="robot-orders-title"><h1><span id="robot-orders-icon" aria-hidden="true"></span><span id="robot-orders-name"></span></h1><p id="robot-orders-caption"></p></div>
+    <div class="robot-orders-actions">
+      <label class="robot-orders-search"><span class="sr-only">Aufträge suchen</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><input id="robot-orders-search" type="search" placeholder="Aufträge suchen …" oninput="renderRobotOrders()" autocomplete="off"></label>
+      <button id="robot-orders-filter-trigger" class="robot-orders-filter-trigger" type="button" aria-label="Aufträge filtern" title="Aufträge filtern" aria-haspopup="dialog" aria-pressed="false" onclick="toggleRobotOrdersFilter()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.5 7.5v5L10.5 20v-7.5Z"></path></svg></button>
+    </div>
+  </div>
+  <div id="robot-orders-filter-summary" class="robot-orders-filter-summary" hidden></div>
+  <div class="robot-orders-layout">
+    <section class="panel robot-orders-map-panel"><div class="robot-panel-heading"><h2>Standort</h2><span id="robot-orders-map-title"></span></div><div id="robot-orders-map" class="map"></div></section>
+    <section class="panel robot-orders-list-panel"><div class="robot-panel-heading"><h2>Aufträge</h2><span id="robot-orders-count"></span></div><div id="robot-orders-list" class="robot-orders-list" tabindex="0" role="region" aria-label="Aufträge des Roboters"></div></section>
+  </div>
+  <dialog id="robot-orders-filter-dialog" class="storage-filter-dialog" aria-labelledby="robot-orders-filter-title">
+    <div class="storage-filter-dialog-heading"><h2 id="robot-orders-filter-title">Aufträge filtern</h2><button type="button" class="storage-filter-dialog-close" aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
+    <div id="robot-orders-filter-content" class="storage-filter-dialog-content"></div>
+    <div class="storage-filter-dialog-actions"><button type="button" class="storage-filter-reset" onclick="resetRobotOrdersFilter()">Zurücksetzen</button><button type="button" class="storage-filter-done" onclick="confirmRobotOrdersFilter()">Fertig</button></div>
+  </dialog>
+</div>
