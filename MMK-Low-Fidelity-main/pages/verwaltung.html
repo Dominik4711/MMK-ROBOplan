@@ -18,6 +18,10 @@
 
   <section id="management-results" aria-label="Betriebs- und Maschinenkennzahlen">
     <section id="management-farm-results" aria-label="Flächen- und Betriebskennzahlen">
+      <div class="management-farm-heading">
+    <h2>Wirtschaftlichkeit im Überblick</h2>
+    <p>Flächenleistung, Ertrag und Betriebskosten</p>
+</div>
     <p id="management-insight" class="management-insight" role="status">Heute wurden 26,4 ha bewirtschaftet. Der Spritverbrauch liegt 10,5 % unter dem Tagesmittel.</p>
 
     <div class="management-kpis" role="group" aria-label="Wichtige Kennzahlen">
@@ -74,11 +78,7 @@
           </div>
         </div>
         <dl class="management-indicators">
-          <div data-management-metric="utilization">
-            <dt>Flottenauslastung</dt>
-            <dd data-value>82 %</dd>
-            <span data-note>Zielwert: mindestens 75 %</span>
-          </div>
+
           <div data-management-metric="fuelIntensity">
             <dt>Sprit je bewirtschaftete Fläche</dt>
             <dd data-value>2,6 L/ha</dd>
@@ -90,6 +90,15 @@
             <span data-note>Ohne Arbeits- und Maschinenkosten</span>
           </div>
         </dl>
+        <div class="management-navigation">
+    <a class="management-link" href="#ackerschlagskarte">
+        Zu den Ackerschlägen →
+    </a>
+
+    <a class="management-link" href="#auftragsverwaltung">
+        Zur Disposition →
+    </a>
+</div>
       </section>
     </div>
     </section>
@@ -100,12 +109,12 @@
           <h2 id="management-machines-title">Roboterflotte im Überblick</h2>
           <p>Verbrauch, Ausfälle und planbare Wartung</p>
         </div>
-        <span class="management-demo-note">4 Roboter</span>
+        <span class="management-demo-note">4 Roboter in der Auswertung</span>
       </div>
 
       <div class="management-kpis" role="group" aria-label="Kennzahlen der Roboterflotte">
         <article class="management-kpi" data-management-metric="robotFuel">
-          <div class="management-kpi-heading"><span aria-hidden="true">01</span><h2>Roboter-Spritverbrauch</h2></div>
+          <div class="management-kpi-heading"><span aria-phidden="true">01</span><h2>Roboter-Spritverbrauch</h2></div>
           <strong data-value>42 L</strong>
           <p class="management-comparison" data-comparison>−7 % zum Tagesmittel</p>
           <p class="management-note" data-note>4 Roboter · 1,7 L je Betriebsstunde</p>
@@ -129,6 +138,40 @@
           <p class="management-note" data-note>AgBot · 2: Ölfilter in 4 Betriebsstunden</p>
         </article>
       </div>
+
+      <section class="panel management-panel management-utilization-panel">
+
+    <h2>Flottenauslastung</h2>
+    <p>Effizienz der Roboterflotte</p>
+
+    <dl class="management-indicators">
+        <div data-management-metric="utilization">
+            <dt>Aktuelle Auslastung</dt>
+            <dd data-value>82 %</dd>
+            <span data-note>Zielwert: mindestens 75 %</span>
+            <div class="management-utilization-chart">
+    <div class="management-utilization-track">
+        <div class="management-utilization-fill"
+             aria-hidden="true"></div>
+        <div class="management-utilization-target"
+             aria-hidden="true"></div>
+    </div>
+
+    <div class="management-utilization-scale">
+        <span>0 %</span>
+        <span>Ziel: 75 %</span>
+        <span>100 %</span>
+    </div>
+</div>
+        </div>
+    </dl>
+    <div class="management-navigation">
+    <a class="management-link" href="#roboterverwaltung">
+        Zum Flottenmanagement →
+    </a>
+</div>
+
+</section>
 
       <section class="panel management-panel management-robot-panel" aria-labelledby="management-robot-list-title">
         <div class="management-panel-heading">
