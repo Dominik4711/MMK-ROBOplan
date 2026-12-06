@@ -34,7 +34,7 @@ async function startApplication() {
       return response.text();
     }));
     content.innerHTML = fragments.join('\n');
-    await loadScript('app.js?v=20261204-overview-field-analysis-v1');
+    await loadScript('app.js?v=20261206-camera-v20');
     // Nutzertest: app.html?studie=1 lädt Testmodus und Verbindung zur Testleitung.
     if (new URLSearchParams(location.search).has('studie')) {
       const style = document.createElement('link');
