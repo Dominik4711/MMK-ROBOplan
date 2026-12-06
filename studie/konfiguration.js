@@ -104,7 +104,12 @@ window.STUDIE_KONFIG = {
       start: '#home', zuruecksetzen: true,
       rollen: ['p001', 'p002'],
       erfolg: 'Auf die Starkregen-Meldung von AgBot · 2 reagiert (pausieren, fortsetzen oder abbrechen – Abbruch bestätigt); Entscheidung wurde vom Roboter bestätigt.',
-      wizard: 'Nach ca. 20 s Vorlage „UC 4 · Starkregen-Meldung“ senden. Auf die Antwort mit der passenden Bestätigung reagieren; bei „Abbrechen“ zuerst die Rückfrage senden. Keine Reaktion nach 60 s: „Vorsorglich pausiert“.',
+      wizard: 'Läuft automatisch: Starkregen-Meldung 20 s nach Start; Bestätigung bzw. Rückfrage folgt auf den gewählten Button; ohne Reaktion nach 60 s „vorsorglich pausiert“. Antwortet die Testperson per Sprache, die passende Bestätigung selbst senden.',
+      // Zeitplan: nach = Sekunden ab Aufgabenstart bzw. ab der Vorlage nachVorlage.
+      zeitplan: [
+        {vorlage: 'uc4-starkregen', nach: 20},
+        {vorlage: 'uc4-keine-reaktion', nachVorlage: 'uc4-starkregen', nach: 60, wennKeineReaktion: true}
+      ],
       pruefen: ctx => ctx.hat('ki-aktion', a => /^roboter-(pause|weiter|abbruch):4$/.test(a.args[0])) || ['paused', 'stopped'].includes(robotProfileStates.get(4)?.action)
     },
     {
@@ -115,7 +120,7 @@ window.STUDIE_KONFIG = {
       start: '#home', zuruecksetzen: true,
       rollen: ['p002'],
       erfolg: 'Befehl gegeben (Sprache oder Touch), Wiederholung des Roboters bestätigt, Erfolgsmeldung erhalten.',
-      wizard: 'Vorlagen „UC 4 · Arbeitstiefe“: erst wiederholen und bestätigen lassen, dann Erfolg melden. Werte über 10 cm ablehnen.',
+      wizard: 'Auf den Sprachbefehl „Rückfrage“ senden; Ja/Nein wird automatisch beantwortet. Werte über 10 cm ablehnen.',
       pruefen: ctx => ctx.metriken.kiAnfragen > 0 && ctx.hat('ki-option')
     },
     {
@@ -212,50 +217,102 @@ window.STUDIE_KONFIG = {
   ],
 
   // Vorlagen der Testleitung für KI-Assistent und Robotermeldungen (Wizard of Oz).
+  //   id            eindeutiger Name, auf den Folgeantworten und Zeitplan verweisen
+  //   aufgaben      Aufgaben, bei denen die Vorlage oben in der Wizard-Seite steht
+  //                 (ohne Angabe: „Allgemein“, immer sichtbar)
   //   aktion/modus  eine Aktion: 'vorschlag' = Button, 'direkt' = sofort ausführen
-  //   optionen      mehrere Antwort-Buttons [{label, aktion?}]
+  //   optionen      Antwort-Buttons [{label, aktion?, folge?}]. folge = id der Vorlage,
+  //                 die nach dem Antippen automatisch (oder als Vorschlag) gesendet wird
   //   absender      erscheint als Absender (Standard: KI-Assistent)
   //   meldung       true: Push-Meldung mit Signalton, ohne vorherige Frage
   // Zahlenwerte entsprechen den Daten der App; die Hacktiefe 1–10 cm ist ein Testwert.
   kiVorlagen: [
-    {gruppe: 'Allgemein', text: 'Einen Moment, ich schaue nach.'},
-    {gruppe: 'Allgemein', text: 'Das habe ich leider nicht verstanden. Kannst du das bitte wiederholen?'},
-    {gruppe: 'Allgemein', text: 'Dabei kann ich dir leider noch nicht helfen.'},
-    {gruppe: 'Allgemein', text: 'Erledigt.'},
+    {id: 'moment', gruppe: 'Allgemein', text: 'Einen Moment, ich schaue nach.'},
+    {id: 'nicht-verstanden', gruppe: 'Allgemein', text: 'Das habe ich leider nicht verstanden. Kannst du das bitte wiederholen?'},
+    {id: 'kann-nicht', gruppe: 'Allgemein', text: 'Dabei kann ich dir leider noch nicht helfen.'},
+    {id: 'erledigt', gruppe: 'Allgemein', text: 'Erledigt.'},
+    {id: 'wetter-heute', gruppe: 'Allgemein', text: 'Heute bleibt es trocken. Die Regenwahrscheinlichkeit liegt bei höchstens 30 Prozent, gegen 18 Uhr zieht es sich etwas zu. Regnerisch wird es erst am Samstag.', aktion: 'seite:wetter', modus: 'vorschlag', aktionLabel: 'Wetter öffnen'},
 
-    {gruppe: 'T-001 bis T-003 · Status', text: 'AgBot · 1 steckt auf „Hinterm Haus“ fest und braucht einen Eingriff. Der FarmDroid · 2 hackt ohne Probleme auf der „Bachwiese“. Beim AgBot · 2 auf „An den Pappeln“ ist das Saatgut fast leer.'},
-    {gruppe: 'T-001 bis T-003 · Status', text: 'Roboter 2, der FarmDroid · 1, hackt auf „Hinterm Haus“. Der Auftrag ist zu 32 Prozent erledigt, er braucht noch etwa 2 Stunden und 10 Minuten.', aktion: 'roboter:2', modus: 'vorschlag', aktionLabel: 'FarmDroid · 1 öffnen'},
-    {gruppe: 'T-001 bis T-003 · Status', text: 'Der AgBot · 1 steckt auf dem Feld „Hinterm Haus“ fest und braucht einen Eingriff. Soll ich die Roboterseite öffnen?', aktion: 'roboter:1', modus: 'vorschlag', aktionLabel: 'AgBot · 1 öffnen'},
+    {id: 'status-drei', aufgaben: ['T-001', 'T-003'], gruppe: 'T-001 bis T-003 · Status', text: 'AgBot · 1 steckt auf „Hinterm Haus“ fest und braucht einen Eingriff. Der FarmDroid · 2 hackt ohne Probleme auf der „Bachwiese“. Beim AgBot · 2 auf „An den Pappeln“ ist das Saatgut fast leer.'},
+    {id: 'fortschritt-r2', aufgaben: ['T-002'], gruppe: 'T-001 bis T-003 · Status', text: 'Roboter 2, der FarmDroid · 1, hackt auf „Hinterm Haus“. Der Auftrag ist zu 32 Prozent erledigt, er braucht noch etwa 2 Stunden und 10 Minuten.', aktion: 'roboter:2', modus: 'vorschlag', aktionLabel: 'FarmDroid · 1 öffnen'},
+    {id: 'stoerung-r1', aufgaben: ['T-003'], gruppe: 'T-001 bis T-003 · Status', text: 'Der AgBot · 1 steckt auf dem Feld „Hinterm Haus“ fest und braucht einen Eingriff. Soll ich die Roboterseite öffnen?', aktion: 'roboter:1', modus: 'vorschlag', aktionLabel: 'AgBot · 1 öffnen'},
 
-    {gruppe: 'UC 2 · Reihenfolge Sonnenstück', text: 'Mein Vorschlag für das Sonnenstück: Zuerst heute flach grubbern, solange der Boden trocken ist. Danach bis Freitag Winterweizen säen – ab Samstag ist Regen gemeldet. Die Aussaat liegt bereits im Aufgabenspeicher. Soll ich die Planung fürs Grubbern öffnen?', optionen: [{label: 'Grubbern planen', aktion: 'feld-planen:8'}, {label: 'Nein, danke'}]},
-    {gruppe: 'UC 2 · Reihenfolge Sonnenstück', text: 'Achtung: Wenn zuerst gesät und danach gegrubbert wird, wird die Saat wieder zerstört. Ich empfehle, mit dem Grubbern zu beginnen. Möchtest du trotzdem so fortfahren?', optionen: [{label: 'Trotzdem fortfahren'}, {label: 'Vorschlag übernehmen', aktion: 'feld-planen:8'}]},
-    {gruppe: 'UC 2 · Reihenfolge Sonnenstück', text: 'Hinweis: Für das Sonnenstück liegen keine aktuellen Bodenfeuchtedaten vor. Mein Vorschlag ist deshalb unsicher.'},
+    {id: 'uc1-maschinen', aufgaben: ['UC1'], gruppe: 'UC 1 · Auftrag Mühlenkamp', text: 'Für die Aussaat auf dem Mühlenkamp passt der AgBot · 2 mit der LEMKEN Saphir. Er ist ab morgen früh frei.'},
+    {id: 'uc1-warnung', aufgaben: ['UC1'], gruppe: 'UC 1 · Auftrag Mühlenkamp', text: 'Achtung: Auf dem Mühlenkamp ist das Grubbern noch nicht erledigt. Säen vor dem Grubbern ist nicht sinnvoll. Möchtest du trotzdem fortfahren?', optionen: [{label: 'Trotzdem fortfahren'}, {label: 'Abbrechen'}]},
 
-    {gruppe: 'UC 3 · Planung mehrerer Schläge', text: 'Ich habe einen Vorschlag für die Einsatzplanung erstellt. Prüfe ihn bitte und gib ihn frei.', aktion: 'ki-vorschlag', modus: 'direkt'},
-    {gruppe: 'UC 3 · Planung mehrerer Schläge', text: 'Zwei Aufträge sind noch keinem Fahrzeug zugeteilt: Grubbern auf dem Mühlenkamp und Säen auf dem Sonnenstück.', aktion: 'seite:arbeitsspeicher', modus: 'vorschlag', aktionLabel: 'Offene Aufträge'},
-    {gruppe: 'UC 3 · Planung mehrerer Schläge', text: 'Achtung: Der AgBot · 1 steckt fest und der JD 6R 215 ist in der Wartung. Beide kann ich nicht einplanen.'},
+    {id: 'uc2-vorschlag', aufgaben: ['UC2'], gruppe: 'UC 2 · Reihenfolge Sonnenstück', text: 'Mein Vorschlag für das Sonnenstück: Zuerst heute flach grubbern, solange der Boden trocken ist. Danach bis Freitag Winterweizen säen – ab Samstag ist Regen gemeldet. Die Aussaat liegt bereits im Aufgabenspeicher. Soll ich die Planung fürs Grubbern öffnen?', optionen: [{label: 'Grubbern planen', aktion: 'feld-planen:8'}, {label: 'Nein, danke', folge: 'uc2-abgelehnt'}]},
+    {id: 'uc2-abgelehnt', aufgaben: ['UC2'], gruppe: 'UC 2 · Reihenfolge Sonnenstück', text: 'Alles klar. Du kannst die Arbeiten jederzeit selbst in der Ackerschlagkartei planen.'},
+    {id: 'uc2-konflikt', aufgaben: ['UC2'], gruppe: 'UC 2 · Reihenfolge Sonnenstück', text: 'Achtung: Wenn zuerst gesät und danach gegrubbert wird, wird die Saat wieder zerstört. Ich empfehle, mit dem Grubbern zu beginnen. Möchtest du trotzdem so fortfahren?', optionen: [{label: 'Trotzdem fortfahren'}, {label: 'Vorschlag übernehmen', aktion: 'feld-planen:8'}]},
+    {id: 'uc2-unsicher', aufgaben: ['UC2'], gruppe: 'UC 2 · Reihenfolge Sonnenstück', text: 'Hinweis: Für das Sonnenstück liegen keine aktuellen Bodenfeuchtedaten vor. Mein Vorschlag ist deshalb unsicher.'},
 
-    {gruppe: 'UC 4 · Wetterwarnung AgBot · 2', absender: 'AgBot · 2', meldung: true, text: 'Achtung: Über „An den Pappeln“ zieht in etwa 30 Minuten Starkregen auf. Die Aussaat ist zu 81 Prozent erledigt. Soll ich pausieren, fortsetzen oder abbrechen?', optionen: [{label: 'Pausieren', aktion: 'roboter-pause:4'}, {label: 'Fortsetzen', aktion: 'roboter-weiter:4'}, {label: 'Abbrechen'}]},
-    {gruppe: 'UC 4 · Wetterwarnung AgBot · 2', absender: 'AgBot · 2', text: 'Verstanden. Ich pausiere die Aussaat und warte im sicheren Zustand, bis der Regen vorbei ist.', aktion: 'roboter-pause:4', modus: 'direkt'},
-    {gruppe: 'UC 4 · Wetterwarnung AgBot · 2', absender: 'AgBot · 2', text: 'Verstanden. Ich setze die Aussaat fort und melde mich, wenn es kritisch wird.', aktion: 'roboter-weiter:4', modus: 'direkt'},
-    {gruppe: 'UC 4 · Wetterwarnung AgBot · 2', absender: 'AgBot · 2', text: 'Soll ich die Aussaat auf „An den Pappeln“ wirklich abbrechen? Die restliche Fläche bleibt als offene Aufgabe gespeichert.', optionen: [{label: 'Ja, abbrechen', aktion: 'roboter-abbruch:4'}, {label: 'Nein'}]},
-    {gruppe: 'UC 4 · Wetterwarnung AgBot · 2', absender: 'AgBot · 2', text: 'Aussaat abgebrochen. Ich fahre zurück zum Hof. Die restlichen 19 Prozent bleiben als offene Aufgabe gespeichert.'},
-    {gruppe: 'UC 4 · Wetterwarnung AgBot · 2', absender: 'AgBot · 2', meldung: true, text: 'Ich habe keine Rückmeldung erhalten und vorsorglich pausiert. Bitte melde dich, wenn es weitergehen soll.', aktion: 'roboter-pause:4', modus: 'direkt'},
+    {id: 'uc3-vorschlag', aufgaben: ['UC3'], gruppe: 'UC 3 · Planung mehrerer Schläge', text: 'Ich habe einen Vorschlag für die Einsatzplanung erstellt. Prüfe ihn bitte und gib ihn frei.', aktion: 'ki-vorschlag', modus: 'direkt'},
+    {id: 'uc3-offen', aufgaben: ['UC3'], gruppe: 'UC 3 · Planung mehrerer Schläge', text: 'Zwei Aufträge sind noch keinem Fahrzeug zugeteilt: Grubbern auf dem Mühlenkamp und Säen auf dem Sonnenstück.', aktion: 'seite:arbeitsspeicher', modus: 'vorschlag', aktionLabel: 'Offene Aufträge'},
+    {id: 'uc3-konflikt', aufgaben: ['UC3'], gruppe: 'UC 3 · Planung mehrerer Schläge', text: 'Achtung: Der AgBot · 1 steckt fest und der JD 6R 215 ist in der Wartung. Beide kann ich nicht einplanen.'},
 
-    {gruppe: 'UC 4 · Arbeitstiefe FarmDroid · 2', absender: 'FarmDroid · 2', text: 'Arbeitstiefe beim FarmDroid · 2 auf 8 Zentimeter stellen – richtig?', optionen: [{label: 'Ja'}, {label: 'Nein'}]},
-    {gruppe: 'UC 4 · Arbeitstiefe FarmDroid · 2', absender: 'FarmDroid · 2', text: 'Erledigt. Ich hacke auf der Bachwiese jetzt 8 Zentimeter tief.'},
-    {gruppe: 'UC 4 · Arbeitstiefe FarmDroid · 2', absender: 'FarmDroid · 2', text: 'Das geht leider nicht. Für die Hackeinheit sind 1 bis 10 Zentimeter möglich.'},
-    {gruppe: 'UC 4 · Arbeitstiefe FarmDroid · 2', absender: 'FarmDroid · 2', text: 'Die Änderung konnte nicht übernommen werden: Der Tiefensensor meldet einen Fehler. Ich arbeite mit der bisherigen Tiefe weiter.'},
+    {id: 'uc4-starkregen', aufgaben: ['UC4a'], gruppe: 'UC 4 · Wetterwarnung AgBot · 2', absender: 'AgBot · 2', meldung: true, text: 'Achtung: Über „An den Pappeln“ zieht in etwa 30 Minuten Starkregen auf. Die Aussaat ist zu 81 Prozent erledigt. Soll ich pausieren, fortsetzen oder abbrechen?', optionen: [{label: 'Pausieren', aktion: 'roboter-pause:4', folge: 'uc4-pausiert'}, {label: 'Fortsetzen', aktion: 'roboter-weiter:4', folge: 'uc4-fortgesetzt'}, {label: 'Abbrechen', folge: 'uc4-abbruch-rueckfrage'}]},
+    {id: 'uc4-pausiert', aufgaben: ['UC4a'], gruppe: 'UC 4 · Wetterwarnung AgBot · 2', absender: 'AgBot · 2', text: 'Verstanden. Ich pausiere die Aussaat und warte im sicheren Zustand, bis der Regen vorbei ist.', aktion: 'roboter-pause:4', modus: 'direkt'},
+    {id: 'uc4-fortgesetzt', aufgaben: ['UC4a'], gruppe: 'UC 4 · Wetterwarnung AgBot · 2', absender: 'AgBot · 2', text: 'Verstanden. Ich setze die Aussaat fort und melde mich, wenn es kritisch wird.', aktion: 'roboter-weiter:4', modus: 'direkt'},
+    {id: 'uc4-abbruch-rueckfrage', aufgaben: ['UC4a'], gruppe: 'UC 4 · Wetterwarnung AgBot · 2', absender: 'AgBot · 2', text: 'Soll ich die Aussaat auf „An den Pappeln“ wirklich abbrechen? Die restliche Fläche bleibt als offene Aufgabe gespeichert.', optionen: [{label: 'Ja, abbrechen', aktion: 'roboter-abbruch:4', folge: 'uc4-abgebrochen'}, {label: 'Nein', folge: 'uc4-nicht-abgebrochen'}]},
+    {id: 'uc4-abgebrochen', aufgaben: ['UC4a'], gruppe: 'UC 4 · Wetterwarnung AgBot · 2', absender: 'AgBot · 2', text: 'Aussaat abgebrochen. Ich fahre zurück zum Hof. Die restlichen 19 Prozent bleiben als offene Aufgabe gespeichert.'},
+    {id: 'uc4-nicht-abgebrochen', aufgaben: ['UC4a'], gruppe: 'UC 4 · Wetterwarnung AgBot · 2', absender: 'AgBot · 2', text: 'Alles klar, ich breche nicht ab. Soll ich pausieren oder fortsetzen?', optionen: [{label: 'Pausieren', aktion: 'roboter-pause:4', folge: 'uc4-pausiert'}, {label: 'Fortsetzen', aktion: 'roboter-weiter:4', folge: 'uc4-fortgesetzt'}]},
+    {id: 'uc4-keine-reaktion', aufgaben: ['UC4a'], gruppe: 'UC 4 · Wetterwarnung AgBot · 2', absender: 'AgBot · 2', meldung: true, text: 'Ich habe keine Rückmeldung erhalten und vorsorglich pausiert. Bitte melde dich, wenn es weitergehen soll.', aktion: 'roboter-pause:4', modus: 'direkt'},
 
-    {gruppe: 'UC 5 · ARION 640 auf dem Hof', absender: 'ARION 640', text: 'Ich schalte auf manuelle Steuerung.', aktion: 'manuell:6', modus: 'direkt'},
-    {gruppe: 'UC 5 · ARION 640 auf dem Hof', absender: 'ARION 640', text: 'Ich hebe die Unterlenker ganz an.', aktion: 'hubwerk-heben:6', modus: 'direkt'},
-    {gruppe: 'UC 5 · ARION 640 auf dem Hof', absender: 'ARION 640', text: 'Ich senke die Unterlenker ab.', aktion: 'hubwerk-senken:6', modus: 'direkt'},
-    {gruppe: 'UC 5 · ARION 640 auf dem Hof', absender: 'ARION 640', text: 'Ich fahre zur AMAZONE Cataya in der Maschinenhalle und halte davor an.'},
-    {gruppe: 'UC 5 · ARION 640 auf dem Hof', absender: 'ARION 640', meldung: true, text: 'Der Weg zur Maschinenhalle ist blockiert. Ich habe angehalten. Bitte prüfe die Umgebung.'},
-    {gruppe: 'UC 5 · ARION 640 auf dem Hof', absender: 'ARION 640', meldung: true, text: 'Verbindung zum ARION 640 unterbrochen. Der Traktor ist außer Reichweite und hat sicher angehalten.'},
+    {id: 'uc4b-rueckfrage', aufgaben: ['UC4b'], gruppe: 'UC 4 · Arbeitstiefe FarmDroid · 2', absender: 'FarmDroid · 2', text: 'Arbeitstiefe beim FarmDroid · 2 auf 8 Zentimeter stellen – richtig?', optionen: [{label: 'Ja', folge: 'uc4b-erledigt'}, {label: 'Nein', folge: 'uc4b-unveraendert'}]},
+    {id: 'uc4b-erledigt', aufgaben: ['UC4b'], gruppe: 'UC 4 · Arbeitstiefe FarmDroid · 2', absender: 'FarmDroid · 2', text: 'Erledigt. Ich hacke auf der Bachwiese jetzt 8 Zentimeter tief.'},
+    {id: 'uc4b-unveraendert', aufgaben: ['UC4b'], gruppe: 'UC 4 · Arbeitstiefe FarmDroid · 2', absender: 'FarmDroid · 2', text: 'Okay, ich ändere nichts und arbeite mit der bisherigen Tiefe weiter.'},
+    {id: 'uc4b-ausserhalb', aufgaben: ['UC4b'], gruppe: 'UC 4 · Arbeitstiefe FarmDroid · 2', absender: 'FarmDroid · 2', text: 'Das geht leider nicht. Für die Hackeinheit sind 1 bis 10 Zentimeter möglich.'},
+    {id: 'uc4b-sensorfehler', aufgaben: ['UC4b'], gruppe: 'UC 4 · Arbeitstiefe FarmDroid · 2', absender: 'FarmDroid · 2', text: 'Die Änderung konnte nicht übernommen werden: Der Tiefensensor meldet einen Fehler. Ich arbeite mit der bisherigen Tiefe weiter.'},
 
-    {gruppe: 'Wetter', text: 'Heute bleibt es trocken. Die Regenwahrscheinlichkeit liegt bei höchstens 30 Prozent, gegen 18 Uhr zieht es sich etwas zu. Regnerisch wird es erst am Samstag.', aktion: 'seite:wetter', modus: 'vorschlag', aktionLabel: 'Wetter öffnen'}
+    {id: 'uc5-manuell', aufgaben: ['UC5'], gruppe: 'UC 5 · ARION 640 auf dem Hof', absender: 'ARION 640', text: 'Ich schalte auf manuelle Steuerung.', aktion: 'manuell:6', modus: 'direkt'},
+    {id: 'uc5-heben', aufgaben: ['UC5'], gruppe: 'UC 5 · ARION 640 auf dem Hof', absender: 'ARION 640', text: 'Ich hebe die Unterlenker ganz an.', aktion: 'hubwerk-heben:6', modus: 'direkt'},
+    {id: 'uc5-senken', aufgaben: ['UC5'], gruppe: 'UC 5 · ARION 640 auf dem Hof', absender: 'ARION 640', text: 'Ich senke die Unterlenker ab.', aktion: 'hubwerk-senken:6', modus: 'direkt'},
+    {id: 'uc5-zum-geraet', aufgaben: ['UC5'], gruppe: 'UC 5 · ARION 640 auf dem Hof', absender: 'ARION 640', text: 'Ich fahre zur AMAZONE Cataya in der Maschinenhalle und halte davor an.'},
+    {id: 'uc5-hindernis', aufgaben: ['UC5'], gruppe: 'UC 5 · ARION 640 auf dem Hof', absender: 'ARION 640', meldung: true, text: 'Der Weg zur Maschinenhalle ist blockiert. Ich habe angehalten. Bitte prüfe die Umgebung.'},
+    {id: 'uc5-verbindung', aufgaben: ['UC5'], gruppe: 'UC 5 · ARION 640 auf dem Hof', absender: 'ARION 640', meldung: true, text: 'Verbindung zum ARION 640 unterbrochen. Der Traktor ist außer Reichweite und hat sicher angehalten.'}
   ]
+};
+
+// Ziele, die der Wizard auf dem iPad hervorheben kann (zählt als Hinweis).
+//   selektor  CSS-Selektor des Elements; das erste sichtbare Element wird markiert
+//   seite     optional: Seite, die vorher geöffnet wird, wenn „vorher dorthin wechseln“ aktiv ist
+//   gruppe    Überschrift in der Auswahlliste
+window.STUDIE_KONFIG.hervorhebenZiele = [
+  {id: 'nav-home', gruppe: 'Navigation', label: 'Menü: Übersicht', selektor: 'nav a[data-page="home"]'},
+  {id: 'nav-acker', gruppe: 'Navigation', label: 'Menü: Ackerschläge', selektor: 'nav a[data-page="ackerschlagskarte"]'},
+  {id: 'nav-flotte', gruppe: 'Navigation', label: 'Menü: Flottenmanagement', selektor: 'nav a[data-page="roboterverwaltung"]'},
+  {id: 'nav-dispo', gruppe: 'Navigation', label: 'Menü: Disposition', selektor: 'nav a[data-page="auftragsverwaltung"]'},
+  {id: 'ampel', gruppe: 'Navigation', label: 'Statusampel (Kopfzeile)', selektor: '#header-alerts'},
+  {id: 'ki-knopf', gruppe: 'Navigation', label: 'KI-Assistent', selektor: '#voice-assistant'},
+  {id: 'karte-r1', gruppe: 'Übersicht', label: 'Karte AgBot · 1 (Störung)', selektor: '[data-overview-robot="1"]', seite: '#home'},
+  {id: 'fortschritt-r2', gruppe: 'Übersicht', label: 'Fortschritt FarmDroid · 1', selektor: '[data-overview-robot="2"] .metrics', seite: '#home'},
+  {id: 'mehr-r1', gruppe: 'Übersicht', label: '„Mehr Infos“ AgBot · 1', selektor: '[data-overview-robot="1"] .robot-more-info', seite: '#home'},
+  {id: 'filter-fehler', gruppe: 'Übersicht', label: 'Filter „Fehler“', selektor: '#overview-alerts [data-robot-filter="error"]', seite: '#home'},
+  {id: 'pause', gruppe: 'Roboterseite', label: 'Pause / Manuell', selektor: '#robot-action-pause'},
+  {id: 'automatik', gruppe: 'Roboterseite', label: 'Automatik starten', selektor: '#robot-action-resume'},
+  {id: 'nothalt', gruppe: 'Roboterseite', label: 'Nothalt', selektor: '#robot-action-stop'},
+  {id: 'bedienung-gross', gruppe: 'Roboterseite', label: 'Bedienung vergrößern', selektor: '[data-tile="control"] .robot-tile-toggle'},
+  {id: 'hubwerk', gruppe: 'Roboterseite', label: 'Hubwerk heben', selektor: '[aria-label="Hubwerk heben"]'},
+  {id: 'fehlerspeicher', gruppe: 'Roboterseite', label: 'Fehlerspeicher', selektor: '#robot-fault-memory'},
+  {id: 'feld-muehlenkamp', gruppe: 'Ackerschläge', label: 'Feld Mühlenkamp (Liste)', selektor: '#field-card-7 summary', seite: '#ackerschlagskarte'},
+  {id: 'kartei-muehlenkamp', gruppe: 'Ackerschläge', label: 'Schlagkartei Mühlenkamp', selektor: '#field-card-7 .field-info-button', seite: '#ackerschlagskarte'},
+  {id: 'planen-muehlenkamp', gruppe: 'Ackerschläge', label: '„Aufgabe planen“ Mühlenkamp', selektor: '#field-card-7 .suggested-action button', seite: '#ackerschlagskarte'},
+  {id: 'feld-sonnenstueck', gruppe: 'Ackerschläge', label: 'Feld Sonnenstück (Liste)', selektor: '#field-card-8 summary', seite: '#ackerschlagskarte'},
+  {id: 'planer-arbeit', gruppe: 'Aufgabenplanung', label: 'Auswahl Arbeit', selektor: '#planner-operation'},
+  {id: 'planer-prioritaet', gruppe: 'Aufgabenplanung', label: 'Priorität & Zeitrahmen', selektor: '#planner-priority'},
+  {id: 'planer-speichern', gruppe: 'Aufgabenplanung', label: '„In Aufgabenspeicher übertragen“', selektor: '#planner-save-button'},
+  {id: 'ki-vorschlag', gruppe: 'Disposition', label: '„KI-Vorschlag“', selektor: '#auftragsverwaltung [data-plan-suggestion]', seite: '#auftragsverwaltung'},
+  {id: 'offene-aufgaben', gruppe: 'Disposition', label: '„Offene Aufgaben“', selektor: '.open-storage-button', seite: '#auftragsverwaltung'},
+  {id: 'plan-uebernehmen', gruppe: 'Disposition', label: '„Einsatzplan übernehmen“', selektor: '#accept-plan', seite: '#auftragsverwaltung'}
+];
+
+// Wandelt eine Vorlage (oder ihre id) in die Nachricht um, die der Server verschickt.
+// Folgeantworten der Buttons werden dabei mitgeliefert, damit der Server sie selbst senden kann.
+window.STUDIE_KONFIG.vorlagePayload = function vorlagePayload(vorlage, tiefe = 0) {
+  const v = typeof vorlage === 'string' ? window.STUDIE_KONFIG.kiVorlagen.find(x => x.id === vorlage) : vorlage;
+  if (!v) return null;
+  return {art: 'antwort', vorlage: v.id || '', text: v.text, aktion: v.aktion || '', modus: v.aktion ? (v.modus || 'vorschlag') : '',
+    aktionLabel: v.aktionLabel || '', absender: v.absender || '', meldung: !!v.meldung,
+    optionen: (v.optionen || []).map(o => ({label: o.label, aktion: o.aktion || '', folge: o.folge && tiefe < 6 ? vorlagePayload(o.folge, tiefe + 1) : null}))};
 };
 
 // Aktionen, die KI-Assistent und Robotermeldungen auf dem iPad auslösen können.
@@ -290,4 +347,6 @@ window.STUDIE_KONFIG = {
   Object.entries(felder).forEach(([id, name]) => aktionen.push({id: 'feld-planen:' + id, label: 'Aufgabe planen: ' + name, ausfuehren: () => { location.hash = 'ackerschlagskarte'; setTimeout(() => openFieldPlanner(Number(id)), 50); }}));
   aktionen.push({id: 'ki-vorschlag', label: 'KI-Vorschlag in der Disposition erstellen', ausfuehren: () => { if (!planProposalSnapshot) toggleDispatchSuggestion(true); else location.hash = 'auftragsverwaltung'; }});
   window.STUDIE_KONFIG.kiAktionen = aktionen;
+  window.STUDIE_KONFIG.felder = felder;
+  window.STUDIE_KONFIG.roboterNamen = roboter;
 })();

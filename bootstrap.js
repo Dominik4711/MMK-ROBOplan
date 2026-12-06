@@ -34,15 +34,16 @@ async function startApplication() {
       return response.text();
     }));
     content.innerHTML = fragments.join('\n');
-    await loadScript('app.js?v=20261206-camera-v20');
+    await loadScript('app.js?v=20261206-merge');
     // Nutzertest: app.html?studie=1 lädt Testmodus und Verbindung zur Testleitung.
     if (new URLSearchParams(location.search).has('studie')) {
       const style = document.createElement('link');
       style.rel = 'stylesheet';
-      style.href = 'studie/teilnehmer.css?v=20261128-lesbarkeit';
+      style.href = 'studie/teilnehmer.css?v=20261206-merge';
       document.head.append(style);
-      await loadScript('studie/konfiguration.js?v=20261128-map-layout-icons8');
-      await loadScript('studie/teilnehmer.js?v=20261204-management-dashboard-v2');
+      await loadScript('studie/konfiguration.js?v=20261206-merge');
+      await loadScript('studie/welt.js?v=20261206-merge');
+      await loadScript('studie/teilnehmer.js?v=20261206-merge');
     }
   } catch (error) {
     content.textContent = 'Die Anwendung konnte nicht gestartet werden. Bitte lade die Seite erneut.';

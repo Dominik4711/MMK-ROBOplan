@@ -21,7 +21,7 @@
   <div class="kacheln" id="kacheln"></div>
 
   <section><h2>Erfolg je Aufgabe und Rolle</h2><div id="matrix"></div>
-    <p class="erklaerung">Zelle: Erfolg ohne Hilfe / bewertete Durchläufe. Endbewertung = Bewertung der Testleitung, sonst automatisches Kriterium, sonst „gescheitert“, wenn aufgegeben.</p></section>
+    <p class="erklaerung">Zelle: Erfolg ohne Hilfe / bewertete Durchläufe. Endbewertung = Bewertung der Testleitung, sonst automatisches Kriterium (nach einer Wizard-Hilfe wie Hervorheben oder Vorausfüllen als „mit Hilfe“), sonst „gescheitert“, wenn aufgegeben.</p></section>
 
   <section><h2>Aufgaben</h2><div id="aufgaben"></div>
     <p class="erklaerung">Erfolg, mit Hilfe und gescheitert in Prozent der bewerteten Durchläufe; „offen“ = weder bewertet noch automatisch erkannt. Zeiten als Median (Mittelwert). „Ohne Wirkung“: Taps auf Stellen ohne Bedienfunktion. „Rücksprünge“: erneutes Öffnen einer bereits besuchten Ansicht. SEQ: 1 = sehr schwierig, 7 = sehr einfach.</p></section>
@@ -62,7 +62,7 @@ const rolleLabel = r => K.rollen[r]?.label || r;
 function susWert(a) { const v = SUS.map(k => a?.[k]); return v.every(Number.isInteger) ? v.reduce((s, x, i) => s + (i % 2 ? 5 - x : x - 1), 0) * 2.5 : null; }
 function tlxWert(a) { const v = TLX.map(k => a?.[k]); return v.every(Number.isFinite) ? mittel(v) : null; }
 function susText(v) { return v == null ? '' : v > 80.3 ? 'exzellent' : v > 68 ? 'gut' : v >= 51 ? 'ok' : 'kritisch'; }
-function endbewertung(r) { return r.bewertung || (r.autoErfolg ? 'erfolg' : r.ergebnis === 'aufgegeben' ? 'gescheitert' : ''); }
+function endbewertung(r) { return r.bewertung || (r.autoErfolg ? (r.autoErfolgMitHilfe ? 'hilfe' : 'erfolg') : r.ergebnis === 'aufgegeben' ? 'gescheitert' : ''); }
 
 let alle = [];
 async function laden() { alle = await (await fetch('/api/sitzungen')).json(); filterFuellen(); zeichnen(); }

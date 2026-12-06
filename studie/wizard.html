@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROBOplan · Wizard</title>
+<link rel="stylesheet" href="leitung.css">
+<link rel="stylesheet" href="wizard.css">
+<script src="konfiguration.js"></script>
+</head>
+<body class="wizard">
+<header class="kopf">
+  <strong class="marke">KI-Assistent · Wizard</strong>
+  <span id="ipad-status" class="geraet">iPad: –</span>
+  <span id="sitzung-info" class="sitzung-info">Keine aktive Sitzung</span>
+  <span id="aufgabe-info" class="phase"></span>
+  <span class="kopf-luecke"></span>
+  <button type="button" id="btn-hilfe" title="Tastenkürzel anzeigen">⌨ Kürzel</button>
+  <a href="wizard.html" target="_blank" class="link nur-eingebettet" title="Wizard-Seite in eigenem Fenster öffnen, z. B. auf einem zweiten Laptop">Eigenes Fenster ↗</a>
+</header>
+
+<main class="w-raster">
+  <section class="w-spalte" aria-label="Steuerung">
+    <div id="mikro" class="karte mikro"><span class="mikro-punkt"></span><span id="mikro-text">Assistent inaktiv</span><span id="mikro-zeit" class="mikro-zeit"></span></div>
+
+    <div id="vorschlag" class="karte vorschlag" hidden>
+      <div class="label" id="vorschlag-titel">Vorgeschlagene Folgeantwort</div>
+      <p id="vorschlag-text"></p>
+      <div class="ki-knoepfe"><button type="button" id="vorschlag-weg">Verwerfen</button><button type="button" id="vorschlag-senden" class="primaer">Senden <kbd>⏎</kbd></button></div>
+    </div>
+
+    <div class="karte">
+      <form id="transkript-form" class="notiz-form"><input id="transkript" autocomplete="off" placeholder="Was hat die Testperson gesagt? (Enter protokolliert)"><button type="submit">Protokollieren</button></form>
+      <div id="vorlage-hinweis" class="vorlage-hinweis" hidden></div>
+      <textarea id="antwort" rows="4" placeholder="Eigene Antwort … (⌘/Strg + Enter sendet)"></textarea>
+      <div class="ki-optionen">
+        <select id="ki-aktion" aria-label="Aktion"><option value="">Keine Aktion</option></select>
+        <select id="ki-modus" aria-label="Art der Aktion"><option value="vorschlag">als Button anbieten</option><option value="direkt">direkt ausführen</option></select>
+      </div>
+      <div class="ki-knoepfe">
+        <label class="check"><input type="checkbox" id="vorlesen" checked> Vorlesen</label>
+        <span class="kopf-luecke"></span>
+        <button type="button" id="btn-denkt">„Einen Moment …“ <kbd>␣</kbd></button>
+        <button type="button" id="btn-ausblenden">Ausblenden <kbd>Esc</kbd></button>
+        <button type="button" id="btn-senden" class="primaer">Senden <kbd>⌘⏎</kbd></button>
+      </div>
+    </div>
+
+    <div class="karte steuerung">
+      <div class="label">Oberfläche steuern</div>
+      <details open>
+        <summary>Szenario <small>zählt nicht als Hilfe</small></summary>
+        <div class="st-zeile"><span class="st-name">Störung</span>
+          <select id="st-roboter" aria-label="Roboter"></select>
+          <select id="st-art" aria-label="Art der Störung">
+            <option value="festgefahren">Festgefahren</option><option value="hindernis">Hindernis erkannt</option><option value="verbindung">Keine Verbindung</option>
+            <option value="akku">Akku/Tank fast leer</option><option value="saatgut">Saatgut fast leer</option>
+            <option value="keine">Keine Störung (beheben)</option><option value="standard">Ausgangszustand</option>
+          </select>
+          <button type="button" id="st-ausloesen">Setzen</button></div>
+        <div class="st-zeile"><span class="st-name">Wetter</span>
+          <button type="button" data-wetter="normal" aria-pressed="true">Normal</button>
+          <button type="button" data-wetter="unwetter" aria-pressed="false">⛈ Unwetterwarnung</button></div>
+        <div class="st-zeile"><span class="st-name">Zeit</span>
+          <button type="button" data-vorspulen="15">+15 min</button><button type="button" data-vorspulen="60">+1 h</button>
+          <select id="st-fertig-roboter" aria-label="Roboter mit laufendem Auftrag"></select><button type="button" id="st-fertig">Auftrag fertig</button></div>
+        <div class="st-zeile"><span class="st-name">Hof</span>
+          <select id="st-hof-roboter" aria-label="Fahrzeug auf dem Hof"></select>
+          <select id="st-ort" aria-label="Ziel"><option value="maschinenhalle">Maschinenhalle</option><option value="werkstatt">Werkstatt</option><option value="hofausfahrt">Hofausfahrt</option><option value="hofplatz">Hofplatz</option></select>
+          <button type="button" id="st-fahren">Fahren</button></div>
+        <div class="st-zeile"><span class="st-name">Gerät</span>
+          <select id="st-geraet-roboter" aria-label="Geräteträger"></select>
+          <select id="st-geraet" aria-label="Anbaugerät"></select>
+          <button type="button" id="st-anbauen">Setzen</button></div>
+        <div class="st-zeile st-fuss"><span id="st-welt" class="hinweis">Ausgangszustand</span><button type="button" id="st-zuruecksetzen">Szenario zurücksetzen</button></div>
+      </details>
+      <details open>
+        <summary>Hilfe auf dem iPad <small>zählt als Hinweis</small></summary>
+        <div class="st-zeile"><span class="st-name">Zeigen</span>
+          <select id="hv-ziel" aria-label="Element"></select>
+          <input id="hv-text" placeholder="Hier tippen" aria-label="Text am Element">
+          <label class="check"><input type="checkbox" id="hv-navigieren" checked> vorher dorthin wechseln</label>
+          <button type="button" id="hv-zeigen" class="primaer">Hervorheben</button></div>
+        <div class="st-zeile"><span class="st-name">Vorbereiten</span>
+          <select id="vb-feld" aria-label="Feld"></select>
+          <select id="vb-arbeit" aria-label="Arbeit"><option>Grubbern flach</option><option>Grubbern tief</option><option selected>Säen</option><option>Hacken</option><option>Striegeln</option></select>
+          <select id="vb-prio" aria-label="Priorität"><option value="immediate">Sofort</option><option value="week" selected>Zeitnah</option><option value="month">Geplant</option><option value="flexible">Flexibel</option></select>
+          <label class="check"><input type="checkbox" id="vb-ansage" checked> Assistent kündigt an</label>
+          <button type="button" id="vb-los" class="primaer">Planung vorausfüllen</button></div>
+        <p id="hilfe-status" class="hinweis"></p>
+      </details>
+    </div>
+  </section>
+
+  <section class="w-spalte" aria-labelledby="h-vorlagen">
+    <h2 id="h-vorlagen">Vorlagen <small>Klick oder Zifferntaste sendet · ✎ übernimmt zum Bearbeiten</small></h2>
+    <div id="vorlagen-aufgabe"></div>
+    <div id="vorlagen-allgemein"></div>
+    <details class="karte weitere"><summary>Alle weiteren Vorlagen</summary><div id="vorlagen-weitere"></div></details>
+  </section>
+
+  <section class="w-spalte" aria-label="Ablauf und Zustand">
+    <div class="karte">
+      <div class="label">Automatischer Ablauf</div>
+      <div class="reihe einstellungen">
+        <label class="check"><input type="checkbox" id="auto-folge" checked> Folgeantworten automatisch senden</label>
+        <select id="verzoegerung" aria-label="Verzögerung der Folgeantwort">
+          <option value="0">sofort</option><option value="1000">nach 1 s</option><option value="1500">nach 1,5 s</option><option value="2000">nach 2 s</option><option value="3000">nach 3 s</option>
+        </select>
+      </div>
+      <ol id="geplant" class="geplant"></ol>
+      <p id="geplant-leer" class="hinweis">Für diese Aufgabe ist nichts geplant.</p>
+    </div>
+
+    <div class="karte">
+      <div class="label">Zustand auf dem iPad <small id="zustand-zeit"></small></div>
+      <div id="zustand-ansicht" class="zustand-ansicht">–</div>
+      <table class="zustand"><thead><tr><th>Roboter</th><th>Status</th><th>Ort</th><th class="n">Fortschr.</th><th class="n">Hubwerk</th></tr></thead><tbody id="zustand-roboter"></tbody></table>
+      <div id="zustand-plan" class="zustand-plan"></div>
+      <ul id="zustand-auftraege" class="zustand-auftraege"></ul>
+    </div>
+
+    <div class="karte">
+      <div class="label">Verlauf</div>
+      <ol id="ki-verlauf" class="ki-verlauf"></ol>
+    </div>
+  </section>
+</main>
+
+<dialog id="hilfe" class="dialog">
+  <h2>Tastenkürzel</h2>
+  <p class="hinweis">Gelten, solange kein Eingabefeld ausgewählt ist.</p>
+  <table class="kuerzel">
+    <tr><td><kbd>1</kbd> … <kbd>9</kbd>, <kbd>0</kbd></td><td>Nummerierte Vorlage sofort senden</td></tr>
+    <tr><td><kbd>␣</kbd> Leertaste</td><td>„Einen Moment …“ (Denkanimation auf dem iPad)</td></tr>
+    <tr><td><kbd>⏎</kbd> Enter</td><td>Vorgeschlagene Folgeantwort senden</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Antwort auf dem iPad ausblenden bzw. Eingabefeld verlassen</td></tr>
+    <tr><td><kbd>T</kbd></td><td>In „Was hat die Testperson gesagt?“ springen</td></tr>
+    <tr><td><kbd>A</kbd></td><td>In „Eigene Antwort“ springen</td></tr>
+    <tr><td><kbd>⌘</kbd>/<kbd>Strg</kbd> + <kbd>⏎</kbd></td><td>Eigene Antwort senden (im Textfeld)</td></tr>
+  </table>
+  <div class="dialog-knoepfe"><button type="button" onclick="this.closest('dialog').close()">Schließen</button></div>
+</dialog>
+
+<script src="wizard.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+/* Wizard-Seite: Steuerung des simulierten KI-Assistenten. Baut auf leitung.css auf. */
+.w-raster{display:grid;grid-template-columns:minmax(340px,1fr) minmax(380px,1.25fr) minmax(340px,1fr);gap:16px;padding:16px 18px;height:calc(100vh - 56px)}
+.w-spalte{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-bottom:20px}
+.nur-eingebettet{display:none}
+.eingebettet .nur-eingebettet{display:inline}
+kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid #c9d4d0;border-bottom-width:2px;border-radius:5px;background:#f7faf9;font:600 11px/17px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);text-align:center;vertical-align:1px}
+button.primaer kbd{background:#ffffff26;border-color:#ffffff55;color:#fff}
+
+.mikro{font-size:19px;padding:18px}
+.mikro-zeit{margin-left:auto;font-variant-numeric:tabular-nums;font-size:15px}
+.vorschlag{border:2px solid var(--green);background:#f1f8f4}
+.vorschlag p{margin:6px 0 10px;font-size:15px}
+.vorlage-hinweis{margin-bottom:6px;padding:6px 10px;border-radius:8px;background:#eef4f9;color:#244f86;font-size:12px}
+.ki-knoepfe{align-items:center;flex-wrap:wrap;margin-top:8px}
+.check{display:flex;gap:6px;align-items:center}
+
+.w-spalte h2{margin-bottom:2px}
+.vgruppe{margin:4px 0 8px}
+.vgruppe h3{margin:8px 0 6px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.vgruppe.aktuell h3{color:var(--green)}
+.vkarte{display:flex;gap:8px;align-items:stretch;margin-bottom:6px}
+.vkarte .senden{flex:1;display:flex;gap:10px;align-items:flex-start;text-align:left;padding:9px 11px;line-height:1.4;font-size:13.5px;background:#fff}
+.vgruppe.aktuell .vkarte .senden{font-size:14.5px;padding:11px 12px;border-color:#b9d6c8}
+.vkarte .senden:hover{background:#f3f9f6;border-color:var(--green)}
+.vkarte .senden.gesendet{background:#d8efe4;border-color:var(--green);transition:background .2s}
+.vkarte .nr{flex:none;margin-top:1px}
+.vkarte .inhalt{flex:1}
+.vkarte small{display:block;margin-top:3px;color:var(--green);font-size:11.5px}
+.vkarte small.meldung{color:#9a5a12}
+.vkarte .bearbeiten{flex:none;width:36px;padding:0}
+.weitere summary{cursor:pointer;font-weight:600;color:var(--muted)}
+
+.einstellungen{justify-content:space-between;margin:0 0 8px}
+.geplant{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.geplant li{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.geplant li.wartet{border-color:#e7c27a;background:#fffaf0}
+.geplant .zeit{font-weight:700;font-variant-numeric:tabular-nums}
+.geplant li.wartet .zeit{color:#8a6312}
+.geplant .status{color:var(--muted);font-size:12px}
+.geplant .knoepfe{display:flex;gap:4px}
+.geplant .knoepfe button{min-height:28px;font-size:12px}
+.geplant .text{grid-column:1/-1;color:var(--muted);font-size:12px}
+
+.zustand-ansicht{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;margin-bottom:8px}
+table.zustand{font-size:12.5px;border-radius:8px}
+table.zustand td,table.zustand th{padding:5px 7px}
+table.zustand tr.fehler td:nth-child(2){color:var(--rot);font-weight:700}
+table.zustand tr.warnung td:nth-child(2){color:#9a5a12;font-weight:700}
+.zustand-plan{margin:8px 0 4px;font-size:13px}
+.zustand-auftraege{list-style:none;margin:0;padding:0;font-size:12.5px}
+.zustand-auftraege li{padding:3px 0;border-top:1px solid var(--line)}
+.zustand-auftraege .neu{color:var(--green);font-weight:700}
+table.kuerzel{border:0}
+table.kuerzel td{border-bottom:1px solid var(--line)}
+
+/* Eingebettet in der Testleitung: schmale Spalte */
+.eingebettet .kopf{padding:8px 12px;gap:8px}
+.eingebettet .kopf .sitzung-info{display:none}
+.eingebettet .w-raster{display:flex;flex-direction:column;height:auto;padding:10px;overflow:visible}
+.eingebettet .w-spalte{overflow:visible;padding-bottom:0}
+@media(max-width:1100px){.w-raster{display:flex;flex-direction:column;height:auto}.w-spalte{overflow:visible}}
+
+/* Oberfläche steuern */
+.steuerung details{border-top:1px solid var(--line);padding:8px 0 4px}
+.steuerung details:first-of-type{border-top:0}
+.steuerung summary{cursor:pointer;font-weight:700;margin-bottom:6px}
+.steuerung summary small{font-weight:400;color:var(--muted);margin-left:6px}
+.st-zeile{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.st-name{width:100px;flex:none;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.st-zeile select,.st-zeile input:not([type=checkbox]){min-width:0;flex:1 1 120px;padding:6px 8px}
+.st-zeile button{min-height:32px}
+.st-zeile button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.st-fuss{justify-content:space-between}
+#st-welt{margin:0;flex:1}
