@@ -24,7 +24,7 @@
     <p class="erklaerung">Zelle: Erfolg ohne Hilfe / bewertete Durchläufe. Endbewertung = Bewertung der Testleitung, sonst automatisches Kriterium (nach einer Wizard-Hilfe wie Hervorheben oder Vorausfüllen als „mit Hilfe“), sonst „gescheitert“, wenn aufgegeben.</p></section>
 
   <section><h2>Aufgaben</h2><div id="aufgaben"></div>
-    <p class="erklaerung">Erfolg, mit Hilfe und gescheitert in Prozent der bewerteten Durchläufe; „offen“ = weder bewertet noch automatisch erkannt. Zeiten als Median (Mittelwert). „Ohne Wirkung“: Taps auf Stellen ohne Bedienfunktion. „Rücksprünge“: erneutes Öffnen einer bereits besuchten Ansicht. SEQ: 1 = sehr schwierig, 7 = sehr einfach.</p></section>
+    <p class="erklaerung">Erfolg, mit Hilfe und gescheitert in Prozent der bewerteten Durchläufe; „offen“ = weder bewertet noch automatisch erkannt. Zeiten als Median (Mittelwert). „Ohne Wirkung“: Taps auf Stellen ohne Bedienfunktion. „Rücksprünge“: erneutes Öffnen einer bereits besuchten Ansicht. SEQ: 1 = sehr schwierig, <span id="seq-max">5</span> = sehr einfach. Ältere Durchläufe mit einer anderen SEQ-Skala gehen nicht in die SEQ-Mittelwerte ein.</p></section>
 
   <section><h2>Rollen</h2><div id="rollen"></div></section>
 
@@ -59,6 +59,9 @@ const balken = (anteil, warn) => `<span class="balken ${warn ? 'warn' : ''}"><i 
 const SUS = Array.from({length: 10}, (_, i) => 'sus' + (i + 1));
 const TLX = ['tlx_geistig', 'tlx_koerperlich', 'tlx_zeitlich', 'tlx_leistung', 'tlx_anstrengung', 'tlx_frustration'];
 const rolleLabel = r => K.rollen[r]?.label || r;
+// SEQ-Werte nur auf der aktuellen Skala mitteln; Durchläufe ohne gespeicherte Skala stammen aus der 1–7-Version.
+const SEQ_STUFEN = K.seq.stufen || 7;
+const seqWerte = liste => liste.filter(d => Number.isInteger(d.seq) && (d.seqSkala || 7) === SEQ_STUFEN).map(d => d.seq);
 function susWert(a) { const v = SUS.map(k => a?.[k]); return v.every(Number.isInteger) ? v.reduce((s, x, i) => s + (i % 2 ? 5 - x : x - 1), 0) * 2.5 : null; }
 function tlxWert(a) { const v = TLX.map(k => a?.[k]); return v.every(Number.isFinite) ? mittel(v) : null; }
 function susText(v) { return v == null ? '' : v > 80.3 ? 'exzellent' : v > 68 ? 'gut' : v >= 51 ? 'ok' : 'kritisch'; }
@@ -83,10 +86,11 @@ function zeichnen() {
   const S = gefiltert(), D = durchlaeufe(S), mitFb = S.filter(s => s.fragebogen);
   const bewertet = D.filter(d => d.final), erfolg = bewertet.filter(d => d.final === 'erfolg');
   const sus = mitFb.map(s => susWert(s.fragebogen.antworten)).filter(v => v != null), tlx = mitFb.map(s => tlxWert(s.fragebogen.antworten)).filter(v => v != null);
-  const seq = D.map(d => d.seq).filter(Number.isInteger);
+  const seq = seqWerte(D);
+  $('seq-max').textContent = SEQ_STUFEN;
   $('kacheln').innerHTML = [
     [S.length, 'Sitzungen'], [D.length, 'Aufgaben-Durchläufe'], [prozent(erfolg.length, bewertet.length), 'Erfolg ohne Hilfe'],
-    [zahl(mittel(seq)), 'SEQ Ø (1–7)'], [zahl(mittel(sus)) + (sus.length ? ' <small>' + susText(mittel(sus)) + '</small>' : ''), `SUS Ø (n = ${sus.length})`], [zahl(mittel(tlx)), `Raw-TLX Ø (n = ${tlx.length})`]
+    [zahl(mittel(seq)), `SEQ Ø (1–${SEQ_STUFEN})`], [zahl(mittel(sus)) + (sus.length ? ' <small>' + susText(mittel(sus)) + '</small>' : ''), `SUS Ø (n = ${sus.length})`], [zahl(mittel(tlx)), `Raw-TLX Ø (n = ${tlx.length})`]
   ].map(([w, l]) => `<div class="kachel"><b>${w}</b><span>${l}</span></div>`).join('');
 
   // Matrix Aufgabe × Rolle
@@ -102,7 +106,7 @@ function zeichnen() {
   $('aufgaben').innerHTML = tabelle(['Aufgabe', 'n', 'Erfolg', 'mit Hilfe', 'gescheitert', 'offen', 'Kriterium auto.', 'Zeit', 'Zeit bis Kriterium', 'Taps Ø', 'ohne Wirkung Ø', 'Rücksprünge Ø', 'Hinweise Ø', 'KI-Anfragen Ø', 'SEQ Ø'], aufgabenIds.map(id => {
     const L = D.filter(d => d.id === id), n = L.length, c = k => L.filter(d => d.final === k).length, nb = n - c(''), m = k => mittel(L.map(d => d.metriken?.[k]).filter(Number.isFinite));
     const t = L.map(d => d.dauerMs / 1000).filter(Number.isFinite), ta = L.map(d => d.autoErfolgNachMs / 1000).filter(Number.isFinite);
-    const s = L.map(d => d.seq).filter(Number.isInteger);
+    const s = seqWerte(L);
     return `<tr><td>${esc(titel(id))}</td><td class="n">${n}</td><td class="n">${prozent(c('erfolg'), nb)}${balken(nb ? c('erfolg') / nb : 0)}</td><td class="n">${prozent(c('hilfe'), nb)}</td><td class="n">${prozent(c('gescheitert'), nb)}${balken(nb ? c('gescheitert') / nb : 0, true)}</td><td class="n">${c('')}</td>
       <td class="n">${K.aufgaben.find(a => a.id === id)?.pruefen ? prozent(L.filter(d => d.autoErfolg).length, n) : 'manuell'}</td><td class="n">${zeit(median(t))} (${zeit(mittel(t))})</td><td class="n">${zeit(median(ta))}</td>
       <td class="n">${zahl(m('taps'))}</td><td class="n">${zahl(m('tapsOhneWirkung'))}</td><td class="n">${zahl(m('ruecksprunge'))}</td><td class="n">${zahl(mittel(L.map(d => d.hinweise || 0)))}</td><td class="n">${zahl(m('kiAnfragen'))}</td><td class="n">${zahl(mittel(s))}</td></tr>`;
@@ -112,7 +116,7 @@ function zeichnen() {
   $('rollen').innerHTML = tabelle(['Rolle', 'Sitzungen', 'Durchläufe', 'Erfolg ohne Hilfe', 'mit Hilfe', 'SEQ Ø', 'SUS Ø', 'Raw-TLX Ø'], rollen.map(r => {
     const Sr = S.filter(s => s.rolle === r), Dr = D.filter(d => d.sitzung.rolle === r), b = Dr.filter(d => d.final);
     const su = Sr.map(s => susWert(s.fragebogen?.antworten)).filter(v => v != null), tl = Sr.map(s => tlxWert(s.fragebogen?.antworten)).filter(v => v != null);
-    return `<tr><td>${esc(rolleLabel(r))}</td><td class="n">${Sr.length}</td><td class="n">${Dr.length}</td><td class="n">${prozent(b.filter(d => d.final === 'erfolg').length, b.length)}</td><td class="n">${prozent(b.filter(d => d.final === 'hilfe').length, b.length)}</td><td class="n">${zahl(mittel(Dr.map(d => d.seq).filter(Number.isInteger)))}</td><td class="n">${zahl(mittel(su))} ${susText(mittel(su))}</td><td class="n">${zahl(mittel(tl))}</td></tr>`;
+    return `<tr><td>${esc(rolleLabel(r))}</td><td class="n">${Sr.length}</td><td class="n">${Dr.length}</td><td class="n">${prozent(b.filter(d => d.final === 'erfolg').length, b.length)}</td><td class="n">${prozent(b.filter(d => d.final === 'hilfe').length, b.length)}</td><td class="n">${zahl(mittel(seqWerte(Dr)))}</td><td class="n">${zahl(mittel(su))} ${susText(mittel(su))}</td><td class="n">${zahl(mittel(tl))}</td></tr>`;
   }));
 
   // Konzeptfragen
@@ -127,7 +131,7 @@ function zeichnen() {
     const d = durchlaeufe([s]), a = s.fragebogen?.antworten, su = susWert(a);
     return `<tr class="${s.ausgeschlossen ? 'aus' : ''}"><td><b>${esc(s.teilnehmer)}</b></td><td>${esc(s.gruppe)}</td><td>${esc(rolleLabel(s.rolle))}</td><td>${new Date(s.erstellt).toLocaleString('de-DE')}</td>
       <td class="n">${d.length}/${s.aufgaben.length}</td><td class="n">${d.filter(x => x.final === 'erfolg').length} ✓ · ${d.filter(x => x.final === 'hilfe').length} ◐ · ${d.filter(x => x.final === 'gescheitert').length} ✗</td>
-      <td class="n">${zahl(mittel(d.map(x => x.seq).filter(Number.isInteger)))}</td><td class="n">${su == null ? '–' : zahl(su) + ' ' + susText(su)}</td><td class="n">${zahl(tlxWert(a))}</td>
+      <td class="n">${zahl(mittel(seqWerte(d)))}</td><td class="n">${su == null ? '–' : zahl(su) + ' ' + susText(su)}</td><td class="n">${zahl(tlxWert(a))}</td>
       <td>${s.notizen.map(n => esc(n.text)).join('<br>')}</td><td><a class="link" href="/api/export/ereignisse.csv?sitzung=${encodeURIComponent(s.id)}">CSV</a></td>
       <td><input type="checkbox" ${s.ausgeschlossen ? 'checked' : ''} onchange="ausschliessen('${esc(s.id)}',this.checked)"></td></tr>`;
   }));
@@ -138,6 +142,9 @@ function zeichnen() {
     const antworten = mitFb.map(s => [s, s.fragebogen.antworten[f.id]]).filter(([, v]) => typeof v === 'string' && v.trim());
     return `<div class="karte" style="margin-bottom:10px"><div class="label">${esc(f.text)} (${antworten.length})</div>${antworten.map(([s, v]) => `<p><b>${esc(s.teilnehmer)}</b> <small>${esc(rolleLabel(s.rolle))}</small>: ${esc(v)}</p>`).join('') || '<p>–</p>'}</div>`;
   }).join('');
+  // Freitext nach der SEQ-Frage: Woran ist die Aufgabe gescheitert?
+  const kommentare = D.filter(d => d.seqKommentar);
+  if (K.seq.kommentar || kommentare.length) $('freitext').innerHTML += `<div class="karte" style="margin-bottom:10px"><div class="label">${esc(K.seq.kommentar || 'Kommentar zur Aufgabe')} (${kommentare.length})</div>${kommentare.map(d => `<p><b>${esc(d.sitzung.teilnehmer)}</b> <small>${esc(titel(d.id))} · SEQ ${d.seq ?? '–'}</small>: ${esc(d.seqKommentar)}</p>`).join('') || '<p>–</p>'}</div>`;
 }
 async function ausschliessen(id, an) {
   await fetch('/api/ausschliessen', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id, ausgeschlossen: an})});

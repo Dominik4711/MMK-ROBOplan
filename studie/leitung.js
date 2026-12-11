@@ -78,7 +78,7 @@ function renderAktuell() {
     <div class="reihe hinweise">Hinweise gegeben: <button type="button" onclick="aktion('hinweis',{index:${s.index},delta:-1})">−</button><b>${r.hinweise}</b><button type="button" onclick="aktion('hinweis',{index:${s.index},delta:1})">+ Hinweis</button></div>
     <div class="reihe bewertung">Bewertung:
       ${[['erfolg', 'Erfolg'], ['hilfe', 'Mit Hilfe'], ['gescheitert', 'Gescheitert']].map(([k, l]) => `<button type="button" class="b-${k}" aria-pressed="${r.bewertung === k}" onclick="bewerten(${s.index},'${k}')">${l}</button>`).join('')}
-      ${r.seq ? `<span class="auto">SEQ ${r.seq}/7</span>` : ''}</div>
+      ${r.seq ? `<span class="auto">SEQ ${r.seq}/${r.seqSkala || 7}</span>${r.seqKommentar ? `<span class="auto" title="${esc(r.seqKommentar)}">💬 Kommentar</span>` : ''}` : ''}</div>
     ${weiterText ? `<button type="button" class="weiter ${laeuft ? 'warnung' : s.phase === 'intro' ? '' : ''}" onclick="aktion('weiter')">${weiterText}</button>` : ''}`;
 }
 function bewerten(i, k) { aktion('bewerten', {index: i, bewertung: sitzung.ergebnisse[i].bewertung === k ? null : k}); }

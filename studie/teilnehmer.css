@@ -30,6 +30,7 @@
 .studie-skala .studie-ka{flex:.9;font-size:15px;color:var(--muted)}
 .studie-anker{display:flex;justify-content:space-between;color:var(--muted);font-size:14px}
 .studie-skala-5+.studie-anker{padding-right:calc(15% + 4px)}
+.studie-seq-kommentar{margin-top:18px}
 .studie-fragen{display:grid;gap:14px}
 .studie-item{margin:0;padding:18px 20px;border:1px solid var(--line);border-radius:14px}
 .studie-item legend{padding:0;font-size:17px;font-weight:560;float:left;width:100%}
