@@ -27,7 +27,7 @@ Alle Terminal-Befehle zum Starten, Beenden und Aufräumen stehen kurz erklärt i
 5. Ein paar Dinge ausprobieren:
    - In der App herumklicken und in der Testleitung zusehen, wie sich Ansicht, Zähler und Ereignisliste aktualisieren.
    - Im iPad-Fenster auf **KI-Assistent** tippen. In der Testleitung wird rechts „Testperson spricht …“ rot. Eine Vorlage anklicken oder die Zifferntaste drücken, um sie zu senden. Die Wizard-Seite gibt es auch einzeln unter http://localhost:8000/wizard, etwa für einen zweiten Laptop.
-   - Bei Aufgabe *UC 4 Wetterwarnung* kommt die Starkregen-Meldung nach 20 s von selbst. Im Wizard läuft der Countdown, mit **Jetzt** geht es sofort. Auf dem iPad eine Option antippen: Die passende Antwort des Roboters folgt automatisch.
+   - Bei Aufgabe *UC 4 Wetterwarnung* schickt der Wizard die Starkregen-Meldung von Hand, wann es zur Testperson passt (Vorlage 1 bzw. Taste `1`). Auf dem iPad eine Option antippen: Die passende Antwort des Roboters folgt automatisch.
    - Rechts unter **Oberfläche steuern** z. B. eine Störung auslösen, auf **⛈ Unwetterwarnung** schalten, die Zeit vorspulen oder ein Element **hervorheben** und auf dem iPad zusehen, wie sich die App sofort ändert.
    - Eine Aufgabe in der Testleitung bewerten (Erfolg, Mit Hilfe oder Gescheitert), auf dem iPad **Fertig** tippen und die SEQ-Frage beantworten.
 6. Zum Schluss den Fragebogen durchklicken und unter http://localhost:8000/auswertung das Ergebnis ansehen.
@@ -43,7 +43,7 @@ Die Person, die den KI-Assistenten spielt, arbeitet mit der Wizard-Seite. Sie is
 | --- | --- |
 | **Vorlagen** | Die Antworten zur laufenden Aufgabe stehen oben und sind nummeriert. Ein Klick oder die Taste `1`–`9`/`0` sendet sie sofort. `Leertaste` = „Einen Moment …“, `Esc` = ausblenden, ✎ = vor dem Senden bearbeiten |
 | **Folgeantworten** | Tippt die Testperson auf einen Antwort-Button, kommt die passende Antwort automatisch, z. B. Abbrechen → Rückfrage → Bestätigung. Alternativ erscheint sie als Vorschlag, den man mit `Enter` sendet |
-| **Zeitplan** | Meldungen kommen zeitgesteuert, z. B. die Starkregen-Warnung 20 s nach Start von UC 4 und ohne Reaktion nach 60 s „vorsorglich pausiert“. Mit Countdown, **Jetzt** und **Abbrechen** |
+| **Zeitplan** | Meldungen kommen zeitgesteuert, z. B. 60 s nach der von Hand gesendeten Starkregen-Warnung (UC 4) „vorsorglich pausiert“, falls die Testperson nicht reagiert. Mit Countdown, **Jetzt** und **Abbrechen** |
 | **Zustand auf dem iPad** | Live-Tabelle aller Roboter (Status, Ort, Fortschritt, Restzeit, Gerät, Hubwerk) und der offenen Aufträge, damit die Antworten stimmen |
 | **Oberfläche steuern · Szenario** | Störungen auslösen oder beheben, Unwetterwarnung, Zeit vorspulen, Fahrzeuge auf dem Hof bewegen, Anbaugeräte wechseln. Zählt **nicht** als Hilfe |
 | **Oberfläche steuern · Hilfe** | Ein Element auf dem iPad orange hervorheben oder die Aufgabenplanung vorausfüllen. Zählt automatisch als **Hinweis**, ein danach erreichter Erfolg gilt als „mit Hilfe“ |

@@ -105,10 +105,10 @@ window.STUDIE_KONFIG = {
       start: '#home', zuruecksetzen: true,
       rollen: ['p001', 'p002'],
       erfolg: 'Auf die Starkregen-Meldung von AgBot · 2 reagiert (pausieren, fortsetzen oder abbrechen – Abbruch bestätigt); Entscheidung wurde vom Roboter bestätigt.',
-      wizard: 'Läuft automatisch: Starkregen-Meldung 20 s nach Start; Bestätigung bzw. Rückfrage folgt auf den gewählten Button; ohne Reaktion nach 60 s „vorsorglich pausiert“. Antwortet die Testperson per Sprache, die passende Bestätigung selbst senden.',
+      wizard: 'Starkregen-Meldung von Hand senden (Vorlage 1), sobald es zur Testperson passt. Bestätigung bzw. Rückfrage folgt auf den gewählten Button; ohne Reaktion nach 60 s „vorsorglich pausiert“. Antwortet die Testperson per Sprache, die passende Bestätigung selbst senden.',
       // Zeitplan: nach = Sekunden ab Aufgabenstart bzw. ab der Vorlage nachVorlage.
+      // Die Starkregen-Meldung selbst löst der Wizard aus; geplant ist nur die Nachfasse-Meldung.
       zeitplan: [
-        {vorlage: 'uc4-starkregen', nach: 20},
         {vorlage: 'uc4-keine-reaktion', nachVorlage: 'uc4-starkregen', nach: 60, wennKeineReaktion: true}
       ],
       pruefen: ctx => ctx.hat('ki-aktion', a => /^roboter-(pause|weiter|abbruch):4$/.test(a.args[0])) || ['paused', 'stopped'].includes(robotProfileStates.get(4)?.action)

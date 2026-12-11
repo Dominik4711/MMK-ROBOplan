@@ -111,7 +111,7 @@ Sie gelten, solange kein Eingabefeld ausgewählt ist. Die Übersicht öffnet sic
 ### Folgeantworten und Zeitplan
 
 - **Folgeantworten:** Antwort-Buttons kennen ihre passende Antwort. Tippt die Testperson zum Beispiel „Abbrechen“, kommt automatisch die Rückfrage, nach „Pausieren“ die Bestätigung. Mit **„Folgeantworten automatisch senden“** (Verzögerung einstellbar, Standard 1,5 s) läuft das ohne Zutun. Ist der Haken aus, erscheint die Folgeantwort als **Vorschlag**, den ihr mit `Enter` sendet oder verwerft.
-- **Zeitplan:** Bei *UC 4 Wetterwarnung* kommt die Starkregen-Meldung automatisch 20 s nach Aufgabenstart. Reagiert die Testperson danach 60 s lang nicht, folgt automatisch „vorsorglich pausiert“. Sobald sie reagiert, entfällt diese Meldung. Sendet ihr eine geplante Vorlage vorher von Hand, wird die geplante nicht noch einmal geschickt.
+- **Zeitplan:** Bei *UC 4 Wetterwarnung* löst der Wizard die Starkregen-Meldung selbst aus (Vorlage 1 bzw. Taste `1`), sobald es zur Testperson passt. Reagiert die Testperson danach 60 s lang nicht, folgt automatisch „vorsorglich pausiert“. Sobald sie reagiert, entfällt diese Meldung.
 - **Antwort per Sprache:** Antwortet die Testperson nicht per Button, sondern spricht, sendet ihr die passende Bestätigung selbst. Sie steht oben unter „Für diese Aufgabe“.
 
 ### Oberfläche steuern

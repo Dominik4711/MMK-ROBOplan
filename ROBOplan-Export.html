@@ -6652,12 +6652,12 @@ document.getElementById(&#x27;details&#x27;).addEventListener(&#x27;click&#x27;,
 const fieldPlanning = {
   1: {last:&#x27;Säen (Weizen)&#x27;, next:&#x27;Hacken · in Bearbeitung&#x27;},
   2: {last:&#x27;Zuckerrüben geerntet&#x27;, next:&#x27;Grubbern (flach)&#x27;},
-  3: {last:&#x27;Mais geerntet&#x27;, next:&#x27;Grubbern (tief)&#x27;},
+  3: {last:&#x27;Grubbern (tief) nach Mais&#x27;, next:&#x27;Säen (Weizen)&#x27;},
   4: {last:&#x27;Säen (Weizen)&#x27;, next:&#x27;Hacken · in Bearbeitung&#x27;},
   5: {last:&#x27;Säen (Gerste)&#x27;, next:&#x27;Striegeln · in Bearbeitung&#x27;},
   6: {last:&#x27;Mahd&#x27;, next:&#x27;Keine Maßnahme vorgesehen&#x27;},
   7: {last:&#x27;Raps geerntet&#x27;, next:&#x27;Grubbern (flach)&#x27;},
-  8: {last:&#x27;Kartoffeln geerntet&#x27;, next:&#x27;Säen (Weizen)&#x27;}
+  8: {last:&#x27;Kartoffeln geerntet&#x27;, next:&#x27;Grubbern (flach)&#x27;}
 };
 fields.find(f=&gt;f.id===2).crop=&#x27;Winterweizen&#x27;;
 fields.find(f=&gt;f.id===3).crop=&#x27;Winterweizen&#x27;;
@@ -7511,7 +7511,8 @@ function createHistoricalFieldTasks(){
 const historicalDispatchTasks=[
   {id:101,field:1,operation:&#x27;Hacken&#x27;,name:&#x27;Hinterm Haus - Hacken&#x27;,customer:&#x27;Hof Grünpark&#x27;,priority:&#x27;week&#x27;,createdOn:shiftDispatchDate(currentBerlinDate(),-35),dueDate:shiftDispatchDate(currentBerlinDate(),-28),plannedEndDate:shiftDispatchDate(currentBerlinDate(),-30),harvestYear:2026,speed:5,robot:2,implementId:&#x27;integrated&#x27;},
   {id:102,field:4,operation:&#x27;Grubbern flach&#x27;,name:&#x27;Bachwiese - Grubbern flach&#x27;,customer:&#x27;Hof Grünpark&#x27;,priority:&#x27;month&#x27;,createdOn:shiftDispatchDate(currentBerlinDate(),-32),dueDate:shiftDispatchDate(currentBerlinDate(),-25),plannedEndDate:shiftDispatchDate(currentBerlinDate(),-27),harvestYear:2026,speed:14,depth:5,robot:5,implementId:&#x27;AG–001&#x27;},
-  {id:103,field:8,operation:&#x27;Säen&#x27;,name:&#x27;Sonnenstück - Säen&#x27;,customer:&#x27;Hof Grünpark&#x27;,priority:&#x27;month&#x27;,createdOn:shiftDispatchDate(currentBerlinDate(),-24),dueDate:shiftDispatchDate(currentBerlinDate(),-17),plannedEndDate:shiftDispatchDate(currentBerlinDate(),-19),harvestYear:2026,crop:&#x27;Winterweizen&#x27;,speed:10,robot:6,implementId:&#x27;AG–007&#x27;,applicationMap:true,seedRate:3200000},
+  {id:103,field:8,operation:&#x27;Ernte&#x27;,name:&#x27;Sonnenstück - Ernte&#x27;,customer:&#x27;Hof Grünpark&#x27;,priority:&#x27;week&#x27;,createdOn:shiftDispatchDate(currentBerlinDate(),-24),dueDate:shiftDispatchDate(currentBerlinDate(),-17),plannedEndDate:shiftDispatchDate(currentBerlinDate(),-19),harvestYear:2026,crop:&#x27;Kartoffeln&#x27;,speed:6,robot:6},
+  {id:105,field:3,operation:&#x27;Grubbern tief&#x27;,name:&#x27;Ortberg - Grubbern tief&#x27;,customer:&#x27;Hof Grünpark&#x27;,priority:&#x27;week&#x27;,createdOn:shiftDispatchDate(currentBerlinDate(),-12),dueDate:shiftDispatchDate(currentBerlinDate(),-6),plannedEndDate:shiftDispatchDate(currentBerlinDate(),-8),harvestYear:2026,speed:12,depth:20,robot:5,implementId:&#x27;AG–004&#x27;},
   {id:104,field:6,operation:&#x27;Striegeln&#x27;,name:&#x27;Lange Wiese - Striegeln&#x27;,customer:&#x27;Hof Grünpark&#x27;,priority:&#x27;week&#x27;,createdOn:shiftDispatchDate(currentBerlinDate(),-18),dueDate:shiftDispatchDate(currentBerlinDate(),-11),plannedEndDate:shiftDispatchDate(currentBerlinDate(),-12),harvestYear:2026,speed:5,robot:5,implementId:&#x27;AG–009&#x27;},
   ...createHistoricalFieldTasks()
 ];
@@ -9825,8 +9826,23 @@ function confirmTaskAssignment(){
 // Lokaler Planvorschlag: Prioritäten, Geräte bündeln und kurze Fahrten. Keine globale Optimalitätsgarantie.
 function copyDispatchTasks(tasks){return tasks.map(task=&gt;({...task}));}
 function robotAvailableForSuggestion(robot){const alert=robotSystemAlert(robot.id);return alert?.severity!==&#x27;error&#x27;&amp;&amp;fleetOperatingStates[robot.id]?.kind!==&#x27;maintenance&#x27;;}
+// Fachliche Reihenfolge auf einem Feld: Bodenbearbeitung vor Aussaat vor Pflege vor Ernte.
+const fieldWorkStage=task=&gt;task.operation.startsWith(&#x27;Grubbern&#x27;)?0:task.operation===&#x27;Säen&#x27;?1:[&#x27;Hacken&#x27;,&#x27;Striegeln&#x27;].includes(task.operation)?2:task.operation===&#x27;Ernte&#x27;?3:null;
+function fieldSequenceViolations(tasks,windows){
+  let violations=0;
+  tasks.forEach(later=&gt;{
+    const stage=fieldWorkStage(later);if(stage===null||!later.robot)return;
+    const before=tasks.filter(task=&gt;task.id!==later.id&amp;&amp;task.field===later.field&amp;&amp;fieldWorkStage(task)!==null&amp;&amp;fieldWorkStage(task)&lt;stage);
+    // Vorarbeit offen oder noch nicht beendet, wenn die Folgearbeit beginnt.
+    before.forEach(task=&gt;{if(!task.robot||!windows[task.id]||!windows[later.id]||windows[later.id].start&lt;windows[task.id].end)violations++;});
+    // Aussaat auf einem Schlag, der laut Schlagkartei erst gegrubbert werden muss, ohne geplantes Grubbern.
+    if(later.operation===&#x27;Säen&#x27;&amp;&amp;fieldPlanning[later.field]?.next.startsWith(&#x27;Grubbern&#x27;)&amp;&amp;!before.some(task=&gt;task.operation.startsWith(&#x27;Grubbern&#x27;)))violations++;
+  });
+  return violations;
+}
 function dispatchPlanMetrics(tasks){
   let setup=0,drive=0,km=0,work=0,end=480,urgency=0,invalid=0;
+  const windows={};
   const baseDate=new Date(dispatchDate+&#x27;T12:00:00&#x27;).getTime();
   dispatchRobots.forEach(robot=&gt;{
     const jobs=tasks.filter(task=&gt;task.robot===robot.id);if(!jobs.length)return;
@@ -9838,12 +9854,14 @@ function dispatchPlanMetrics(tasks){
       if(segment.kind===&#x27;drive&#x27;){drive+=segment.duration;km+=segment.route.km;}
       if(segment.kind===&#x27;work&#x27;){
         work+=segment.duration;
+        windows[segment.task.id]={start:Math.min(windows[segment.task.id]?.start??Infinity,segment.start),end:Math.max(windows[segment.task.id]?.end??-Infinity,segment.start+segment.duration)};
         urgency+=Math.max(0,segment.start-480)*({immediate:20,week:3,month:1,flexible:.15}[segment.task.priority]??.15);
         const due=taskDeadline(segment.task);
         if(due){const limit=(new Date(due+&#x27;T12:00:00&#x27;).getTime()-baseDate)/86400000*1440+1020;urgency+=Math.max(0,segment.start+segment.duration-limit)*25;}
       }
     });
   });
+  invalid+=fieldSequenceViolations(tasks,windows)*1000000;
   const unassigned=tasks.filter(task=&gt;!task.robot).length;
   return {setup,drive,km,work,end,unassigned,assigned:tasks.length-unassigned,score:unassigned*1000000+invalid+setup*3+drive+Math.max(0,end-480)*.2+urgency};
 }
@@ -9866,7 +9884,9 @@ function suggestDispatchTasks(source,budget=2200){
   const robots=dispatchRobots.filter(robotAvailableForSuggestion);
   // Zunächst jede Aufgabe an der günstigsten Stelle eines passenden Gespanns einfügen.
   for(const task of ordered){
-    let best=null,bestScore=Infinity;
+    // Eine Zuweisung muss besser sein, als die Aufgabe offen zu lassen (z. B. Aussaat vor dem Grubbern).
+    const pending={...task,robot:null};delete pending.implementId;
+    let best=null,bestScore=dispatchPlanMetrics([...greedy,pending]).score;
     for(const robot of robots){
       const count=greedy.filter(job=&gt;job.robot===robot.id).length;
       for(const gear of candidatePlanTools(task,robot,greedy))for(let position=0;position&lt;=count;position++){
