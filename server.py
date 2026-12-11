@@ -137,7 +137,7 @@ def push_state():
 def new_result(task):
     return {'id': task['id'], 'titel': task.get('titel', task['id']), 'start': None, 'ende': None,
             'dauerMs': None, 'ergebnis': None, 'bewertung': None, 'autoErfolg': False,
-            'autoErfolgNachMs': None, 'seq': None, 'hinweise': 0, 'metriken': None, 'notizen': []}
+            'autoErfolgNachMs': None, 'seq': None, 'seqSkala': None, 'seqKommentar': '', 'hinweise': 0, 'metriken': None, 'notizen': []}
 
 
 def enter_intro(s, index):
@@ -215,8 +215,12 @@ def apply_action(body):
     elif a == 'seq':
         if s['phase'] != 'seq' or body.get('index') != s['index']:
             return 409, {'fehler': 'Falsche Phase'}
-        v = body.get('wert')
-        s['ergebnisse'][s['index']]['seq'] = v if isinstance(v, int) and 1 <= v <= 7 else None
+        v, skala, kommentar = body.get('wert'), body.get('skala'), body.get('kommentar')
+        skala = skala if isinstance(skala, int) and 2 <= skala <= 10 else 7
+        r = s['ergebnisse'][s['index']]
+        r['seq'] = v if isinstance(v, int) and 1 <= v <= skala else None
+        r['seqSkala'] = skala
+        r['seqKommentar'] = kommentar.strip()[:2000] if isinstance(kommentar, str) else ''
         enter_intro(s, s['index'] + 1)
     elif a == 'fragebogen':
         if s['phase'] != 'fragebogen':
@@ -564,13 +568,18 @@ def csv_text(header, rows):
     return buf.getvalue()
 
 
+def seq_skala(r):
+    # Ältere Sitzungen ohne gespeicherte Skala wurden mit 1–7 erhoben.
+    return r.get('seqSkala') or (7 if r.get('seq') is not None else '')
+
+
 def export_tasks():
     extra = ['eingriffeSzenario', 'eingriffeHilfe']
     keys = ['taps', 'tapsAktiv', 'tapsOhneWirkung', 'tapsDeaktiviert', 'tapsKarte', 'wischen',
             'ansichtswechsel', 'ansichtenEindeutig', 'ruecksprunge', 'kiAnfragen', 'zugriffVerweigert', 'neuGeladen']
     header = ['sitzung', 'teilnehmer', 'gruppe', 'rolle', 'ausgeschlossen', 'nr', 'aufgabe', 'titel', 'start', 'dauer_s',
               'ergebnis_teilnehmer', 'auto_erfolg', 'auto_erfolg_nach_s', 'bewertung_testleitung', 'erfolg_final',
-              'hinweise', 'seq', 'wizard_szenario', 'wizard_hilfen', 'auto_mit_hilfe'] + keys + ['pfad', 'notizen']
+              'hinweise', 'seq', 'seq_skala', 'seq_kommentar', 'wizard_szenario', 'wizard_hilfen', 'auto_mit_hilfe'] + keys + ['pfad', 'notizen']
     rows = []
     for s in all_sessions():
         for i, r in enumerate(s.get('ergebnisse', [])):
@@ -584,6 +593,7 @@ def export_tasks():
                          r.get('ergebnis') or '', 'ja' if r.get('autoErfolg') else 'nein',
                          num(r['autoErfolgNachMs'] / 1000) if r.get('autoErfolgNachMs') is not None else '',
                          r.get('bewertung') or '', final_rating(r), r.get('hinweise', 0), num(r.get('seq')),
+                         seq_skala(r), r.get('seqKommentar') or '',
                          r.get('eingriffeSzenario', 0), r.get('eingriffeHilfe', 0), 'ja' if r.get('autoErfolgMitHilfe') else 'nein']
                         + [num(m.get(k)) for k in keys] + [' > '.join(m.get('pfad', [])), notes])
     return csv_text(header, rows)

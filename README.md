@@ -8,10 +8,10 @@ Alle Terminal-Befehle zum Starten, Beenden und Aufräumen stehen kurz erklärt i
 
 ### So funktioniert der Test
 
-- **Die Testperson** arbeitet auf dem iPad mit der echten App. Vor jeder Aufgabe liest sie einen kurzen Aufgabentext, und die App wird in den Ausgangszustand zurückgesetzt. Am Ende füllt sie auf dem iPad einen Evaluationsbogen aus: SUS, NASA-TLX, Fragen zu unserem Konzept, Freitext und Angaben zur Person.
+- **Die Testperson** arbeitet auf dem iPad mit der echten App. Vor jeder Aufgabe liest sie einen kurzen Aufgabentext, und die App wird in den Ausgangszustand zurückgesetzt. Am Ende füllt sie auf dem iPad einen Evaluationsbogen aus: Angaben zur Person, SUS, NASA-TLX, Fragen zu unserem Konzept und Freitext.
 - **Die Testleitung** sitzt am Laptop. Dort steuert sie den Ablauf, sieht live, was auf dem iPad passiert, zählt Hinweise mit und bewertet jede Aufgabe.
 - **Der KI-Assistent und die Robotermeldungen sind simuliert (Wizard of Oz).** Tippt die Testperson auf „KI-Assistent“, sieht die Testleitung das sofort. Sie hört im Raum mit und schickt die Antwort vom Laptop aus. Die Antwort erscheint auf dem iPad und wird vorgelesen. Genauso kann die Testleitung Push-Meldungen eines Roboters mit Antwort-Buttons senden, etwa eine Starkregen-Warnung für UC 4.
-- **Gemessen** werden pro Aufgabe Erfolg, Zeit, Taps (davon Taps ohne Wirkung), Navigationspfad, Rücksprünge, Hinweise, KI-Nutzung und die Schwierigkeit aus Sicht der Testperson (SEQ, 1–7). Die Auswertungsseite fasst alles nach Aufgabe und Persona zusammen und exportiert es als CSV.
+- **Gemessen** werden pro Aufgabe Erfolg, Zeit, Taps (davon Taps ohne Wirkung), Navigationspfad, Rücksprünge, Hinweise, KI-Nutzung und die Schwierigkeit aus Sicht der Testperson (SEQ, 1–5, mit optionalem Freitext „Woran ist es gescheitert?“). Die Auswertungsseite fasst alles nach Aufgabe und Persona zusammen und exportiert es als CSV.
 
 ### Selbst ausprobieren (ca. 10 Minuten, ein Laptop reicht)
 
@@ -56,8 +56,8 @@ Alle Eingriffe werden protokolliert und erscheinen in der Testleitung im Ereigni
 | --- | --- | --- |
 | P-001 Moderne Betriebsleiterin | alle Bereiche inklusive Verwaltung (Flächen- und Roboterdaten) und Benutzerverwaltung | T-001, T-002, T-003, UC 1, UC 2, UC 3, UC 4 Wetter |
 | P-002 Erfahrener Landwirt | alle Bereiche außer Benutzerverwaltung; Verwaltung mit Flächen- und Roboterdaten | T-003, UC 1, UC 4 Wetter, UC 4 Befehl, UC 5 |
-| P-003 Unerfahrene Hilfskraft | nur Übersicht und Roboter; kein Zugriff auf Verwaltung | T-001, T-003, UC 5 |
-| P-004 Lohnunternehmer | alle Bereiche außer Benutzerverwaltung; Verwaltung nur mit Roboterdaten | T-002, UC 1, UC 3 |
+| P-003 Unerfahrene Hilfskraft | Übersicht, Ackerschläge und Roboter; kein Zugriff auf Disposition und Verwaltung | T-001, T-003, UC 5 |
+| P-004 Lohnunternehmer | alle Bereiche außer Benutzerverwaltung; Verwaltung mit Flächen- und Roboterdaten | T-002, UC 1, UC 3 |
 
 Die Rollensteuerung dient dem Prototyp-Test und blendet Bereiche im Browser ein oder aus; sie ist keine serverseitige Sicherheitsgrenze.
 
@@ -85,7 +85,7 @@ Aufgabentexte, Erfolgskriterien und eine Liste, was der Prototyp aus den Use Cas
 - **Texte auf dem iPad sind besser lesbar.** Kleine Beschriftungen haben auf Tablet-Bildschirmen eine Mindestgröße, und zurückhaltende Hilfstexte sind kontrastreicher.
 - **Hintergründe und Karten sind besser unterscheidbar.** Die Seitenfläche ist stärker abgesetzt, die Kopfzeile erhält einen eigenen Flächenton und Kartenrahmen sind auf allen Bereichen deutlicher.
 - **Kopfzeile und multimodaler Assistent sind klarer.** Die Kopfzeile benötigt weniger Höhe, ohne die mindestens 44 px hohen Menüpunkte zu verkleinern. Roboterstatus und Uhrzeit stehen auf eigenen Flächen; der KI-Assistent ist als Spracheingabe hervorgehoben.
-- **Betriebs- und Maschinenkennzahlen sind unter „Verwaltung“ gebündelt.** Die Betriebsleitung und Landwirte sehen Flächenleistung, Ertrag und Roboterdaten. Lohnunternehmen sehen dort ausschließlich Verbrauch, Ausfallquote, Stillstand und Wartungsstatus ihrer Roboter. Die Kennzahlen sind Beispieldaten ohne Verbindung zu realen Maschinen.
+- **Betriebs- und Maschinenkennzahlen sind unter „Verwaltung“ gebündelt.** Die Betriebsleitung und Landwirte sehen Flächenleistung, Ertrag und Roboterdaten. Für UC 3 sehen im Nutzertest auch Lohnunternehmen die Flächenkennzahlen (Rolle `machines` zeigt weiterhin nur Verbrauch, Ausfallquote, Stillstand und Wartungsstatus). Die Kennzahlen sind Beispieldaten ohne Verbindung zu realen Maschinen.
 - **Navigation ist gleichmäßig verteilt.** Alle fünf Menüpunkte passen sich gleich breit an den verfügbaren Platz an. Der aktive Reiter nutzt wieder die vorherige farbige Flächenhervorhebung statt eines zusätzlichen starken Rahmens.
 - **Roboterkacheln auf der Übersicht sind klarer strukturiert.** Anbaugerät, Zustand, Einsatzort, Fortschritt und Restzeit sind geordnet; die Minikarte bleibt rechts, und Auswahl sowie „Weitere Infos“ sind besser erkennbar.
 - **Übersicht, Flottenliste und Roboterseite werden live aktualisiert.** Bisher wurden sie nur einmal beim Laden aufgebaut. Jetzt zeichnen sie sich neu, wenn sich Störungen, Fortschritt, Position oder Anbaugerät ändern. Das Aussehen ist unverändert.

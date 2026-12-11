@@ -248,6 +248,10 @@
     const area = document.body.dataset.area, h = location.hash.slice(1);
     const erlaubt = area === 'account' ? (h !== 'konto-benutzerverwaltung' || r.rechte.includes('benutzerverwaltung')) : r.rechte.includes(area);
     if (erlaubt) return;
+    // Auftragsdetails aus der Schlagkartei („Letzte Arbeiten“ → Details) gehören zur Feldhistorie, nicht zur Disposition.
+    const ausSchlagkartei = /^aufgabe-\d+$/.test(h) && r.rechte.includes('ackerschlagskarte')
+      && typeof taskOverviewReturn !== 'undefined' && taskOverviewReturn?.hash === '#ackerschlagskarte';
+    if (ausSchlagkartei) return;
     metrikenAendern(m => { m.zugriffVerweigert++; });
     protokoll('zugriff-verweigert', {ziel: h});
     toast('Für diesen Bereich hat deine Rolle keinen Zugriff.');
@@ -327,10 +331,11 @@
       return;
     }
     if (p === 'seq') {
-      const q = K.seq;
+      const q = K.seq, stufen = q.stufen || 7;
       karte(`<span class="studie-marke">Aufgabe ${s.index + 1} von ${n} · abgeschlossen</span><h2>${esc(q.frage)}</h2>
-        <div class="studie-skala studie-skala-7" role="radiogroup" aria-label="${esc(q.frage)}">${[1, 2, 3, 4, 5, 6, 7].map(v => `<button type="button" role="radio" aria-checked="false" data-wert="${v}">${v}</button>`).join('')}</div>
+        <div class="studie-skala studie-skala-seq" role="radiogroup" aria-label="${esc(q.frage)}">${Array.from({length: stufen}, (_, i) => i + 1).map(v => `<button type="button" role="radio" aria-checked="false" data-wert="${v}">${v}</button>`).join('')}</div>
         <div class="studie-anker"><span>${esc(q.links)}</span><span>${esc(q.rechts)}</span></div>
+        ${q.kommentar ? `<label class="studie-item studie-text studie-seq-kommentar"><span>${esc(q.kommentar)}</span><textarea id="studie-seq-kommentar" rows="3" maxlength="2000"></textarea></label>` : ''}
         <div class="studie-knoepfe"><button type="button" class="studie-primaer" id="studie-seq-weiter" disabled>${s.index + 1 < n ? 'Weiter zur nächsten Aufgabe' : 'Weiter zum Fragebogen'}</button></div>`);
       let wert = null;
       $('studie-karte').querySelectorAll('[data-wert]').forEach(b => b.onclick = () => {
@@ -338,7 +343,7 @@
         $('studie-karte').querySelectorAll('[data-wert]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
         $('studie-seq-weiter').disabled = false;
       });
-      $('studie-seq-weiter').onclick = () => aktion('seq', {index: s.index, wert});
+      $('studie-seq-weiter').onclick = () => aktion('seq', {index: s.index, wert, skala: stufen, kommentar: ($('studie-seq-kommentar')?.value || '').trim()});
       return;
     }
     if (p === 'fragebogen') return fragebogen();

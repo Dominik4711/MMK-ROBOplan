@@ -33,9 +33,9 @@ Testleitungs-Konsole und KI-Steuerung lassen sich auch auf zwei Rechnern öffnen
    - Unten auf dem iPad bleibt eine Leiste mit **Aufgabe zeigen**, **Fertig** und **Aufgeben** sichtbar.
    - Die Testleitung sieht live: Zeit, Taps, Taps ohne Wirkung, Ansichten, Rücksprünge, KI-Anfragen und ob das automatische Erfolgskriterium erreicht ist.
    - Die Testleitung zählt gegebene **Hinweise** mit, schreibt **Notizen** (die Schnell-Chips helfen) und **bewertet**: Erfolg, Mit Hilfe oder Gescheitert.
-   - Danach beantwortet die Testperson die **SEQ-Frage** (1 = sehr schwierig, 7 = sehr einfach).
+   - Danach beantwortet die Testperson die **SEQ-Frage** (1 = sehr schwierig, 5 = sehr einfach) und kann darunter optional notieren, woran es gescheitert ist.
    - Vor jeder Aufgabe wird die App in den Ausgangszustand gesetzt. So hat jede Testperson dieselben Startbedingungen.
-4. Nach der letzten Aufgabe folgt der **Evaluationsbogen** auf dem iPad: SUS (10 Fragen), NASA-TLX in der Rohfassung (6 Skalen), Fragen zum Konzept, Freitexte und Angaben zur Person.
+4. Nach der letzten Aufgabe folgt der **Evaluationsbogen** auf dem iPad: Angaben zur Person, SUS (10 Fragen), NASA-TLX in der Rohfassung (6 Skalen), Fragen zum Konzept und Freitexte. Aufgaben, SEQ und Fragebogen siezen die Testperson.
 5. **Sitzung beenden**. Alle Daten sind gespeichert.
 
 Die Testleitung kann jederzeit eingreifen: eine Aufgabe beenden, zu einer Aufgabe springen bzw. sie wiederholen, die App auf dem iPad neu laden oder zurücksetzen. Lädt das iPad versehentlich neu, macht es an derselben Stelle weiter.
@@ -54,8 +54,8 @@ Grundlage sind die Unterlagen „Use Cases: Auftragsplanung im Ackerbau“ (UC 1
 | --- | --- | --- |
 | P-001 Moderne Betriebsleiterin (Lena Hofmann) | alle Bereiche inklusive Verwaltung (Flächen- und Roboterdaten) und Benutzerverwaltung | T-001, T-002, T-003, UC 1, UC 2, UC 3, UC 4 Wetter |
 | P-002 Erfahrener Landwirt (Heinrich Brandt) | alle Bereiche außer Benutzerverwaltung; Verwaltung mit Flächen- und Roboterdaten | T-003, UC 1, UC 4 Wetter, UC 4 Befehl, UC 5 |
-| P-003 Unerfahrene Hilfskraft (Tim Krüger) | Übersicht und Roboter; kein Zugriff auf Verwaltung | T-001, T-003, UC 5 |
-| P-004 Lohnunternehmer (Karl Wiesner) | alle Bereiche außer Benutzerverwaltung; Verwaltung nur mit Roboterdaten | T-002, UC 1, UC 3 |
+| P-003 Unerfahrene Hilfskraft (Tim Krüger) | Übersicht, Ackerschläge und Roboter; kein Zugriff auf Disposition und Verwaltung | T-001, T-003, UC 5 |
+| P-004 Lohnunternehmer (Karl Wiesner) | alle Bereiche außer Benutzerverwaltung; Verwaltung mit Flächen- und Roboterdaten | T-002, UC 1, UC 3 |
 
 | Aufgabe | Erfolgskriterium | Prüfung |
 | --- | --- | --- |
@@ -64,10 +64,10 @@ Grundlage sind die Unterlagen „Use Cases: Auftragsplanung im Ackerbau“ (UC 1
 | T-003 Störung zuordnen | AgBot · 1, festgefahren | Testleitung |
 | UC 1 Auftrag über die Schlagkartei | Säen auf dem Mühlenkamp, Priorität „Zeitnah“, Fahrzeug zugewiesen | automatisch; dazu beobachten, ob der Einstieg über die Schlagkartei erfolgt |
 | UC 2 Reihenfolge vorschlagen lassen | Vorschlag eingeholt, Grubbern auf dem Sonnenstück angelegt | automatisch und Wizard |
-| UC 3 Mehrere Schläge planen | Offene Aufträge zugeordnet, Plan übernommen | automatisch |
+| UC 3 Neu-Wirtschaftlichkeit | Raps 2024: Ertrag 3,3 t/ha, Umsatz 1.730 €/ha genannt (Verwaltung → Ertrag und Umsatz im Jahresvergleich) | Testleitung |
 | UC 4 Wetterwarnung | Auf die Meldung von AgBot · 2 reagiert (Pausieren, Fortsetzen oder Abbrechen) | automatisch und Wizard |
 | UC 4 Spontaner Befehl | Arbeitstiefe 8 cm angewiesen, Wiederholung bestätigt | automatisch und Wizard |
-| UC 5 Befehle auf dem Hof | ARION 640 im manuellen Modus, Unterlenker ganz angehoben | automatisch (per Touch oder Sprache) |
+| UC 5 Historische Arbeitsparameter abfragen | Letztes Grubbern auf der Bachwiese (JD 6R 215): 5 cm Arbeitstiefe, 14 km/h (Schlagkartei → Letzte Arbeiten → Details) | Testleitung |
 
 Die Konsole zeigt zu jeder Aufgabe den Bezug zu Use Case, Anforderung und Bedarf, das Erfolgskriterium und einen Hinweis für den Wizard. Die Fragen zum Konzept im Evaluationsbogen folgen den Bedürfnissen N-001 bis N-015.
 
@@ -76,7 +76,6 @@ Die Konsole zeigt zu jeder Aufgabe den Bezug zu Use Case, Anforderung und Bedarf
 - UC 1: Warnung bei nicht sinnvoller Maßnahme und Alternativen, wenn keine Maschine frei ist. Beides nur als Wizard-Antwort möglich.
 - UC 2: Es gibt kein Planungsmenü für mehrere Maßnahmen. Den Reihenfolgevorschlag liefert der KI-Assistent.
 - UC 4: Push-Meldungen und Rückfragen kommen vom Wizard. Einen echten Anruf gibt es nicht.
-- UC 5: Ein Ziel auf der Karte markieren oder ein Anbaugerät anfahren geht nur per Sprache (Wizard). Die Unterlenker bedient man in der vergrößerten Kachel „Bedienung“.
 - P-004: Die Kundenauswahl ändert nur den angezeigten Namen. Kundenspezifische Rechte werden nicht getestet.
 
 ## 4. KI-Assistent und Robotermeldungen (Wizard of Oz)
@@ -147,7 +146,7 @@ Antwortet ruhig und knapp, möglichst gleich bei allen Testpersonen. Fragen auß
 | Taps (mit Wirkung, ohne Wirkung, auf deaktivierte Elemente, Karte), Wischen | iPad |
 | Ansichtspfad, Ansichtswechsel, Rücksprünge, verweigerte Zugriffe | iPad |
 | Hinweise, Notizen | Testleitung |
-| SEQ je Aufgabe, SUS, Raw-TLX, Konzeptfragen, Freitext, Angaben zur Person | Testperson |
+| SEQ je Aufgabe (mit Kommentar), SUS, Raw-TLX, Konzeptfragen, Freitext, Angaben zur Person | Testperson |
 | KI-Nutzung: Anfragen, Antworten, Transkripte, angenommene Aktionen | iPad und Testleitung |
 
 Die **Auswertung** zeigt Erfolgsquoten je Aufgabe und Rolle, Zeiten, Fehlbedienungen, SEQ, SUS und TLX sowie die Konzeptfragen und Freitexte. Filter nach Rolle und Gruppe sind möglich. Pilotsitzungen lassen sich ausschließen. Für SPSS, R oder Excel gibt es CSV-Exporte (Semikolon, Dezimalkomma).
