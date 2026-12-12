@@ -227,8 +227,6 @@ data.forEach(r=> {
 // Beispielmeldungen: Saatgutwarnung und ein festgefahrener Roboter.
 const robotAlerts={1:{severity:'error',message:'Festgefahren'},4:{severity:'warning',message:'Saatgut fast leer'}};
 data.forEach(robot=>{
-  // Ausgangswerte für Live-Änderungen (z. B. Szenario im Nutzertest).
-  robot.basis={status:robot.status,time:robot.time,b:robot.b,p:robot.p,x:robot.x,y:robot.y};
   robot.alert=robotAlerts[robot.id]||null;
   if(robot.alert?.severity==='error'){robot.status='Festgefahren';robot.time='Eingriff nötig';}
 });
@@ -418,16 +416,17 @@ function robotOverviewMap(robot,prefix='overview-robot'){
     .replace('</svg>',field?'</svg>':robotMapMarker(robot.id,robot.x*10.4,robot.y*9,false,.7)+'</svg>');
 }
 function overviewRobotMapPosition(robot){
-  if(!robot.atFarm||robot.hofOrt)return {x:robot.x,y:robot.y};
+  if(!robot.atFarm)return {x:robot.x,y:robot.y};
   const farmRobots=data.filter(item=>item.atFarm).sort((a,b)=>a.id-b.id),index=farmRobots.indexOf(robot);
   return {x:12+index*20,y:robot.y};
 }
 const overview=document.getElementById('overview');
 overview.insertAdjacentHTML('afterbegin',landscape('overview-weather').replace('</svg>',fieldLabelLayer()+'</svg>'));
-// Übersicht der Roboter: Karten, Kartenpunkte und Statusampel. Wiederholt aufrufbar für Live-Änderungen.
-function overviewRobotCard(r){
+[...data].sort((a,b)=>Number(b.alert?.severity==='error')-Number(a.alert?.severity==='error')||Number(b.alert?.severity==='warning')-Number(a.alert?.severity==='warning')||a.id-b.id).forEach(r=> {
   const currentField=fields.find(field=>field.robots.includes(r.id)),finishTime=robotFinishTime(r),remainingMinutes=robotRemainingMinutes(r);
-  return `<article class="robot ${r.alert?'robot-alert-'+r.alert.severity:''}" data-overview-robot="${r.id}" tabindex="0" aria-label="${robotDisplayName(r.id)} auf der Karte anzeigen">
+  const position=overviewRobotMapPosition(r);
+  overview.insertAdjacentHTML('beforeend',`<button class="pin" data-map-robot="${r.id}" aria-pressed="false" aria-label="Wetter bei ${robotDisplayName(r.id)} anzeigen · ${fleetVehicles.find(vehicle=>vehicle.id===r.id).type} · ${robotStatusLabel(r.id)}" title="Wetter bei ${robotDisplayName(r.id)}" style="left:${position.x}%;top:${position.y}%;--pin:${robotStatusColor(r.id)}" onclick="handleOverviewRobotClick(${r.id})">${robotVehicleSvg(r.id,'robot-vehicle-icon',true)}</button>`);
+  document.getElementById('robots').insertAdjacentHTML('beforeend',`<article class="robot ${r.alert?'robot-alert-'+r.alert.severity:''}" data-overview-robot="${r.id}" tabindex="0" aria-label="${robotDisplayName(r.id)} auf der Karte anzeigen">
     <div class="robothead">
     <div class="robotname">
     <span class="roboticon">${robotVehicleSvg(r.id)}</span>
@@ -464,31 +463,12 @@ function overviewRobotCard(r){
     </div>
     </div>
     <div class="map mini robot-static-map" aria-label="Standort ${robotDisplayName(r.id)} · ${r.area}">${robotOverviewMap(r)}</div>
-    </article>`;
+    </article>`)
 }
-function overviewRobotPin(r){
-  const position=overviewRobotMapPosition(r);
-  return `<button class="pin" data-map-robot="${r.id}" aria-pressed="false" aria-label="Wetter bei ${robotDisplayName(r.id)} anzeigen · ${fleetVehicles.find(vehicle=>vehicle.id===r.id).type} · ${robotStatusLabel(r.id)}" title="Wetter bei ${robotDisplayName(r.id)}" style="left:${position.x}%;top:${position.y}%;--pin:${robotStatusColor(r.id)}" onclick="handleOverviewRobotClick(${r.id})">${robotVehicleSvg(r.id,'robot-vehicle-icon',true)}</button>`;
-}
-function renderFleetStatus(){
-  data.forEach(r=>{r.alert=robotSystemAlert(r.id);});
-  const list=document.getElementById('robots'),selected=list.querySelector('.is-selected')?.dataset.overviewRobot,filter=list.dataset.filter||'all';
-  const sorted=[...data].sort((a,b)=>Number(b.alert?.severity==='error')-Number(a.alert?.severity==='error')||Number(b.alert?.severity==='warning')-Number(a.alert?.severity==='warning')||a.id-b.id);
-  list.innerHTML=sorted.map(overviewRobotCard).join('');
-  sorted.forEach(r=>{
-    const pin=overview.querySelector(`[data-map-robot="${r.id}"]`);
-    if(!pin){overview.insertAdjacentHTML('beforeend',overviewRobotPin(r));return;}
-    const position=overviewRobotMapPosition(r);
-    pin.style.left=position.x+'%';pin.style.top=position.y+'%';pin.style.setProperty('--pin',robotStatusColor(r.id));
-  });
-  if(selected){list.querySelector(`[data-overview-robot="${selected}"]`)?.classList.add('is-selected');}
-  const alertCounts={error:data.filter(robot=>robot.alert?.severity==='error').length,warning:data.filter(robot=>robot.alert?.severity==='warning').length,ok:data.filter(robot=>!robot.alert).length};
-  document.getElementById('header-alerts').innerHTML=[['error','Fehler'],['warning','Warnungen'],['ok','OK']].map(([kind,label])=>`<span class="fleet-alert-${kind}" title="${alertCounts[kind]} ${label}" aria-label="${alertCounts[kind]} ${label}"><i aria-hidden="true"></i><b aria-hidden="true">${alertCounts[kind]}</b><span class="header-alert-label" aria-hidden="true">${label}</span></span>`).join('');
-  document.getElementById('overview-alerts').innerHTML=`<button type="button" class="fleet-alert-error" data-robot-filter="error" aria-pressed="false" onclick="filterOverviewRobots('error')"><i aria-hidden="true"></i>${alertCounts.error} Fehler</button><button type="button" class="fleet-alert-warning" data-robot-filter="warning" aria-pressed="false" onclick="filterOverviewRobots('warning')"><i aria-hidden="true"></i>${alertCounts.warning} Warnung${alertCounts.warning===1?'':'en'}</button><button type="button" class="fleet-alert-ok" data-robot-filter="ok" aria-pressed="false" onclick="filterOverviewRobots('ok')"><i aria-hidden="true"></i>${alertCounts.ok} OK</button>`;
-  document.querySelectorAll('[data-robot-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.robotFilter===filter)));
-  if(filter!=='all')list.querySelectorAll('[data-overview-robot]').forEach(card=>{const robot=data.find(item=>item.id===Number(card.dataset.overviewRobot));card.hidden=(robot.alert?.severity||'ok')!==filter;});
-}
-renderFleetStatus();
+);
+const alertCounts={error:data.filter(robot=>robot.alert?.severity==='error').length,warning:data.filter(robot=>robot.alert?.severity==='warning').length,ok:data.filter(robot=>!robot.alert).length};
+document.getElementById('header-alerts').innerHTML=[['error','Fehler'],['warning','Warnungen'],['ok','OK']].map(([kind,label])=>`<span class="fleet-alert-${kind}" title="${alertCounts[kind]} ${label}" aria-label="${alertCounts[kind]} ${label}"><i aria-hidden="true"></i><b aria-hidden="true">${alertCounts[kind]}</b><span class="header-alert-label" aria-hidden="true">${label}</span></span>`).join('');
+document.getElementById('overview-alerts').innerHTML=`<button type="button" class="fleet-alert-error" data-robot-filter="error" aria-pressed="false" onclick="filterOverviewRobots('error')"><i aria-hidden="true"></i>${alertCounts.error} Fehler</button><button type="button" class="fleet-alert-warning" data-robot-filter="warning" aria-pressed="false" onclick="filterOverviewRobots('warning')"><i aria-hidden="true"></i>${alertCounts.warning} Warnung${alertCounts.warning===1?'':'en'}</button><button type="button" class="fleet-alert-ok" data-robot-filter="ok" aria-pressed="false" onclick="filterOverviewRobots('ok')"><i aria-hidden="true"></i>${alertCounts.ok} OK</button>`;
 function filterOverviewRobots(severity){
   if(!['error','warning','ok'].includes(severity))return;
   const list=document.getElementById('robots');
@@ -605,12 +585,12 @@ document.getElementById('details').addEventListener('click',e=> {
 const fieldPlanning = {
   1: {last:'Säen (Weizen)', next:'Hacken · in Bearbeitung'},
   2: {last:'Zuckerrüben geerntet', next:'Grubbern (flach)'},
-  3: {last:'Grubbern (tief) nach Mais', next:'Säen (Weizen)'},
+  3: {last:'Mais geerntet', next:'Grubbern (tief)'},
   4: {last:'Säen (Weizen)', next:'Hacken · in Bearbeitung'},
   5: {last:'Säen (Gerste)', next:'Striegeln · in Bearbeitung'},
   6: {last:'Mahd', next:'Keine Maßnahme vorgesehen'},
   7: {last:'Raps geerntet', next:'Grubbern (flach)'},
-  8: {last:'Kartoffeln geerntet', next:'Grubbern (flach)'}
+  8: {last:'Kartoffeln geerntet', next:'Säen (Weizen)'}
 };
 fields.find(f=>f.id===2).crop='Winterweizen';
 fields.find(f=>f.id===3).crop='Winterweizen';
@@ -1464,8 +1444,7 @@ function createHistoricalFieldTasks(){
 const historicalDispatchTasks=[
   {id:101,field:1,operation:'Hacken',name:'Hinterm Haus - Hacken',customer:'Hof Grünpark',priority:'week',createdOn:shiftDispatchDate(currentBerlinDate(),-35),dueDate:shiftDispatchDate(currentBerlinDate(),-28),plannedEndDate:shiftDispatchDate(currentBerlinDate(),-30),harvestYear:2026,speed:5,robot:2,implementId:'integrated'},
   {id:102,field:4,operation:'Grubbern flach',name:'Bachwiese - Grubbern flach',customer:'Hof Grünpark',priority:'month',createdOn:shiftDispatchDate(currentBerlinDate(),-32),dueDate:shiftDispatchDate(currentBerlinDate(),-25),plannedEndDate:shiftDispatchDate(currentBerlinDate(),-27),harvestYear:2026,speed:14,depth:5,robot:5,implementId:'AG–001'},
-  {id:103,field:8,operation:'Ernte',name:'Sonnenstück - Ernte',customer:'Hof Grünpark',priority:'week',createdOn:shiftDispatchDate(currentBerlinDate(),-24),dueDate:shiftDispatchDate(currentBerlinDate(),-17),plannedEndDate:shiftDispatchDate(currentBerlinDate(),-19),harvestYear:2026,crop:'Kartoffeln',speed:6,robot:6},
-  {id:105,field:3,operation:'Grubbern tief',name:'Ortberg - Grubbern tief',customer:'Hof Grünpark',priority:'week',createdOn:shiftDispatchDate(currentBerlinDate(),-12),dueDate:shiftDispatchDate(currentBerlinDate(),-6),plannedEndDate:shiftDispatchDate(currentBerlinDate(),-8),harvestYear:2026,speed:12,depth:20,robot:5,implementId:'AG–004'},
+  {id:103,field:8,operation:'Säen',name:'Sonnenstück - Säen',customer:'Hof Grünpark',priority:'month',createdOn:shiftDispatchDate(currentBerlinDate(),-24),dueDate:shiftDispatchDate(currentBerlinDate(),-17),plannedEndDate:shiftDispatchDate(currentBerlinDate(),-19),harvestYear:2026,crop:'Winterweizen',speed:10,robot:6,implementId:'AG–007',applicationMap:true,seedRate:3200000},
   {id:104,field:6,operation:'Striegeln',name:'Lange Wiese - Striegeln',customer:'Hof Grünpark',priority:'week',createdOn:shiftDispatchDate(currentBerlinDate(),-18),dueDate:shiftDispatchDate(currentBerlinDate(),-11),plannedEndDate:shiftDispatchDate(currentBerlinDate(),-12),harvestYear:2026,speed:5,robot:5,implementId:'AG–009'},
   ...createHistoricalFieldTasks()
 ];
@@ -1482,6 +1461,30 @@ const scheduleTotalMinutes=4320;
 let scheduleScrollFrame=0;
 let planProposalSnapshot=null,committedDispatchPlan=null,planDragState=null,planDragFrame=0,planClickBlockedUntil=0,planEditUndo=null;
 const dispatchPlanStorageKey='roboplan-dispatch-plan-v1',dispatchHistoryStorageKey='roboplan-dispatch-history-v1';
+function dispatchTimeValue(minutes){return Number.isFinite(Number(minutes))?minuteClock(Number(minutes)):'';}
+function dispatchTimeMinutes(value){if(!/^\d{2}:\d{2}$/.test(value||''))return null;const [hour,minute]=value.split(':').map(Number);return hour*60+minute;}
+function dispatchDateForAbsolute(minutes){return shiftDispatchDate(dispatchDate,Math.floor(Number(minutes)/1440));}
+function dispatchAbsoluteFromDateTime(date,time){const minute=dispatchTimeMinutes(time);if(minute===null||!validDispatchDate(date))return null;const base=new Date(dispatchDate+'T12:00:00Z').getTime(),chosen=new Date(date+'T12:00:00Z').getTime();return Math.round((chosen-base)/86400000)*1440+minute;}
+function suggestedDispatchStart(task,robotId=null){
+  const priorityBase={immediate:480,week:540,month:600,flexible:510}[task.priority]??510;
+  const robot=robotId&&dispatchRobots.find(item=>item.id===Number(robotId));
+  const queue=robot?dispatchTasks.filter(item=>item.robot===robot.id&&item.id!==task.id):[];
+  const queueEnd=robot&&queue.length?buildRobotSchedule(robot,queue).end:480;
+  return Math.max(priorityBase,dispatchClockMinutes()+15,queueEnd);
+}
+function dispatchPlanConflict(task,robotId,plannedStart,implementId){
+  if(!Number.isFinite(plannedStart)||!robotId)return null;
+  const robot=dispatchRobots.find(item=>item.id===Number(robotId));if(!robot)return null;
+  const duration=dispatchDuration({...task,robot:robot.id,implementId});
+  const existing=dispatchTasks.filter(item=>item.id!==task.id&&item.robot===robot.id);
+  const schedule=buildRobotSchedule(robot,existing);
+  let recommendation=plannedStart,conflict=false;
+  for(const segment of schedule.segments.filter(item=>item.kind==='work')){
+    const overlaps=plannedStart<segment.start+segment.duration&&plannedStart+duration>segment.start;
+    if(overlaps){conflict=true;recommendation=Math.max(recommendation,segment.start+segment.duration);}
+  }
+  return conflict?{actual:recommendation,recommendation}:null;
+}
 const dispatchEquipment=task=>task.operation.startsWith('Grubbern')?'Grubber':task.operation==='Säen'?'Drillmaschine':task.operation==='Striegeln'?'Striegel':task.operation==='Ernte'?'Mähdrescher':'Hacke';
 const dispatchType=task=>task.operation.startsWith('Grubbern')?'tillage':task.operation==='Säen'?'seed':task.operation==='Ernte'?'harvest':'hoe';
 const compatibleRobots=task=>dispatchRobots.filter(r=>!r.fixed||r.fixed===dispatchEquipment(task));
@@ -1589,6 +1592,7 @@ function buildRobotSchedule(robot,tasks=dispatchTasks.filter(t=>t.robot===robot.
       segments.push({kind:'setup',start:cursor,duration:10,task,label:'Arbeitstiefe einstellen'});cursor+=10;
     }
     const route=roadRoute(previousField,task.field);if(route.minutes)segments.push({kind:'drive',start:cursor,duration:route.minutes,task,label:'Straßenfahrt',route});cursor+=route.minutes;
+    if(Number.isFinite(Number(task.plannedStart)))cursor=Math.max(cursor,Number(task.plannedStart));
     const duration=dispatchDuration(task);segments.push({kind:'work',start:cursor,duration,task,label:taskDisplayName(task)});cursor+=duration;previousField=task.field;previousDepth=task.operation.startsWith('Grubbern')?task.depth??null:null;
   });
   return {robot,tasks,segments,end:cursor};
@@ -1913,7 +1917,7 @@ function seekSchedule(offset,behavior='smooth'){
   }
   scheduleOffset=target;updateScheduleChrome();
 }
-function assignDispatchTask(id,robot,implementId=null){
+function assignDispatchTask(id,robot,implementId=null,plannedStart=null){
   if(userDemoSignedOut)return false;
   const task=dispatchTasks.find(t=>t.id===id);if(!task)return false;
   const equipment=robot?(implementId||preferredTaskImplement(task,robot)):null;
@@ -1921,11 +1925,12 @@ function assignDispatchTask(id,robot,implementId=null){
   task.robot=robot||null;
   if(robot){
     task.implementId=equipment;
+    if(Number.isFinite(Number(plannedStart)))task.plannedStart=Number(plannedStart);else delete task.plannedStart;
     const tool=fleetImplements.find(t=>t.id===equipment);if(tool?.width)task.workingWidth=parseFloat(tool.width.replace(',','.'));
     // Aufgabe erst entfernen und dann an das Ende hängen; andere Reihenfolgen bleiben erhalten.
     dispatchTasks.splice(dispatchTasks.indexOf(task),1);dispatchTasks.push(task);
     selectedDispatchRobot=robot;selectedDispatchTask=id;
-  }else{delete task.implementId;selectedDispatchTask=null;}
+  }else{delete task.implementId;delete task.plannedStart;delete task.plannedDate;delete task.waitForEquipmentRobotIds;selectedDispatchTask=null;}
   markPlanDraft(robot?'Aufgabe am Ende der Fahrzeugliste angehängt · Entwurf prüfen':'Aufgabe zurück im Arbeitsspeicher');renderDispatch();return true;
 }
 function moveDispatchTask(id,delta){
@@ -2313,7 +2318,666 @@ function openFieldTaskArchive(fieldId,harvestYear){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.map-expanded .map-expand').forEach(button=>button.click());});
 
+// Zahlenfelder haben eine eigene Bearbeitungsebene.
+// Erst Enter aktiviert das Verstellen; danach entspricht Tab/Shift+Tab
+// dem Drehen des Knopfes und Pfeil hoch/runter dem Joystick.
+(function setupNumericKeyboardControls(){
+  let editingInput=null;
+  document.addEventListener('keydown',event=>{
+    const input=event.target?.matches?.('input[type="number"]')?event.target:null;
+    if(!input)return;
+    if(event.key==='Enter'){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      editingInput=editingInput===input?null:input;
+      return;
+    }
+    if(event.key==='Backspace'&&editingInput===input){
+      editingInput=null;
+      return;
+    }
+    if(editingInput!==input)return;
+    const increasing=event.key==='ArrowUp'||(event.key==='Tab'&&!event.shiftKey);
+    const decreasing=event.key==='ArrowDown'||(event.key==='Tab'&&event.shiftKey);
+    if(!increasing&&!decreasing)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    try{if(increasing)input.stepUp();else input.stepDown();}
+    catch{input.value=String(Number(input.value||0)+(increasing?1:-1));}
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  },true);
+  let touchState=null;
+  function changeByTouch(input,increasing){
+    try{if(increasing)input.stepUp();else input.stepDown();}
+    catch{input.value=String(Number(input.value||0)+(increasing?1:-1));}
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  function bindTouchInput(input){
+    if(input.dataset.touchNumberBound)return;
+    input.dataset.touchNumberBound='true';
+    input.style.touchAction='none';
+    input.addEventListener('pointerdown',event=>{
+      if(event.pointerType==='mouse')return;
+      touchState={input,lastY:event.clientY,pointerId:event.pointerId};
+      try{input.setPointerCapture?.(event.pointerId);}catch{}
+    },{passive:true});
+    input.addEventListener('pointermove',event=>{
+      if(!touchState||event.pointerId!==touchState.pointerId)return;
+      const distance=touchState.lastY-event.clientY,steps=Math.trunc(distance/18);
+      if(!steps)return;
+      event.preventDefault();
+      for(let step=0;step<Math.abs(steps);step++)changeByTouch(touchState.input,steps>0);
+      touchState.lastY-=steps*18;
+    },{passive:false});
+    const endTouch=event=>{if(touchState&&event.pointerId===touchState.pointerId)touchState=null;};
+    input.addEventListener('pointerup',endTouch,true);
+    input.addEventListener('pointercancel',endTouch,true);
+  }
+  function bindTouchInputs(root=document){root.querySelectorAll?.('input[type="number"]').forEach(bindTouchInput);}
+  bindTouchInputs();
+  new MutationObserver(()=>bindTouchInputs()).observe(document.body,{subtree:true,childList:true});
+  document.addEventListener('focusin',event=>{
+    if(event.target!==editingInput)editingInput=null;
+  });
+})();
+
+// Tastatur-/Drehknopf-Navigation für die Übersicht.
+// Die Navigation arbeitet mit drei Ebenen und einem roving tabindex:
+// 1 = Hauptmenü, 2 = große Bereiche, 3 = Einträge/Bedienelemente im Bereich.
+// Select-Felder besitzen eine eigene Auswahl-Ebene. Dadurch werden Pfeile
+// innerhalb eines geöffneten Dropdowns nicht mit der Bereichsnavigation verwechselt.
+(function setupDropdownKeyboardControls(){
+  let openSelect=null;
+  document.addEventListener('keydown',event=>{
+    const select=event.target?.matches?.('select')?event.target:null;
+    if(!select)return;
+    if(event.key==='Enter'){
+      event.preventDefault();event.stopImmediatePropagation();
+      if(openSelect===select){openSelect=null;delete document.body.dataset.keyboardDropdown;}
+      else{openSelect=select;document.body.dataset.keyboardDropdown='open';select.click();}
+      return;
+    }
+    if(openSelect!==select)return;
+    if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.stopImmediatePropagation();return;}
+    if(event.key==='Backspace'){openSelect=null;delete document.body.dataset.keyboardDropdown;return;}
+    if(event.key==='Tab'){openSelect=null;delete document.body.dataset.keyboardDropdown;}
+  },true);
+  document.addEventListener('focusin',event=>{
+    if(event.target!==openSelect){openSelect=null;delete document.body.dataset.keyboardDropdown;}
+  });
+})();
+
+(function setupOverviewKeyboardNavigation(){
+  const levelNames={1:'Hauptmenü',2:'Übersichtsbereiche',3:'Einträge im Bereich',4:'Roboterkachel'};
+  let level=1;
+  let parentIndex=0;
+  let index=0;
+  let currentItems=[];
+  let indicator;
+  let enterHomeAfterRoute=false;
+
+  function isOverview(){return document.body.dataset.area==='home'&&!document.querySelector('dialog[open]');}
+  function visible(element){return Boolean(element&&!element.hidden&&(element.offsetParent!==null||element.getClientRects().length||element.ownerSVGElement));}
+  function setManagedTabIndex(items,selected){
+    items.forEach((item,i)=>item.tabIndex=i===selected?0:-1);
+  }
+  function updateIndicator(){
+    if(!indicator)return;
+    indicator.textContent=`Tastatursteuerung · Ebene ${level}: ${levelNames[level]} · Tab/Shift+Tab wechseln · Enter öffnen · Backspace zurück`;
+    indicator.hidden=!document.body.classList.contains('keyboard-navigation-active');
+    document.body.dataset.keyboardLevel=String(level);
+  }
+  function focusItem(items,next){
+    currentItems=items.filter(visible);
+    if(!currentItems.length)return false;
+    index=(next+currentItems.length)%currentItems.length;
+    setManagedTabIndex(currentItems,index);
+    currentItems[index].focus({preventScroll:false});
+    document.body.classList.add('keyboard-navigation-active');
+    updateIndicator();
+    return true;
+  }
+  function moveSpatial(direction){
+    const active=currentItems[index];
+    if(!active)return false;
+    const from=active.getBoundingClientRect(),origin={x:from.left+from.width/2,y:from.top+from.height/2};
+    const candidates=currentItems.map((item,itemIndex)=>{
+      if(item===active)return null;
+      const rect=item.getBoundingClientRect(),point={x:rect.left+rect.width/2,y:rect.top+rect.height/2};
+      const dx=point.x-origin.x,dy=point.y-origin.y;
+      const inDirection=direction==='ArrowRight'?dx>2:direction==='ArrowLeft'?dx<-2:direction==='ArrowDown'?dy>2:dy<-2;
+      if(!inDirection)return null;
+      const primary=direction==='ArrowRight'||direction==='ArrowLeft'?Math.abs(dx):Math.abs(dy);
+      const secondary=direction==='ArrowRight'||direction==='ArrowLeft'?Math.abs(dy):Math.abs(dx);
+      return {itemIndex,score:primary+secondary*1.8};
+    }).filter(Boolean).sort((a,b)=>a.score-b.score)[0];
+    return candidates?focusItem(currentItems,candidates.itemIndex):false;
+  }
+  function navigationItems(){
+    return [...document.querySelectorAll('header nav a[data-page]')].filter(visible);
+  }
+  function overviewAreas(){
+    const map=document.getElementById('overview');
+    const weather=document.querySelector('#home .weather');
+    const filters=document.getElementById('overview-alerts');
+    const robots=document.getElementById('robots');
+    const items=[map,weather,filters,robots].filter(visible);
+    items.forEach((item,i)=>{
+      item.tabIndex=-1;
+      if(item===map){item.setAttribute('role','region');item.setAttribute('aria-label','Einsatzgebiet: Karte und Felder');}
+      if(item===weather)item.setAttribute('aria-label','Wetter');
+      if(item===filters)item.setAttribute('aria-label','Roboterstatus filtern');
+      if(item===robots)item.setAttribute('aria-label','Roboterliste');
+    });
+    return items;
+  }
+  function areaItems(area){
+    if(area.id==='overview')return [...area.querySelectorAll('.field-shape,.map-controls button,.map-expand')].filter(visible);
+    if(area.classList.contains('weather'))return [...area.querySelectorAll('.weather-more-info,.weather-readings')].filter(visible);
+    if(area.id==='overview-alerts')return [...document.querySelectorAll('#overview-plan-suggest,[data-robot-filter]')].filter(visible);
+    if(area.id==='robots'){
+      const items=[...document.querySelectorAll('#overview-plan-suggest')].filter(visible);
+      [...area.querySelectorAll('[data-overview-robot]')].filter(visible).forEach(card=>{
+        card.querySelectorAll('.robot-more-info,.robot-status-badge-clickable').forEach(control=>control.tabIndex=-1);
+        items.push(card);
+      });
+      return items;
+    }
+    return [];
+  }
+  function enterLevel(nextLevel,items,returnIndex){
+    parentIndex=returnIndex;
+    level=nextLevel;
+    currentItems=items;
+    focusItem(currentItems,0);
+  }
+  function leaveLevel(){
+    if(level===1)return;
+    if(level===4){
+      level=3;
+      const robots=document.getElementById('robots');
+      focusItem(areaItems(robots),parentIndex);
+      parentIndex=0;
+      return;
+    }
+    level--;
+    const items=level===1?navigationItems():overviewAreas();
+    focusItem(items,parentIndex);
+    parentIndex=0;
+  }
+  function activate(item){
+    if(item.id==='overview'||item.classList.contains('weather')||item.id==='overview-alerts'||item.id==='robots'){
+      enterLevel(3,areaItems(item),index);
+      return;
+    }
+    item.click();
+  }
+  function activateLeaf(item){
+    if(item.matches('.field-shape')){handleOverviewFieldClick(Number(item.dataset.field));return;}
+    if(item.matches('[data-overview-robot]')){toggleOverviewRobotFocus(Number(item.dataset.overviewRobot));return;}
+    item.click();
+  }
+  function onKeydown(event){
+    if(!isOverview())return;
+    const key=event.key;
+    const managed=currentItems.includes(document.activeElement);
+    if(!managed&&(key!=='Tab'&&key!=='ArrowLeft'&&key!=='ArrowRight'&&key!=='ArrowUp'&&key!=='ArrowDown'&&key!=='Backspace'))return;
+    if(key==='Backspace'){
+      if(managed){event.preventDefault();leaveLevel();}
+      return;
+    }
+    if(key==='Tab'){
+      event.preventDefault();
+      if(!managed){
+        level=1;
+        focusItem(navigationItems(),event.shiftKey?navigationItems().length-1:0);
+      }else focusItem(currentItems,index+(event.shiftKey?-1:1));
+      return;
+    }
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)){
+      event.preventDefault();
+      if(!managed){level=1;focusItem(navigationItems(),0);return;}
+      moveSpatial(key);
+      return;
+    }
+    if(key==='Enter'){
+      if(!managed)return;
+      event.preventDefault();
+      if(level===1){
+        const navItem=currentItems[index];
+        if(navItem.dataset.page==='home'){
+          if(document.body.dataset.area==='home'){
+            level=2;
+            focusItem(overviewAreas(),0);
+          }else{
+            enterHomeAfterRoute=true;
+            navItem.click();
+          }
+        }else navItem.click();
+        return;
+      }
+      if(level===2){activate(currentItems[index]);return;}
+      if(level===3&&currentItems[index].matches('[data-overview-robot]')){
+        const card=currentItems[index];
+        activateLeaf(card);
+        const controls=[...card.querySelectorAll('.robot-more-info,.robot-status-badge-clickable')].filter(visible);
+        controls.forEach(control=>control.tabIndex=-1);
+        enterLevel(4,controls,index);
+        return;
+      }
+      activateLeaf(currentItems[index]);
+    }
+  }
+  function initialise(){
+    document.addEventListener('keydown',onKeydown,true);
+    document.addEventListener('focusin',event=>{
+      if(!isOverview())return;
+      const nav=navigationItems();
+      if(nav.includes(event.target)){level=1;currentItems=nav;index=nav.indexOf(event.target);setManagedTabIndex(nav,index);updateIndicator();}
+    });
+    window.addEventListener('hashchange',()=>{
+      if(document.body.dataset.area==='home'){
+        if(enterHomeAfterRoute){
+          enterHomeAfterRoute=false;
+          level=2;
+          focusItem(overviewAreas(),0);
+        }else{
+          level=1;currentItems=navigationItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));updateIndicator();
+        }
+      }
+      else document.body.classList.remove('keyboard-navigation-active');
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialise,{once:true});
+  else initialise();
+})();
+
+// Tastatur-/Drehknopf-Navigation für Ackerschläge und die darin geöffneten Ansichten.
+(function setupFieldsKeyboardNavigation(){
+  let level=1,parentIndex=0,index=0,currentItems=[];
+  let enterFieldsAfterRoute=false;
+  const navLevelNames={1:'Hauptmenü',2:'Ackerschlag-Bereiche',3:'Einträge im Bereich',4:'Eintragsebene'};
+
+  function isFieldsPage(){return document.body.dataset.area==='ackerschlagskarte'&&!document.querySelector('dialog[open]');}
+  function visible(element){return Boolean(element&&!element.hidden&&(element.offsetParent!==null||element.getClientRects().length||element.ownerSVGElement));}
+  function navItems(){return [...document.querySelectorAll('header nav a[data-page]')].filter(visible);}
+  function setTabIndex(items,selected){items.forEach((item,itemIndex)=>item.tabIndex=itemIndex===selected?0:-1);}
+  function mode(){
+    if(!document.getElementById('field-record')?.hidden)return 'record';
+    if(!document.getElementById('field-selector')?.hidden)return 'selector';
+    if(!document.getElementById('field-planner')?.hidden)return 'planner';
+    return 'main';
+  }
+  function focusItems(items,next){
+    currentItems=items.filter(visible);
+    if(!currentItems.length)return false;
+    index=(next+currentItems.length)%currentItems.length;
+    setTabIndex(currentItems,index);
+    currentItems[index].focus({preventScroll:false});
+    document.body.classList.add('keyboard-navigation-active');
+    document.body.dataset.keyboardLevel=String(level);
+    return true;
+  }
+  function moveSpatial(direction){
+    const active=currentItems[index];if(!active)return false;
+    const from=active.getBoundingClientRect(),origin={x:from.left+from.width/2,y:from.top+from.height/2};
+    const candidate=currentItems.map((item,itemIndex)=>{
+      if(item===active)return null;
+      const rect=item.getBoundingClientRect(),dx=rect.left+rect.width/2-origin.x,dy=rect.top+rect.height/2-origin.y;
+      const inDirection=direction==='ArrowRight'?dx>2:direction==='ArrowLeft'?dx<-2:direction==='ArrowDown'?dy>2:dy<-2;
+      if(!inDirection)return null;
+      const primary=direction==='ArrowRight'||direction==='ArrowLeft'?Math.abs(dx):Math.abs(dy);
+      const secondary=direction==='ArrowRight'||direction==='ArrowLeft'?Math.abs(dy):Math.abs(dx);
+      return {itemIndex,score:primary+secondary*1.8};
+    }).filter(Boolean).sort((a,b)=>a.score-b.score)[0];
+    return candidate?focusItems(currentItems,candidate.itemIndex):false;
+  }
+  function areas(){
+    const currentMode=mode();
+    let items;
+    if(currentMode==='main')items=[document.querySelector('#fields .field-map'),document.querySelector('#fields > .field-layout > aside')];
+    else if(currentMode==='record')items=[document.querySelector('#field-record .record-heading'),document.querySelector('#field-record .record-map-panel'),document.querySelector('#field-record .record-info-panel'),document.querySelector('#field-record .record-history-panel'),document.querySelector('#field-record .record-support-stack')];
+    else if(currentMode==='selector')items=[document.querySelector('#field-selector .planner-heading'),document.querySelector('#field-selector .planner-map-panel'),document.querySelector('#field-selector .selector-settings')];
+    else items=[document.querySelector('#field-planner .planner-heading'),document.querySelector('#field-planner .planner-map-panel'),document.querySelector('#field-planner .planner-settings')];
+    items=items.filter(visible);
+    items.forEach(item=>{item.tabIndex=-1;item.setAttribute('role','region');});
+    if(currentMode==='main'){items[0]?.setAttribute('aria-label','Ackerschlagkarte');items[1]?.setAttribute('aria-label','Feldliste und Auswahl');}
+    if(currentMode==='record'){items.forEach((item,itemIndex)=>item.setAttribute('aria-label',['Schlagkartei-Navigation','Karten-Layer','Schlagsinformationen und Erträge','Letzte Arbeiten','Weitere Schlaginformationen'][itemIndex]||'Schlagkartei-Bereich'));}
+    return items;
+  }
+  function areaItems(area){
+    if(area.classList.contains('field-map'))return [...area.querySelectorAll('.field-shape')].filter(visible);
+    if(area.matches('#fields > .field-layout > aside')){
+      const items=[area.querySelector('#field-customer'),area.querySelector('#field-search-toggle'),area.querySelector('#field-sort'),...area.querySelectorAll('#field-list .field-card>summary')].filter(visible);
+      return items;
+    }
+    if(area.classList.contains('record-heading'))return [...area.querySelectorAll('.planner-back,.record-analysis-trigger,#record-year')].filter(visible);
+    if(area.classList.contains('record-map-panel'))return [...area.querySelectorAll('#record-layer,.map-controls button,.map-expand')].filter(visible);
+    if(area.classList.contains('record-info-panel'))return [...area.querySelectorAll('#record-metric')].filter(visible);
+    if(area.classList.contains('record-history-panel'))return [...area.querySelectorAll('.record-work-details,.record-dispatch-link')].filter(visible);
+    if(area.classList.contains('record-support-stack'))return [...area.querySelectorAll('button')].filter(visible);
+    if(area.classList.contains('planner-heading'))return [...area.querySelectorAll('button')].filter(visible);
+    if(area.classList.contains('planner-map-panel'))return [...area.querySelectorAll('.field-shape,.map-controls button,.map-expand')].filter(visible);
+    if(area.classList.contains('selector-settings'))return [...area.querySelectorAll('select,button')].filter(visible);
+    if(area.classList.contains('planner-settings'))return [...area.querySelectorAll('select,input,button')].filter(visible);
+    return [];
+  }
+  function enter(nextLevel,items,returnIndex){parentIndex=returnIndex;level=nextLevel;focusItems(items,0);}
+  function leave(){
+    if(level===1)return;
+    if(level===4){level=3;const list=document.querySelector('#fields > .field-layout > aside');focusItems(areaItems(list),parentIndex);parentIndex=0;return;}
+    level--;focusItems(level===1?navItems():areas(),parentIndex);parentIndex=0;
+  }
+  function activate(item){
+    if(item.matches('.field-shape')){selectField(Number(item.dataset.field));return;}
+    if(item.matches('#field-list .field-card>summary')){
+      item.click();
+      const card=item.closest('.field-card'),controls=[...card.querySelectorAll('.field-info-button,.suggested-action button,.field-active-robot')].filter(visible);
+      controls.forEach(control=>control.tabIndex=-1);
+      enter(4,controls,index);return;
+    }
+    const before=mode();
+    item.click();
+    const after=mode();
+    if(after!==before){level=2;focusItems(areas(),0);}
+  }
+  function onKeydown(event){
+    if(!isFieldsPage())return;
+    const managed=currentItems.includes(document.activeElement),key=event.key;
+    if(!managed&&!['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Backspace'].includes(key))return;
+    if(key==='Backspace'){if(managed){event.preventDefault();leave();}return;}
+    if(key==='Tab'){
+      event.preventDefault();
+      if(!managed){level=1;focusItems(navItems(),event.shiftKey?navItems().length-1:0);}
+      else focusItems(currentItems,index+(event.shiftKey?-1:1));
+      return;
+    }
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)){
+      event.preventDefault();
+      if(!managed){level=1;focusItems(navItems(),0);}else moveSpatial(key);
+      return;
+    }
+    if(key==='Enter'&&managed){
+      event.preventDefault();
+      if(level===1){
+        const navItem=currentItems[index];
+        if(navItem.dataset.page==='ackerschlagskarte'){
+          if(document.body.dataset.area==='ackerschlagskarte'){level=2;focusItems(areas(),0);}
+          else{enterFieldsAfterRoute=true;navItem.click();}
+        }else navItem.click();
+        return;
+      }
+      if(level===2){enter(3,areaItems(currentItems[index]),index);return;}
+      activate(currentItems[index]);
+    }
+  }
+  document.addEventListener('keydown',onKeydown,true);
+  window.addEventListener('hashchange',()=>{
+    if(document.body.dataset.area==='ackerschlagskarte'){
+      if(enterFieldsAfterRoute){enterFieldsAfterRoute=false;level=2;focusItems(areas(),0);}
+      else{level=1;currentItems=navItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));}
+    }
+    else document.body.classList.remove('keyboard-navigation-active');
+  });
+})();
+
+// Tastatur-/Drehknopf-Navigation für Flottenmanagement und Unterseiten.
+(function setupFleetKeyboardNavigation(){
+  let level=1,parentIndex=0,index=0,currentItems=[];
+  let enterFleetAfterRoute=false;
+  function isFleetPage(){return document.body.dataset.area==='roboterverwaltung'&&!document.querySelector('dialog[open]');}
+  function visible(element){return Boolean(element&&!element.hidden&&(element.offsetParent!==null||element.getClientRects().length||element.ownerSVGElement));}
+  function navItems(){return [...document.querySelectorAll('header nav a[data-page]')].filter(visible);}
+  function setTabIndex(items,selected){items.forEach((item,itemIndex)=>item.tabIndex=itemIndex===selected?0:-1);}
+  function currentPage(){return [...document.querySelectorAll('#roboterverwaltung,#roboterdetail,#robotereinsatz,#fehler,.robot-orders-workspace')].find(visible)?.id||'roboterverwaltung';}
+  function focusItems(items,next){
+    currentItems=items.filter(visible);if(!currentItems.length)return false;
+    index=(next+currentItems.length)%currentItems.length;setTabIndex(currentItems,index);currentItems[index].focus({preventScroll:false});
+    document.body.classList.add('keyboard-navigation-active');document.body.dataset.keyboardLevel=String(level);return true;
+  }
+  function moveSpatial(direction){
+    const active=currentItems[index];if(!active)return false;const from=active.getBoundingClientRect(),origin={x:from.left+from.width/2,y:from.top+from.height/2};
+    const candidate=currentItems.map((item,itemIndex)=>{if(item===active)return null;const rect=item.getBoundingClientRect(),dx=rect.left+rect.width/2-origin.x,dy=rect.top+rect.height/2-origin.y;const inDirection=direction==='ArrowRight'?dx>2:direction==='ArrowLeft'?dx<-2:direction==='ArrowDown'?dy>2:dy<-2;if(!inDirection)return null;const primary=direction==='ArrowRight'||direction==='ArrowLeft'?Math.abs(dx):Math.abs(dy),secondary=direction==='ArrowRight'||direction==='ArrowLeft'?Math.abs(dy):Math.abs(dx);return {itemIndex,score:primary+secondary*1.8};}).filter(Boolean).sort((a,b)=>a.score-b.score)[0];
+    return candidate?focusItems(currentItems,candidate.itemIndex):false;
+  }
+  function areas(){
+    const page=currentPage();let items;
+    if(page==='roboterverwaltung')items=[document.querySelector('#roboterverwaltung .fleet-page-header'),document.querySelector('#roboterverwaltung .fleet-section-nav'),document.getElementById('fleet-robot-section'),document.getElementById('fleet-implement-section')];
+    else if(page==='roboterdetail')items=[document.querySelector('#roboterdetail .robot-header-row'),document.querySelector('#roboterdetail .robot-dashboard-grid'),document.querySelector('#roboterdetail .robot-orders-workspace')];
+    else if(page==='robotereinsatz')items=[document.querySelector('#robotereinsatz .robot-plan-heading'),document.querySelector('#robotereinsatz .robot-plan-timeline-panel'),document.querySelector('#robotereinsatz .robot-plan-map-panel')];
+    else if(page==='fehler')items=[document.querySelector('#fehler .fault-page-heading'),document.getElementById('fault-list')];
+    else items=[document.querySelector('.robot-orders-heading'),document.querySelector('.robot-orders-map-panel'),document.querySelector('.robot-orders-list-panel')];
+    items=items.filter(visible);items.forEach(item=>{item.tabIndex=-1;item.setAttribute('role','region');});return items;
+  }
+  function itemsFor(area){
+    if(area.matches('.fleet-page-header'))return [...area.querySelectorAll('button,.inline-search-toggle')].filter(visible);
+    if(area.matches('.fleet-section-nav'))return [...area.querySelectorAll('.fleet-section-button')].filter(visible);
+    if(area.id==='fleet-robot-section')return [...area.querySelectorAll(':scope > .fleet-machine-items > .fleet-machine-item > summary')].filter(visible);
+    if(area.id==='fleet-implement-section')return [...area.querySelectorAll(':scope > .fleet-equipment-groups > .fleet-device-group > summary')].filter(visible);
+    if(area.matches('.robot-header-row'))return [...area.querySelectorAll('button,.robot-summary-panel')].filter(visible);
+    if(area.matches('.robot-dashboard-grid'))return [...area.querySelectorAll('button,select,input,[role="button"],.robot-tile')].filter(visible);
+    if(area.matches('.robot-orders-workspace'))return [...area.querySelectorAll('button,input,.robot-orders-list,.robot-orders-map-panel')].filter(visible);
+    if(area.matches('.robot-plan-heading'))return [...area.querySelectorAll('button,a')].filter(visible);
+    if(area.matches('.robot-plan-timeline-panel'))return [...area.querySelectorAll('.time-block,#robot-plan-timeline')].filter(visible);
+    if(area.matches('.robot-plan-map-panel'))return [...area.querySelectorAll('button,.map-controls button,.map-expand')].filter(visible);
+    if(area.matches('.fault-page-heading'))return [...area.querySelectorAll('button,a')].filter(visible);
+    if(area.id==='fault-list')return [...area.querySelectorAll('button,a,.fault-entry')].filter(visible);
+    if(area.matches('.robot-orders-heading'))return [...area.querySelectorAll('button,input')].filter(visible);
+    if(area.matches('.robot-orders-map-panel'))return [...area.querySelectorAll('button,.map-controls button,.map-expand')].filter(visible);
+    if(area.matches('.robot-orders-list-panel'))return [...area.querySelectorAll('.robot-orders-list,.robot-orders-list button,.robot-orders-list a')].filter(visible);
+    if(area.matches('.fleet-machine-item>summary,.fleet-device-group>summary'))return [];
+    return [...area.querySelectorAll('button,input,select,a,[role="button"]')].filter(visible);
+  }
+  function enter(nextLevel,items,returnIndex){parentIndex=returnIndex;level=nextLevel;focusItems(items,0);}
+  function leave(){
+    if(level===1)return;
+    if(level===5){level=4;const machine=currentItems[index]?.closest('.fleet-machine-item');focusItems([machine?.querySelector(':scope > summary')].filter(Boolean),0);parentIndex=0;return;}
+    if(level===4){
+      const active=currentItems[index],machine=active?.closest('.fleet-machine-item'),group=machine?.closest('.fleet-device-group');
+      level=3;
+      if(group)focusItems([group.querySelector(':scope > summary')].filter(Boolean),0);
+      else focusItems([machine?.querySelector(':scope > summary')].filter(Boolean),0);
+      parentIndex=0;return;
+    }
+    level--;focusItems(level===1?navItems():areas(),parentIndex);parentIndex=0;
+  }
+  function activate(item){
+    if(item.matches('.fleet-machine-item>summary')){item.click();const detail=item.closest('.fleet-machine-item'),controls=[...detail.querySelectorAll('button,a,select,input,[role="button"]')].filter(visible);enter(item.closest('.fleet-device-group')&&level===4?5:4,controls,index);return;}
+    if(item.matches('.fleet-device-group>summary')){item.click();const controls=[...item.parentElement.querySelectorAll(':scope > .fleet-machine-items > .fleet-machine-item > summary')].filter(visible);enter(4,controls,index);return;}
+    item.click();
+  }
+  function onKeydown(event){
+    if(!isFleetPage())return;const key=event.key,managed=currentItems.includes(document.activeElement);
+    if(!managed&&!['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Backspace'].includes(key))return;
+    if(key==='Backspace'){if(managed){event.preventDefault();leave();}return;}
+    if(key==='Tab'){event.preventDefault();if(!managed){level=1;focusItems(navItems(),event.shiftKey?navItems().length-1:0);}else focusItems(currentItems,index+(event.shiftKey?-1:1));return;}
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)){event.preventDefault();if(!managed){level=1;focusItems(navItems(),0);}else moveSpatial(key);return;}
+    if(key==='Enter'&&managed){
+      event.preventDefault();
+      if(level===1){
+        const navItem=currentItems[index];
+        if(navItem.dataset.page==='roboterverwaltung'){
+          if(document.body.dataset.area==='roboterverwaltung'){level=2;focusItems(areas(),0);}
+          else{enterFleetAfterRoute=true;navItem.click();}
+        }else navItem.click();
+        return;
+      }
+      if(level===2){enter(3,itemsFor(currentItems[index]),index);return;}
+      activate(currentItems[index]);
+    }
+  }
+  document.addEventListener('keydown',onKeydown,true);
+  window.addEventListener('hashchange',()=>{if(document.body.dataset.area==='roboterverwaltung'){if(enterFleetAfterRoute){enterFleetAfterRoute=false;level=2;focusItems(areas(),0);}else{level=1;currentItems=navItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));}}else document.body.classList.remove('keyboard-navigation-active');});
+})();
+
 // Gemeinsame Detailansicht für gespeicherte und bereits disponierte Aufgaben.
+// Tastatur-/Drehknopf-Navigation für Verwaltung und Unterdialoge.
+(function setupManagementKeyboardNavigation(){
+  let level=1,parentIndex=0,index=0,currentItems=[];
+  let enterManagementAfterRoute=false;
+  let dialogParentItems=[],dialogParentIndex=0;
+  function isPage(){return document.body.dataset.area==='verwaltung';}
+  function visible(element){return Boolean(element&&!element.hidden&&(element.offsetParent!==null||element.getClientRects().length));}
+  function navItems(){return [...document.querySelectorAll('header nav a[data-page]')].filter(visible);}
+  function setTabIndex(items,selected){items.forEach((item,itemIndex)=>item.tabIndex=itemIndex===selected?0:-1);}
+  function openDialog(){return document.querySelector('#verwaltung dialog[open]');}
+  function focusItems(items,next){
+    currentItems=items.filter(visible);if(!currentItems.length)return false;
+    index=(next+currentItems.length)%currentItems.length;setTabIndex(currentItems,index);currentItems[index].focus({preventScroll:false});
+    document.body.classList.add('keyboard-navigation-active');document.body.dataset.keyboardLevel=String(level);return true;
+  }
+  function moveSpatial(direction){
+    const active=currentItems[index];if(!active)return false;
+    const from=active.getBoundingClientRect(),origin={x:from.left+from.width/2,y:from.top+from.height/2};
+    const candidate=currentItems.map((item,itemIndex)=>{
+      if(item===active)return null;
+      const rect=item.getBoundingClientRect(),dx=rect.left+rect.width/2-origin.x,dy=rect.top+rect.height/2-origin.y;
+      const inDirection=direction==='ArrowRight'?dx>2:direction==='ArrowLeft'?dx<-2:direction==='ArrowDown'?dy>2:dy<-2;
+      if(!inDirection)return null;
+      const primary=direction==='ArrowRight'||direction==='ArrowLeft'?Math.abs(dx):Math.abs(dy),secondary=direction==='ArrowRight'||direction==='ArrowLeft'?Math.abs(dy):Math.abs(dx);
+      return {itemIndex,score:primary+secondary*1.8};
+    }).filter(Boolean).sort((a,b)=>a.score-b.score)[0];
+    return candidate?focusItems(currentItems,candidate.itemIndex):false;
+  }
+  function areas(){
+    const items=[document.querySelector('#verwaltung .management-page-header'),document.querySelector('#verwaltung .management-section-nav'),document.getElementById('management-farm-results'),document.getElementById('management-machine-results')].filter(visible);
+    items.forEach(item=>{item.tabIndex=-1;item.setAttribute('role','region');});
+    return items;
+  }
+  function areaItems(area){
+    if(area.matches('.management-page-header'))return [...area.querySelectorAll('select,button')].filter(visible);
+    if(area.matches('.management-section-nav'))return [...area.querySelectorAll('.management-section-button')].filter(visible);
+    if(area.id==='management-farm-results')return [...area.querySelectorAll('[data-management-detail-key],#management-crop-select,#management-chart-measure,.management-navigation a')].filter(visible);
+    if(area.id==='management-machine-results')return [...area.querySelectorAll('[data-management-detail-key],.management-navigation a')].filter(visible);
+    return [];
+  }
+  function dialogItems(dialog){return [...dialog.querySelectorAll('button,a,select,input,[role="button"]')].filter(visible);}
+  function leave(){
+    if(level===1)return;
+    if(level===4){const dialog=openDialog();if(dialog)dialog.close();level=3;focusItems(dialogParentItems,dialogParentIndex);return;}
+    level--;focusItems(level===1?navItems():areas(),parentIndex);parentIndex=0;
+  }
+  function activate(item){
+    if(item.matches('[data-management-detail-key],#management-ai-button')){
+      dialogParentItems=currentItems;dialogParentIndex=index;
+      if(item.id==='management-ai-button')openManagementAnalysis();else openManagementMetric(item.dataset.managementDetailKey);
+      const dialog=openDialog();if(dialog){level=4;focusItems(dialogItems(dialog),0);}return;
+    }
+    item.click();
+  }
+  function onKeydown(event){
+    if(!isPage())return;
+    const key=event.key,managed=currentItems.includes(document.activeElement);
+    if(!managed&&!['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Backspace'].includes(key))return;
+    if(key==='Backspace'){if(managed){event.preventDefault();leave();}return;}
+    if(key==='Tab'){event.preventDefault();if(!managed){level=1;focusItems(navItems(),event.shiftKey?navItems().length-1:0);}else focusItems(currentItems,index+(event.shiftKey?-1:1));return;}
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)){event.preventDefault();if(!managed){level=1;focusItems(navItems(),0);}else moveSpatial(key);return;}
+    if(key==='Enter'&&managed){
+      event.preventDefault();
+      if(level===1){const navItem=currentItems[index];if(navItem.dataset.page==='verwaltung'){
+        if(document.body.dataset.area==='verwaltung'){level=2;focusItems(areas(),0);}else{enterManagementAfterRoute=true;navItem.click();}
+      }else navItem.click();return;}
+      if(level===2){parentIndex=index;level=3;focusItems(areaItems(currentItems[index]),0);return;}
+      activate(currentItems[index]);
+    }
+  }
+  document.addEventListener('keydown',onKeydown,true);
+  window.addEventListener('hashchange',()=>{if(document.body.dataset.area==='verwaltung'){
+    if(enterManagementAfterRoute){enterManagementAfterRoute=false;level=2;focusItems(areas(),0);}
+    else{level=1;currentItems=navItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));}
+  }else document.body.classList.remove('keyboard-navigation-active');});
+})();
+
+// Tastatur-/Drehknopf-Navigation für Disposition, Auftragsspeicher und Dialoge.
+(function setupDispatchKeyboardNavigation(){
+  let level=1,parentIndex=0,index=0,currentItems=[];
+  let enterDispatchAfterRoute=false;
+  let dialogParentItems=[],dialogParentIndex=0;
+  function isPage(){return document.body.dataset.area==='auftragsverwaltung';}
+  function visible(element){return Boolean(element&&!element.hidden&&(element.offsetParent!==null||element.getClientRects().length));}
+  function navItems(){return [...document.querySelectorAll('header nav a[data-page]')].filter(visible);}
+  function setTabIndex(items,selected){items.forEach((item,itemIndex)=>item.tabIndex=itemIndex===selected?0:-1);}
+  function openDialog(){return document.querySelector('dialog[open]');}
+  function currentView(){return visible(document.getElementById('arbeitsspeicher'))?'storage':'dispatch';}
+  function focusItems(items,next){
+    currentItems=items.filter(visible);if(!currentItems.length)return false;
+    index=(next+currentItems.length)%currentItems.length;setTabIndex(currentItems,index);currentItems[index].focus({preventScroll:false});
+    document.body.classList.add('keyboard-navigation-active');document.body.dataset.keyboardLevel=String(level);return true;
+  }
+  function moveSpatial(direction){
+    const active=currentItems[index];if(!active)return false;
+    const from=active.getBoundingClientRect(),origin={x:from.left+from.width/2,y:from.top+from.height/2};
+    const candidate=currentItems.map((item,itemIndex)=>{
+      if(item===active)return null;
+      const rect=item.getBoundingClientRect(),dx=rect.left+rect.width/2-origin.x,dy=rect.top+rect.height/2-origin.y;
+      const inDirection=direction==='ArrowRight'?dx>2:direction==='ArrowLeft'?dx<-2:direction==='ArrowDown'?dy>2:dy<-2;
+      if(!inDirection)return null;
+      const primary=direction==='ArrowRight'||direction==='ArrowLeft'?Math.abs(dx):Math.abs(dy),secondary=direction==='ArrowRight'||direction==='ArrowLeft'?Math.abs(dy):Math.abs(dx);
+      return {itemIndex,score:primary+secondary*1.8};
+    }).filter(Boolean).sort((a,b)=>a.score-b.score)[0];
+    return candidate?focusItems(currentItems,candidate.itemIndex):false;
+  }
+  function areas(){
+    const view=currentView();
+    const items=view==='storage'
+      ? [document.querySelector('#arbeitsspeicher .storage-page-heading'),document.querySelector('#arbeitsspeicher .storage-filter-bar'),document.querySelector('#arbeitsspeicher .storage-table-wrap'),document.querySelector('#arbeitsspeicher .storage-page-footer')]
+      : [document.querySelector('#auftragsverwaltung .dispatch-toolbar'),document.querySelector('#auftragsverwaltung .dispatch-context-map'),document.querySelector('#auftragsverwaltung .schedule-panel')];
+    return items.filter(visible).map(item=>{item.tabIndex=-1;item.setAttribute('role','region');return item;});
+  }
+  function areaItems(area){
+    if(area.matches('.dispatch-toolbar'))return [...area.querySelectorAll('button,a,select')].filter(visible);
+    if(area.matches('.dispatch-context-map'))return [...area.querySelectorAll('button,.field-shape,[role="button"]')].filter(visible);
+    if(area.matches('.schedule-panel'))return [...area.querySelectorAll('button,input,select,.schedule-grid,.timeline-task,[role="button"]')].filter(visible);
+    if(area.matches('.storage-page-heading'))return [...area.querySelectorAll('button,a')].filter(visible);
+    if(area.matches('.storage-filter-bar'))return [...area.querySelectorAll('button,a,select')].filter(visible);
+    if(area.matches('.storage-table-wrap'))return [...area.querySelectorAll('button,a,[role="button"]')].filter(visible);
+    if(area.matches('.storage-page-footer'))return [...area.querySelectorAll('button,a')].filter(visible);
+    return [...area.querySelectorAll('button,a,input,select,[role="button"]')].filter(visible);
+  }
+  function dialogItems(dialog){return [...dialog.querySelectorAll('button,a,input,select,textarea,[role="button"]')].filter(visible);}
+  function leave(){
+    if(level===1)return;
+    if(level===4){const dialog=openDialog();if(dialog)dialog.close();level=3;focusItems(dialogParentItems,dialogParentIndex);return;}
+    level--;focusItems(level===1?navItems():areas(),parentIndex);parentIndex=0;
+  }
+  function activate(item){
+    dialogParentItems=currentItems;dialogParentIndex=index;
+    item.click();
+    const dialog=openDialog();
+    if(dialog){level=4;focusItems(dialogItems(dialog),0);}
+  }
+  function onKeydown(event){
+    if(!isPage())return;
+    const key=event.key,managed=currentItems.includes(document.activeElement);
+    if(!managed&&!['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Backspace'].includes(key))return;
+    if(key==='Backspace'){if(managed){event.preventDefault();leave();}return;}
+    if(key==='Tab'){event.preventDefault();if(!managed){level=1;focusItems(navItems(),event.shiftKey?navItems().length-1:0);}else focusItems(currentItems,index+(event.shiftKey?-1:1));return;}
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)){event.preventDefault();if(!managed){level=1;focusItems(navItems(),0);}else moveSpatial(key);return;}
+    if(key==='Enter'&&managed){
+      event.preventDefault();
+      if(level===1){const navItem=currentItems[index];if(navItem.dataset.page==='auftragsverwaltung'){
+        if(document.body.dataset.area==='auftragsverwaltung'){level=2;focusItems(areas(),0);}else{enterDispatchAfterRoute=true;navItem.click();}
+      }else navItem.click();return;}
+      if(level===2){parentIndex=index;level=3;focusItems(areaItems(currentItems[index]),0);return;}
+      activate(currentItems[index]);
+    }
+  }
+  document.addEventListener('keydown',onKeydown,true);
+  document.addEventListener('focusin',event=>{
+    if(!isPage())return;
+    const dialog=openDialog();
+    if(dialog&&dialog.contains(event.target)){level=4;currentItems=dialogItems(dialog);index=currentItems.indexOf(event.target);setTabIndex(currentItems,index<0?0:index);return;}
+    const nav=navItems();
+    if(nav.includes(event.target)){level=1;currentItems=nav;index=nav.indexOf(event.target);setTabIndex(nav,index);}
+  });
+  window.addEventListener('hashchange',()=>{if(document.body.dataset.area==='auftragsverwaltung'){
+    if(enterDispatchAfterRoute){enterDispatchAfterRoute=false;level=2;focusItems(areas(),0);}
+    else{level=1;currentItems=navItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));}
+  }else document.body.classList.remove('keyboard-navigation-active');});
+})();
+
 let taskOverviewId=null,taskOverviewMode='field',taskOverviewReturn={hash:'#auftragsverwaltung',inspector:false};
 let taskAssignment={taskId:null,mode:'existing',robotId:null,implementId:null,expanded:false};
 function openTaskOverview(id,chooseUnit=false){
@@ -2346,11 +3010,16 @@ function renderTaskOverview(id){
   document.getElementById('task-overview-title').textContent=taskDisplayName(task);
   document.getElementById('task-overview-subtitle').textContent=f.area+' · '+(task.crop||f.crop);
   document.getElementById('task-overview-status').textContent=historical?'Vergangen · Abgeschlossen':robot?'Eingeplant · '+robotShortName(robot.id):'Offen · Im Arbeitsspeicher';
-  document.getElementById('task-overview-assign').hidden=historical;
+  document.getElementById('task-overview-assign').hidden=historical||!robot;
+  document.getElementById('task-overview-assign').textContent=robot?'Planung bearbeiten':'Gespann zuweisen und Auftrag in Einsatzplan eintragen';
   document.getElementById('task-overview-edit')?.remove();
   let deleteButton=document.getElementById('task-overview-delete');
   if(!deleteButton){deleteButton=document.createElement('button');deleteButton.id='task-overview-delete';deleteButton.className='task-delete-button';deleteButton.type='button';deleteButton.textContent='Auftrag l'+String.fromCharCode(246)+'schen';deleteButton.onclick=openTaskDeleteDialog;document.querySelector('.task-overview-actions')?.prepend(deleteButton);}
   deleteButton.hidden=false;
+  let removeButton=document.getElementById('task-overview-remove');
+  if(!removeButton){removeButton=document.createElement('button');removeButton.id='task-overview-remove';removeButton.className='task-delete-button';removeButton.type='button';removeButton.textContent='Aus Einsatzplan entfernen';removeButton.onclick=removeTaskFromPlan;deleteButton.parentElement.insertBefore(removeButton,deleteButton);}
+  removeButton.hidden=!robot||historical;
+  queueMicrotask(()=>{const assign=document.getElementById('task-overview-assign');if(assign)assign.textContent=robot?'Planung bearbeiten':'Gespann zuweisen und Auftrag in Einsatzplan eintragen';});
   document.getElementById('task-overview-assign').textContent=robot?'Gespann ändern':'Gespann wählen';
   let workDetails=taskInfoGroup('Aufgabe & Fläche', [['Auftrag',escapeHtml(taskDisplayName(task))],['Betrieb / Kunde',task.customer?escapeHtml(task.customer):null],['Fläche',f.name],['Flächengröße',f.area],['Arbeit',task.operation],['Frucht',task.crop||f.crop],['Angelegt am',dateLabel(task.createdOn||dispatchDate)],['Priorität',priority.label],['Zeitrahmen',priority.time],['Fällig am',due?dateLabel(due):'Ohne Fälligkeitsdatum']]);
   let details=historical?'':`<section id="task-assignment-panel" class="panel task-assignment-panel"${taskAssignment.expanded?'':' hidden'}>${taskAssignmentContents(task)}</section>`;
@@ -2360,6 +3029,13 @@ function renderTaskOverview(id){
   document.getElementById('task-overview-information').innerHTML=details;
   if(!historical)updateTaskAssignmentSummary();
   setTaskOverviewMap(taskOverviewMode);
+}
+function removeTaskFromPlan(){
+  const task=dispatchTasks.find(job=>job.id===taskOverviewId);if(!task||!task.robot)return;
+  task.robot=null;delete task.implementId;delete task.plannedStart;delete task.plannedDate;delete task.waitForEquipmentRobotIds;
+  if(selectedDispatchTask===task.id)selectedDispatchTask=null;
+  markPlanDraft('Auftrag aus dem Einsatzplan entfernt und zurück im Auftragsspeicher');renderDispatch();renderTaskOverview(task.id);
+  document.getElementById('task-assignment-status').textContent='Auftrag wurde als offen zurück in den Auftragsspeicher gelegt.';
 }
 function openTaskDeleteDialog(){
   const task=allStorageTasks().find(job=>job.id===taskOverviewId);if(!task)return;
@@ -2453,15 +3129,12 @@ function setTaskOverviewMap(mode){
 window.dispatchReady=true;
 const initialTaskMatch=location.hash.match(/^#aufgabe-(\d+)$/);if(initialTaskMatch)renderTaskOverview(Number(initialTaskMatch[1]));
 
-function renderRobotTools(){
 document.querySelectorAll('[data-robot-tool]').forEach(element=>{
   const id=Number(element.dataset.robotTool),vehicle=fleetVehicles.find(robot=>robot.id===id);
   const tool=fleetImplements.find(item=>item.id===fleetMountedImplements[id]);
   const name=vehicle.fixed?'Integrierte Hackeinheit':tool?tool.name:'Kein Anbaugerät';
   element.textContent='Anbaugerät: '+name;element.title='Anbaugerät: '+name;
 });
-}
-renderRobotTools();
 function fleetMachineStatus(robot){
   const alert=robotSystemAlert(robot.id);
   if(alert?.severity==='error')return {kind:'error',label:alert.message,detail:`${alert.message} · Eingriff nötig`,issue:true};
@@ -2504,19 +3177,12 @@ function fleetMachineDetails(kind,machine){
   const field=fields.find(f=>f.robots.includes(machine.id));
   return `<div class="fleet-machine-details fleet-robot-details"><figure class="fleet-inline-map-panel"><div class="fleet-robot-visual-stage"><img class="fleet-robot-image" src="${escapeHtml(machine.image)}" alt="${escapeHtml(machine.name)}" loading="lazy"${fleetRobotVisual==='map'?' hidden':''}><div id="fleet-robot-map-${machine.id}" class="map fleet-robot-map" data-robot-id="${machine.id}" aria-label="Standortkarte ${escapeHtml(machine.name)}"${fleetRobotVisual==='image'?' hidden':''}></div></div><figcaption class="fleet-robot-visual-caption">${fleetRobotVisual==='image'?'Roboterbild':'Standortkarte'}</figcaption><div class="fleet-robot-visual-switch" role="group" aria-label="Ansicht von ${escapeHtml(machine.name)}"><button type="button" data-robot-visual="image" aria-pressed="${fleetRobotVisual==='image'}" onclick="setFleetRobotVisual('image')">Roboter</button><button type="button" data-robot-visual="map" aria-pressed="${fleetRobotVisual==='map'}" onclick="setFleetRobotVisual('map')">Karte</button></div></figure>${information}</div>`;
 }
-function openFleetItems(container){return new Set([...container.querySelectorAll('details[open]')].map(d=>d.dataset.machineId||d.dataset.groupLabel));}
-function reopenFleetItems(container,open){container.querySelectorAll('details').forEach(d=>{if(open.has(d.dataset.machineId||d.dataset.groupLabel))d.open=true;});}
-function renderFleetRobots(){
-  const container=document.getElementById('fleet-robots'),open=openFleetItems(container);
-  container.innerHTML=data.map(robot=>{
+document.getElementById('fleet-robots').innerHTML=data.map(robot=>{
   const vehicle=fleetVehicles.find(v=>v.id===robot.id),state=fleetMachineStatus(robot);
   const severity=robotSystemAlert(robot.id)?.severity||'ok';
   const stateMarkup=state.issue?`<span class="fleet-state fleet-state-${state.kind} fleet-state-clickable" role="button" tabindex="0" title="${escapeHtml(state.label)} öffnen" onclick="event.preventDefault();event.stopPropagation();openRobotIssueFromFleet(${robot.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openRobotIssueFromFleet(${robot.id})}"><i aria-hidden="true"></i>${escapeHtml(state.label)}</span>`:`<span class="fleet-state fleet-state-${state.kind}"><i aria-hidden="true"></i>${escapeHtml(state.label)}</span>`;
   return `<details class="fleet-machine-item" name="fleet-machine-card" data-alert-level="${severity}" data-machine-kind="robot" data-machine-id="${robot.id}" ontoggle="prepareFleetRobotMap(this)"><summary><span class="fleet-machine-icon" aria-hidden="true">${robotVehicleSvg(robot.id)}</span><span class="fleet-machine-identity"><strong>${escapeHtml(vehicle.name)}</strong><small>MW–00${robot.id} · ${escapeHtml(vehicle.type)}</small></span><span class="fleet-machine-context">${escapeHtml(robot.area)}</span>${stateMarkup}<span class="fleet-machine-chevron" aria-hidden="true">⌄</span></summary>${fleetMachineDetails('robot',vehicle)}</details>`;
 }).join('');
-  reopenFleetItems(container,open);
-}
-renderFleetRobots();
 const renderFleetImplement=tool=>{
   const carrier=fleetToolCarrier(tool.id);
   const carrierState=carrier&&data.find(robot=>robot.id===carrier.id),severity=carrierState?robotSystemAlert(carrierState.id)?.severity||'ok':'ok';
@@ -2528,15 +3194,10 @@ const fleetEquipmentGroups=[
   {label:'Drillmaschinen',matches:tool=>tool.type==='Drillmaschine'},
   {label:'Hacke & Striegel',matches:tool=>tool.type==='Striegel'||tool.type==='Hackgerät'}
 ];
-function renderFleetImplements(){
-  const container=document.getElementById('fleet-implements'),open=openFleetItems(container);
-  container.innerHTML=fleetEquipmentGroups.map(group=>{
+document.getElementById('fleet-implements').innerHTML=fleetEquipmentGroups.map(group=>{
   const tools=fleetImplements.filter(group.matches);
   return `<details class="fleet-section fleet-device-group" name="fleet-device-group" data-group-label="${group.label}"><summary class="fleet-group-heading"><h3>${group.label}</h3><span>${tools.length} ${tools.length===1?'Gerät':'Geräte'}</span><span class="fleet-group-chevron" aria-hidden="true">⌄</span></summary><div class="fleet-machine-items">${tools.map(renderFleetImplement).join('')}</div></details>`;
 }).join('');
-  reopenFleetItems(container,open);
-}
-renderFleetImplements();
 document.getElementById('fleet-machine-count').textContent=`${fleetVehicles.length} Roboter · ${fleetImplements.length} Geräte`;
 document.getElementById('fleet-robot-section').querySelector('.fleet-category-heading>span').textContent=`${fleetVehicles.length} Fahrzeuge`;
 document.getElementById('fleet-implement-section').querySelector('.fleet-category-heading>span').textContent=`${fleetImplements.length} Geräte`;
@@ -2664,10 +3325,19 @@ function ensureRobotCameraControls(){
   const implementControls=control.querySelector('.robot-implement-controls');
   if(implementControls)implementControls.hidden=true;
 }
-// Kopfdaten der Roboterseite (Energie, Fortschritt, Restzeit, Gerät, Auftrag, Standort).
-function renderRobotProfileSummary(id){
-  const vehicle=fleetVehicles.find(v=>v.id===id),r=data.find(x=>x.id===id),field=fields.find(f=>f.robots.includes(id)),operating=fleetOperatingStates[id],remainingMinutes=robotRemainingMinutes(r),finishTime=robotFinishTime(r);
-  document.getElementById('robot-profile-location').textContent=field?'Einsatzort: '+field.name:'Standort: Hof Grünpark'+(r.hofOrt?' · '+r.hofOrt:'');
+function renderRobotProfile(id){
+  restoreRobotMonitoringPanels();
+  restoreRobotMaintenancePanels();
+  document.getElementById('roboterdetail')?.classList.remove('has-robot-orders');
+  const vehicle=fleetVehicles.find(r=>r.id===id),r=data.find(r=>r.id===id);robotProfileId=vehicle?id:null;
+  if(!vehicle){document.getElementById('robot-profile-name').textContent='Roboter nicht gefunden';return;}
+  prepareRobotProfileHeader();
+  const profileBack=document.querySelector('#roboterdetail .robot-dashboard-toolbar .robot-back');if(profileBack)profileBack.textContent='\u2190 Flottenmanagement';
+  const state=robotProfileState(id),field=fields.find(f=>f.robots.includes(id)),operating=fleetOperatingStates[id],remainingMinutes=robotRemainingMinutes(r),finishTime=robotFinishTime(r);
+  document.getElementById('robot-summary-icon').innerHTML=robotVehicleSvg(id);
+  document.getElementById('robot-profile-name').textContent=vehicle.name;
+  document.getElementById('robot-profile-id').textContent='MW–00'+id+' · '+vehicle.type;
+  document.getElementById('robot-profile-location').textContent=field?'Einsatzort: '+field.name:'Standort: Hof Grünpark';
   document.getElementById('robot-energy-label').textContent=vehicle.fixed?'Batterie':'Tankfüllstand';
   document.getElementById('robot-energy-fill').style.setProperty('--b',r.b+'%');
   document.getElementById('robot-energy-value').textContent=r.b+' %';
@@ -2683,11 +3353,14 @@ function renderRobotProfileSummary(id){
   const tool=fleetImplements.find(t=>t.id===fleetMountedImplements[id]);
   document.getElementById('robot-profile-tool').textContent='Anbaugerät: '+(vehicle.fixed?'Integrierte Hackeinheit':tool?.name||'Kein Arbeitsgerät angebaut');
   document.getElementById('robot-profile-task').textContent='Auftrag: '+(field?.task||'Kein laufender Feldauftrag');
-}
-// Standortkarte der Roboterseite.
-function renderRobotProfileMap(id){
-  const r=data.find(x=>x.id===id),field=fields.find(f=>f.robots.includes(id));
-  document.getElementById('robot-map-location').textContent=field?field.name:'Hof Grünpark'+(r.hofOrt?' · '+r.hofOrt:'');
+  document.querySelector('#roboterdetail [data-tile="camera"] .robot-panel-heading h2').textContent='Kameraansicht und Steuerung';
+  document.querySelector('#roboterdetail [data-tile="control"] .robot-panel-heading h2').textContent='Fehlerspeicher und Wartung';
+  ensureRobotCamera360Button();
+  ensureRobotCameraControls();
+  setRobotCamera(state.camera||'front');
+  document.getElementById('robot-camera-360').innerHTML=robotSurroundPreview(vehicle,!field);
+  closeRobotTile();
+  document.getElementById('robot-map-location').textContent=field?field.name:'Hof Grünpark';
   const map=document.getElementById('robot-profile-map');let svg=landscape('robot-profile'),aspect=1040/900;
   if(field){
     svg=robotContextMap(field,id,r.p,`robot-profile-${id}`);
@@ -2697,29 +3370,6 @@ function renderRobotProfileMap(id){
   }else{const box=robotMapZoomBox(r);svg=svg.replace('viewBox="0 0 1040 900"',`viewBox="${box.join(' ')}"`).replace('</svg>',robotMapMarker(id,r.x*10.4,r.y*9,false,.75)+'</svg>');aspect=box[2]/box[3];}
   map.dataset.aspect=aspect;(map.querySelector('.map-scene')||map).innerHTML=svg;
   if(!map.classList.contains('map-viewport'))enableMap(map);else map.querySelector('.map-controls').children[2].click();
-}
-function renderRobotProfile(id){
-  restoreRobotMonitoringPanels();
-  restoreRobotMaintenancePanels();
-  document.getElementById('roboterdetail')?.classList.remove('has-robot-orders');
-  const vehicle=fleetVehicles.find(r=>r.id===id),r=data.find(r=>r.id===id);robotProfileId=vehicle?id:null;
-  if(!vehicle){document.getElementById('robot-profile-name').textContent='Roboter nicht gefunden';return;}
-  prepareRobotProfileHeader();
-  const profileBack=document.querySelector('#roboterdetail .robot-dashboard-toolbar .robot-back');if(profileBack)profileBack.textContent='\u2190 Flottenmanagement';
-  const state=robotProfileState(id),field=fields.find(f=>f.robots.includes(id)),operating=fleetOperatingStates[id],remainingMinutes=robotRemainingMinutes(r),finishTime=robotFinishTime(r);
-  document.getElementById('robot-summary-icon').innerHTML=robotVehicleSvg(id);
-  document.getElementById('robot-profile-name').textContent=vehicle.name;
-  document.getElementById('robot-profile-id').textContent='MW–00'+id+' · '+vehicle.type;
-  renderRobotProfileSummary(id);
-  const tool=fleetImplements.find(t=>t.id===fleetMountedImplements[id]);
-  document.querySelector('#roboterdetail [data-tile="camera"] .robot-panel-heading h2').textContent='Kameraansicht und Steuerung';
-  document.querySelector('#roboterdetail [data-tile="control"] .robot-panel-heading h2').textContent='Fehlerspeicher und Wartung';
-  ensureRobotCamera360Button();
-  ensureRobotCameraControls();
-  setRobotCamera(state.camera||'front');
-  document.getElementById('robot-camera-360').innerHTML=robotSurroundPreview(vehicle,!field);
-  closeRobotTile();
-  renderRobotProfileMap(id);
   const electric=!!vehicle.fixed;
   const metrics=electric?[['Batterietemperatur','32 °C',42],['Motorlast','38 %',38],['Fahrantrieb','165 U/min',35],['Solarleistung','320 W',62],['Werkzeugsensoren','Bereit',100]]:[['Motortemperatur',id===5?'42 °C':'78 °C',id===5?35:69],['Schlupf',field?'6 %':'0 %',field?18:0],['Motordrehzahl',field?'1.850 U/min':'0 U/min',field?61:0],['Hydraulikdruck',field?'185 bar':'0 bar',field?68:0],['Zapfwellendrehzahl',field?'540 U/min':'0 U/min',field?54:0]];
   renderRobotMachineData(vehicle,tool,metrics,!!field);
@@ -2886,18 +3536,6 @@ window.addEventListener('message',event=>{
   document.getElementById('robot-control-mode-label').textContent=event.data.direction==='neutral'?'Manuell · Joystick':'Manuell · '+event.data.direction;
 });
 window.robotProfileReady=true;
-// Baut alle Ansichten neu auf, die Roboterzustände zeigen (Übersicht, Flotte, Roboterseite, Fehler).
-window.roboplanAktualisieren=function(){
-  renderFleetStatus();renderRobotTools();renderFleetRobots();renderFleetImplements();
-  data.forEach(robot=>syncRobotSystemStatus(robot.id));
-  if(robotProfileId&&!document.getElementById('roboterdetail').hidden){
-    renderRobotProfileSummary(robotProfileId);renderRobotProfileMap(robotProfileId);updateRobotProfileControls();
-    if(typeof renderRobotMaintenanceLists==='function'&&robotMaintenanceState?.robotId===robotProfileId){
-      robotMaintenanceState.issues=robotMaintenanceRecords[robotProfileId]?.issues||robotMaintenanceState.issues;renderRobotMaintenanceLists();
-    }
-  }
-  if(!document.getElementById('fehler').hidden)renderFaultOverview();
-};
 const initialRobotMatch=location.hash.match(/^#roboter-(\d+)$/);if(initialRobotMatch)renderRobotProfile(Number(initialRobotMatch[1]));
 
 function updateRobotProfileBack(){
@@ -3127,7 +3765,7 @@ function renderFaultOverview(){
   document.getElementById('fault-page-counts').innerHTML=`<span class="fleet-alert-error"><i aria-hidden="true"></i>${errors} Fehler</span><span class="fleet-alert-warning"><i aria-hidden="true"></i>${warnings} Warnung${warnings===1?'':'en'}</span>`;
   document.getElementById('fault-list').innerHTML=robots.length?robots.map(robot=>{
     const error=robot.alert.severity==='error';
-    return `<article class="panel fault-entry fault-entry-${robot.alert.severity}"><div class="fault-entry-top"><span>${error?'⛔ Fehler':'⚠ Warnung'} · Aktiv</span><span>MW–00${robot.id}</span></div><h2>${robot.alert.message}</h2><p class="fault-robot-identity">${robotVehicleSvg(robot.id)}<span>${robotDisplayName(robot.id)} · ${robot.area}</span></p><dl><div><dt>Bereich</dt><dd>${robot.alert.bereich||(error?'Fahrantrieb':'Sämaschine · Saatgutbehälter')}</dd></div><div><dt>Details</dt><dd>${robot.alert.details||(error?'Kein Vortrieb. Roboter benötigt Unterstützung.':'Saatgutfüllstand 8 % · 48 kg verbleibend.')}</dd></div></dl><a href="#roboter-maintenance-${robot.id}" onclick="pendingRobotIssueOpen={robotId:${robot.id},name:'${escapeHtml(robot.alert.message)}'}">Roboter öffnen ↗</a></article>`;
+    return `<article class="panel fault-entry fault-entry-${robot.alert.severity}"><div class="fault-entry-top"><span>${error?'⛔ Fehler':'⚠ Warnung'} · Aktiv</span><span>MW–00${robot.id}</span></div><h2>${robot.alert.message}</h2><p class="fault-robot-identity">${robotVehicleSvg(robot.id)}<span>${robotDisplayName(robot.id)} · ${robot.area}</span></p><dl><div><dt>Bereich</dt><dd>${error?'Fahrantrieb':'Sämaschine · Saatgutbehälter'}</dd></div><div><dt>Details</dt><dd>${error?'Kein Vortrieb. Roboter benötigt Unterstützung.':'Saatgutfüllstand 8 % · 48 kg verbleibend.'}</dd></div></dl><a href="#roboter-maintenance-${robot.id}" onclick="pendingRobotIssueOpen={robotId:${robot.id},name:'${escapeHtml(robot.alert.message)}'}">Roboter öffnen ↗</a></article>`;
   }).join(''):(origin?'<div class="panel fault-empty">✓ Keine aktiven Meldungen für diesen Roboter.</div>':'<div class="panel fault-empty">Bitte einen Roboter öffnen, um seinen Fehlerspeicher anzuzeigen.</div>');
 }
 
@@ -3277,6 +3915,10 @@ function renderRobotOrdersPage(id){
   const robot=fleetVehicles.find(item=>item.id===id);if(!robot)return;document.getElementById('robotereinsatz').setAttribute('aria-label','Standort und Aufträge');robotOrdersRobotId=id;robotOrdersFilters=robotOrdersDefaultFilters();robotOrdersDraft=robotOrdersDefaultFilters();robotOrdersFilterApplied=false;
   document.getElementById('robot-orders-name').textContent=robot.name;document.getElementById('robot-orders-icon').innerHTML=robotVehicleSvg(id);document.getElementById('robot-orders-back').onclick=()=>location.hash='roboter-'+id;document.getElementById('robot-orders-caption').textContent='Standort und Aufträge';const search=document.getElementById('robot-orders-search');if(search)search.value='';renderRobotOrdersMap();renderRobotOrders();
 }
+function openRobotOrdersInDispatch(){
+  if(!robotOrdersRobotId)return;
+  storagePeriodFilter='current';storageStatusFilter='all';storageSort='name';storageHarvestYearFilter='all';storageDateFrom='';storageDateTo='';storageWorkFilters=[];storageRobotFilters=[String(robotOrdersRobotId)];storageFieldFilters=[];storageCustomerFilters=[];storageFilterDialogApplied=true;syncStorageFilterTrigger();renderDispatch();location.hash='arbeitsspeicher';
+}
 function ensureRobotMonitoringWorkspace(){
   const detail=document.getElementById('roboterdetail'),grid=detail?.querySelector('.robot-dashboard-grid');if(!detail||!grid)return null;
   let workspace=detail.querySelector('.robot-monitoring-workspace');
@@ -3326,6 +3968,8 @@ function robotIssueStatusLabel(status){return status==='active'?'Aktiv':status==
 function robotIssueTypeClass(severity){return severity==='error'?'error':severity==='warning'?'warning':'info';}
 function robotIssueIsCurrent(issue){return issue.status==='active'||issue.current===true&&issue.name==='Festgefahren'&&issue.status==='acknowledged'&&issue.actionApplied===true;}
 function robotIssueDisplaySeverity(issue){return issue.current===true&&issue.name==='Festgefahren'&&issue.status==='acknowledged'&&issue.actionApplied===true?'warning':issue.severity;}
+function robotIssueAcknowledgeBlockMessage(issue){if(issue.name==='Festgefahren'&&robotIssueDisplaySeverity(issue)==='warning')return 'Warnung kann nicht quittiert werden - Maßnahme wird noch umgesetzt.';if(issue.name==='Saatgut fast leer')return 'Warnung kann nicht quittiert werden, bis das Saatgut nachgefüllt wurde.';return 'Fehler kann nicht quittiert werden, bis eine Maßnahme ausgeführt wurde';}
+function robotIssueDetailDescription(issue){return issue.name==='Saatgut fast leer'?`${issue.description} Beispielwert: Der aktuelle Saatgutvorrat reicht voraussichtlich noch für ca. 20 Minuten.`:issue.description;}
 function robotIssueSeed(id){
   const entries=(robotIssueHistory[id]||[]).map((entry,index)=>({id:`${id}-h-${index}`,name:entry[0],severity:entry[1],code:entry[2],component:entry[3],occurred:entry[4],resolved:entry[5],acknowledgedAt:entry[5],description:entry[6],status:'acknowledged',actionTakenAt:entry[5],action:'Historische Maßnahme dokumentiert'}));
   entries.filter(issue=>issue.name==='Festgefahren').forEach(issue=>{issue.description+=' Voraussichtlich ist der Roboter in etwa 30 Minuten wieder fahrbereit.';});
@@ -3333,6 +3977,7 @@ function robotIssueSeed(id){
   if(alert)entries.unshift({id:`${id}-active`,name:alert.message,severity:alert.severity==='error'?'error':'warning',code:alert.severity==='error'?'F-204':'W-302',component:alert.severity==='error'?'Fahrantrieb':'Saatgutbehälter',occurred:'2026-12-06T08:14',resolved:'',acknowledgedAt:'',description:alert.severity==='error'?'Der Roboter erkennt keinen ausreichenden Vortrieb. Die Räder drehen durch oder der Roboter steht in einer feuchten Fahrspur fest.':'Der Saatgutvorrat liegt unter dem Mindestbestand für die nächste Aufgabe. Ohne Nachfüllen kann der Auftrag nicht vollständig ausgeführt werden.',status:'active',actionTakenAt:'',action:alert.severity==='error'?'Abschleppdienst anrufen':'Saatgut vor der nächsten Aufgabe nachfüllen'});
   if(alert&&entries[0])entries[0].current=true;
   if(alert?.message==='Festgefahren'&&entries[0])entries[0].description+=' Voraussichtlich ist der Roboter in etwa 30 Minuten wieder fahrbereit.';
+  if(alert?.message==='Saatgut fast leer'&&entries[0])entries[0].description=robotIssueDetailDescription(entries[0]);
   return entries;
 }
 function robotMaintenanceFilterActive(filters,defaults){return Object.keys(defaults).some(key=>filters[key]!==defaults[key]);}
@@ -3344,6 +3989,14 @@ function robotIssueCardMarkup(issue,compact=false){
   const displaySeverity=robotIssueDisplaySeverity(issue),kind=displaySeverity==='error'?'Fehler':displaySeverity==='warning'?'Warnung':'Hinweis';
   const description=compact&&issue.description.length>100?issue.description.slice(0,97)+'…':issue.description;
   return `<article class="robot-maintenance-entry robot-issue-card robot-issue-${displaySeverity}${compact?' robot-issue-card-compact':''}"><div class="robot-issue-card-top"><strong>${kind} – ${robotIssueStatusLabel(issue.status)}</strong><time>${formatStorageDate(robotIssueDate(issue))} · ${issue.occurred.slice(11,16)} Uhr</time></div><h3>${escapeHtml(issue.name)}</h3><p>${escapeHtml(description)}${issue.current===true&&issue.name==='Festgefahren'&&issue.status==='acknowledged'?' Abschleppdienst ist bereits alarmiert; der Roboter wird voraussichtlich bald wieder betriebsbereit sein.':''}</p><div class="robot-issue-card-footer">${robotIssueIsCurrent(issue)?`<button type="button" class="robot-issue-acknowledge" onclick="acknowledgeRobotIssue('${issue.id}')">Quittieren</button>`:'<span></span>'}<button type="button" class="robot-issue-detail-button" onclick="openRobotIssueDetails('${issue.id}')" aria-label="Details zu ${escapeHtml(issue.name)} öffnen">→</button></div>${issue.pendingAck?`<div class="robot-issue-feedback">Fehler quittiert. Die Kachel verschwindet nach ${issue.name==='Festgefahren'||issue.actionApplied?1:2} Sekunden.</div>`:''}</article>`;
+}
+function robotIssueCardMarkup(issue,compact=false){
+  const displaySeverity=robotIssueDisplaySeverity(issue),kind=displaySeverity==='error'?'Fehler':displaySeverity==='warning'?'Warnung':'Hinweis';
+  const description=compact&&issue.description.length>100?issue.description.slice(0,97)+'…':issue.description;
+  const canAcknowledge=issue.actionApplied===true;
+  const action=robotIssueIsCurrent(issue)?(canAcknowledge?`<button type="button" class="robot-issue-acknowledge" onclick="acknowledgeRobotIssue('${issue.id}')">Quittieren</button>`:`<button type="button" class="robot-issue-acknowledge robot-issue-plan-action" onclick="openRobotIssueDetails('${issue.id}')">Maßnahme planen</button>`):'<span></span>';
+  const blocked=issue.acknowledgeBlocked?`<div class="robot-issue-feedback robot-issue-feedback-blocked">${robotIssueAcknowledgeBlockMessage(issue)}</div>`:'';
+  return `<article class="robot-maintenance-entry robot-issue-card robot-issue-${displaySeverity}${compact?' robot-issue-card-compact':''}"><div class="robot-issue-card-top"><strong>${kind} – ${robotIssueStatusLabel(issue.status)}</strong><time>${formatStorageDate(robotIssueDate(issue))} · ${issue.occurred.slice(11,16)} Uhr</time></div><h3>${escapeHtml(issue.name)}</h3><p>${escapeHtml(description)}${issue.current===true&&issue.name==='Festgefahren'&&issue.status==='acknowledged'?' Abschleppdienst ist bereits alarmiert; der Roboter wird voraussichtlich bald wieder betriebsbereit sein.':''}</p><div class="robot-issue-card-footer">${action}<button type="button" class="robot-issue-detail-button" onclick="openRobotIssueDetails('${issue.id}')" aria-label="Details zu ${escapeHtml(issue.name)} öffnen">→</button></div>${issue.pendingAck?`<div class="robot-issue-feedback">Fehler quittiert. Die Kachel verschwindet nach ${issue.name==='Festgefahren'||issue.actionApplied?1:2} Sekunden.</div>`:''}${blocked}</article>`;
 }
 function renderRobotMaintenancePage(id){
   renderRobotProfile(id);prepareRobotProfileHeader();const detail=document.getElementById('roboterdetail');detail.classList.add('has-robot-maintenance');
@@ -3381,11 +4034,16 @@ function syncRobotSystemStatus(id){
 }
 function scheduleRobotRecovery(issue){if(issue.name!=='Festgefahren'||!issue.actionApplied)return;clearTimeout(issue.recoveryTimer);issue.recoveryTimer=setTimeout(()=>{if(issue.status==='acknowledged'&&issue.actionApplied){issue.status='resolved';issue.resolved=new Date().toISOString();syncRobotSystemStatus(robotMaintenanceState.robotId||robotProfileId);renderRobotMaintenanceLists();renderRobotFaultMemory();}},180000);}
 function acknowledgeRobotIssue(id){const issue=issueById(id);if(!issue||issue.pendingAck)return;issue.pendingAck=true;issue.acknowledgedAt=new Date().toISOString();const delay=issue.name==='Festgefahren'||issue.actionApplied?1000:2000;renderRobotMaintenanceLists();renderRobotFaultMemory();setTimeout(()=>{issue.pendingAck=false;if(issue.actionApplied){issue.status='acknowledged';scheduleRobotRecovery(issue);}else{issue.status='active';issue.acknowledgedAt='';}syncRobotSystemStatus(robotMaintenanceState.robotId);renderRobotMaintenanceLists();renderRobotFaultMemory();},delay);}
-function acknowledgeAllRobotIssues(){const issues=robotMaintenanceRecords[robotProfileId]?.issues||robotMaintenanceState.issues,active=issues.filter(issue=>issue.status==='active'&&!issue.pendingAck);if(!active.length)return;const delay=active.some(issue=>issue.name==='Festgefahren'||issue.actionApplied)?1000:2000;active.forEach(issue=>{issue.pendingAck=true;issue.acknowledgedAt=new Date().toISOString()});const button=document.querySelector('.robot-ack-all');if(button){button.textContent=`Meldungen quittiert. Ausblenden in ${delay/1000} Sekunden …`;button.disabled=true;}renderRobotMaintenanceLists();renderRobotFaultMemory();setTimeout(()=>{active.forEach(issue=>{issue.pendingAck=false;if(issue.actionApplied){issue.status='acknowledged';scheduleRobotRecovery(issue);}else{issue.status='active';issue.acknowledgedAt='';}});syncRobotSystemStatus(robotProfileId);renderRobotMaintenanceLists();renderRobotFaultMemory();},delay);}
+function acknowledgeRobotIssue(id){const issue=issueById(id);if(!issue||issue.pendingAck)return;if(!issue.actionApplied){issue.acknowledgeBlocked=true;renderRobotMaintenanceLists();renderRobotFaultMemory();return;}issue.pendingAck=true;issue.acknowledgedAt=new Date().toISOString();const delay=issue.name==='Festgefahren'||issue.actionApplied?1000:2000;renderRobotMaintenanceLists();renderRobotFaultMemory();setTimeout(()=>{issue.pendingAck=false;if(issue.actionApplied){issue.status='acknowledged';scheduleRobotRecovery(issue);}else{issue.status='active';issue.acknowledgedAt='';}syncRobotSystemStatus(robotMaintenanceState.robotId);renderRobotMaintenanceLists();renderRobotFaultMemory();},delay);}
+function acknowledgeAllRobotIssues(){const issues=robotMaintenanceRecords[robotProfileId]?.issues||robotMaintenanceState.issues,active=issues.filter(issue=>issue.status==='active'&&!issue.pendingAck);if(!active.length)return;const blocked=active.filter(issue=>!issue.actionApplied);blocked.forEach(issue=>issue.acknowledgeBlocked=true);const actionable=active.filter(issue=>issue.actionApplied);if(!actionable.length){renderRobotMaintenanceLists();renderRobotFaultMemory();return;}const delay=actionable.some(issue=>issue.name==='Festgefahren'||issue.actionApplied)?1000:2000;actionable.forEach(issue=>{issue.pendingAck=true;issue.acknowledgedAt=new Date().toISOString()});const button=document.querySelector('.robot-ack-all');if(button){button.textContent=`Meldungen quittiert. Ausblenden in ${delay/1000} Sekunden …`;button.disabled=true;}renderRobotMaintenanceLists();renderRobotFaultMemory();setTimeout(()=>{actionable.forEach(issue=>{issue.pendingAck=false;issue.status='acknowledged';scheduleRobotRecovery(issue);});syncRobotSystemStatus(robotProfileId);renderRobotMaintenanceLists();renderRobotFaultMemory();},delay);}
+function robotIssueNeedsAcknowledgeBlock(issue){return !issue.actionApplied||(issue.name==='Festgefahren'&&robotIssueDisplaySeverity(issue)==='warning');}
+function acknowledgeRobotIssue(id){const issue=issueById(id);if(!issue||issue.pendingAck)return;if(robotIssueNeedsAcknowledgeBlock(issue)){issue.acknowledgeBlocked=true;renderRobotMaintenanceLists();renderRobotFaultMemory();return;}issue.pendingAck=true;issue.acknowledgedAt=new Date().toISOString();const delay=issue.name==='Festgefahren'||issue.actionApplied?1000:2000;renderRobotMaintenanceLists();renderRobotFaultMemory();setTimeout(()=>{issue.pendingAck=false;if(issue.actionApplied){issue.status='acknowledged';scheduleRobotRecovery(issue);}else{issue.status='active';issue.acknowledgedAt='';}syncRobotSystemStatus(robotMaintenanceState.robotId);renderRobotMaintenanceLists();renderRobotFaultMemory();},delay);}
+function acknowledgeAllRobotIssues(){const issues=robotMaintenanceRecords[robotProfileId]?.issues||robotMaintenanceState.issues,active=issues.filter(issue=>robotIssueIsCurrent(issue)&&!issue.pendingAck);if(!active.length)return;const blocked=active.filter(robotIssueNeedsAcknowledgeBlock),actionable=active.filter(issue=>!robotIssueNeedsAcknowledgeBlock(issue));blocked.forEach(issue=>issue.acknowledgeBlocked=true);if(!actionable.length){renderRobotMaintenanceLists();renderRobotFaultMemory();return;}const delay=actionable.some(issue=>issue.name==='Festgefahren'||issue.actionApplied)?1000:2000;actionable.forEach(issue=>{issue.pendingAck=true;issue.acknowledgedAt=new Date().toISOString()});const button=document.querySelector('.robot-ack-all');if(button){button.textContent=`Meldungen quittiert. Ausblenden in ${delay/1000} Sekunden …`;button.disabled=true;}renderRobotMaintenanceLists();renderRobotFaultMemory();setTimeout(()=>{actionable.forEach(issue=>{issue.pendingAck=false;issue.status='acknowledged';scheduleRobotRecovery(issue);});syncRobotSystemStatus(robotProfileId);renderRobotMaintenanceLists();renderRobotFaultMemory();},delay);}
 function ensureRobotMaintenanceDetailDialog(){let dialog=document.getElementById('robot-maintenance-detail-dialog');if(dialog)return dialog;dialog=document.createElement('dialog');dialog.id='robot-maintenance-detail-dialog';dialog.className='robot-maintenance-dialog';dialog.innerHTML='<div id="robot-maintenance-detail-content"></div>';document.body.append(dialog);return dialog;}
 function openRobotIssueDetails(id){const issue=issueById(id),dialog=ensureRobotMaintenanceDetailDialog();if(!issue||!dialog)return;const action=issue.status==='active'?`<button type="button" class="primary" onclick="applyRobotIssueAction('${issue.id}')">${escapeHtml(issue.action)}</button><button type="button" class="robot-detail-ack" onclick="acknowledgeRobotIssueFromDetail('${issue.id}')">Quittieren</button>`:'';document.getElementById('robot-maintenance-detail-content').innerHTML=`<div class="robot-maintenance-dialog-heading"><div><span class="robot-maintenance-dialog-eyebrow">${issue.severity==='error'?'Fehler':'Warnung'} · ${robotIssueStatusLabel(issue.status)}</span><h2>${escapeHtml(issue.name)}</h2></div><button type="button" onclick="this.closest('dialog').close()" aria-label="Schließen">×</button></div><dl class="robot-maintenance-detail-grid"><div><dt>Fehlercode</dt><dd>${issue.code}</dd></div><div><dt>Aufgetreten</dt><dd>${issue.occurred.replace('T',' · ')} Uhr</dd></div><div><dt>Quittiert / gelöst</dt><dd>${issue.acknowledgedAt?issue.acknowledgedAt.replace('T',' · ')+' Uhr':issue.resolved?issue.resolved.replace('T',' · ')+' Uhr':'Noch offen'}</dd></div><div><dt>Art und Schwere</dt><dd>${issue.severity==='error'?'Fehler':'Warnung'} · ${escapeHtml(issue.name)}</dd></div><div><dt>Betroffene Komponente</dt><dd>${escapeHtml(issue.component)}</dd></div></dl><section class="robot-maintenance-detail-section"><h3>Beschreibung und Einordnung</h3><p>${escapeHtml(issue.description)} ${issue.severity==='error'?'Der Zustand kann den laufenden Auftrag unterbrechen und sollte vor einer erneuten Automatikfahrt geprüft werden.':'Die Meldung ist aktuell nicht sicherheitskritisch, kann aber die Qualität des nächsten Auftrags beeinträchtigen.'}</p></section><section class="robot-maintenance-detail-section"><h3>Empfohlene Maßnahme</h3><p>${escapeHtml(issue.action)}.</p><div class="robot-detail-actions">${action}</div></section>`;dialog.showModal();}
 function acknowledgeRobotIssueFromDetail(id){const issue=issueById(id),content=document.getElementById('robot-maintenance-detail-content');if(!issue||issue.pendingAck)return;issue.pendingAck=true;issue.acknowledgedAt=new Date().toISOString();const delay=issue.name==='Festgefahren'||issue.actionApplied?1000:2000;const button=content?.querySelector('.robot-detail-ack');if(button){button.textContent=`Fehler quittiert. Ausblenden in ${delay/1000} Sekunden …`;button.disabled=true;}setTimeout(()=>{issue.pendingAck=false;if(issue.actionApplied){issue.status='acknowledged';scheduleRobotRecovery(issue);}else{issue.status='active';issue.acknowledgedAt='';}syncRobotSystemStatus(robotMaintenanceState.robotId);document.getElementById('robot-maintenance-detail-dialog')?.close();renderRobotMaintenanceLists();renderRobotFaultMemory();},delay);}
-function applyRobotIssueAction(id){const issue=issueById(id);if(!issue)return;issue.actionTakenAt=new Date().toISOString();issue.actionApplied=true;const dialog=document.getElementById('robot-maintenance-detail-dialog'),button=dialog?.querySelector('.robot-detail-actions .primary');if(button){button.textContent='Maßnahme ausgeführt';button.disabled=true;button.classList.add('is-complete');}renderRobotMaintenanceLists();renderRobotFaultMemory();}
+function acknowledgeRobotIssueFromDetail(id){const issue=issueById(id),content=document.getElementById('robot-maintenance-detail-content');if(!issue||issue.pendingAck)return;if(robotIssueNeedsAcknowledgeBlock(issue)){issue.acknowledgeBlocked=true;if(content&&!content.querySelector('.robot-issue-feedback-blocked'))content.querySelector('.robot-detail-actions')?.insertAdjacentHTML('beforebegin',`<p class="robot-issue-feedback robot-issue-feedback-blocked">${robotIssueAcknowledgeBlockMessage(issue)}</p>`);return;}issue.pendingAck=true;issue.acknowledgedAt=new Date().toISOString();const delay=issue.name==='Festgefahren'||issue.actionApplied?1000:2000;const button=content?.querySelector('.robot-detail-ack');if(button){button.textContent=`Fehler quittiert. Ausblenden in ${delay/1000} Sekunden …`;button.disabled=true;}setTimeout(()=>{issue.pendingAck=false;if(issue.actionApplied){issue.status='acknowledged';scheduleRobotRecovery(issue);}else{issue.status='active';issue.acknowledgedAt='';}syncRobotSystemStatus(robotMaintenanceState.robotId);document.getElementById('robot-maintenance-detail-dialog')?.close();renderRobotMaintenanceLists();renderRobotFaultMemory();},delay);}
+function applyRobotIssueAction(id){const issue=issueById(id);if(!issue)return;issue.actionTakenAt=new Date().toISOString();issue.actionApplied=true;issue.acknowledgeBlocked=false;const dialog=document.getElementById('robot-maintenance-detail-dialog'),button=dialog?.querySelector('.robot-detail-actions .primary');if(button){button.textContent='Maßnahme ausgeführt';button.disabled=true;button.classList.add('is-complete');}renderRobotMaintenanceLists();renderRobotFaultMemory();}
 function renderRobotMaintenanceFilterDialog(kind){const state=robotMaintenanceState,issues=kind==='issues',filters=issues?state.issueDraft:state.historyDraft,dialog=document.getElementById('robot-maintenance-filter-dialog'),content=document.getElementById('robot-maintenance-filter-content');dialog.querySelector('h2').textContent=issues?'Fehlerspeicher filtern':'Wartungshistorie filtern';const types=issues?[...new Set(state.issues.map(issue=>issue.name))]:[...new Set(state.history.map(item=>item.component))];content.innerHTML=`<fieldset class="storage-filter-group"><legend>Zeitraum</legend>${issues?'<label class="storage-filter-choice"><input type="radio" name="maintenance-period" value="current"'+(filters.period==='current'?' checked':'')+'> <span>Aktuelle Meldungen</span></label><label class="storage-filter-choice"><input type="radio" name="maintenance-period" value="past"'+(filters.period==='past'?' checked':'')+'> <span>Vergangene Meldungen</span></label><label class="storage-filter-choice"><input type="radio" name="maintenance-period" value="all"'+(filters.period==='all'?' checked':'')+'> <span>Alle Meldungen</span></label>':''}<div class="robot-maintenance-date-range"><label>Von<input type="date" data-maintenance-field="from" value="${filters.from}"></label><label>Bis<input type="date" data-maintenance-field="to" value="${filters.to}"></label></div></fieldset><fieldset class="storage-filter-group"><legend>${issues?'Status':'Status'}</legend><div class="storage-filter-options">${(issues?[['all','Alle'],['active','Aktiv'],['acknowledged','Quittiert'],['resolved','Gelöst']]:[['all','Alle'],['Erledigt','Erledigt']]).map(([value,label])=>`<label class="storage-filter-choice"><input type="radio" name="maintenance-status" value="${value}"${filters.status===value?' checked':''}> <span>${label}</span></label>`).join('')}</div></fieldset><fieldset class="storage-filter-group"><legend>${issues?'Schwere des Fehlers':'Komponente'}</legend><div class="storage-filter-options">${(issues?[['all','Alle'],['error','Fehler'],['warning','Warnung'],['info','Hinweis']]:[['all','Alle'],...types.map(type=>[type,type])]).map(([value,label])=>`<label class="storage-filter-choice"><input type="radio" name="maintenance-type" value="${escapeHtml(value)}"${(issues?filters.severity:filters.type)===value?' checked':''}> <span>${escapeHtml(label)}</span></label>`).join('')}</div></fieldset>${issues?`<fieldset class="storage-filter-group"><legend>Art der Meldung</legend><div class="storage-filter-options">${[['all','Alle'],...types.map(type=>[type,type])].map(([value,label])=>`<label class="storage-filter-choice"><input type="radio" name="maintenance-kind" value="${escapeHtml(value)}"${filters.type===value?' checked':''}> <span>${escapeHtml(label)}</span></label>`).join('')}</div></fieldset>`:''}`;content.onchange=event=>{const c=event.target;if(c.name==='maintenance-period')filters.period=c.value;if(c.name==='maintenance-status')filters.status=c.value;if(c.name==='maintenance-type'){if(issues)filters.severity=c.value;else filters.type=c.value;}if(c.name==='maintenance-kind')filters.type=c.value;if(c.dataset.maintenanceField)filters[c.dataset.maintenanceField]=c.value;};}
 function toggleRobotMaintenanceFilter(kind){const state=robotMaintenanceState,filters=kind==='issues'?state.issueFilters:state.historyFilters,defaults=kind==='issues'?robotMaintenanceDefaults():robotMaintenanceHistoryDefaults(),trigger=document.querySelector(`[data-maintenance-filter="${kind}"]`);if(robotMaintenanceFilterActive(filters,defaults)){if(kind==='issues')state.issueFilters=robotMaintenanceDefaults();else state.historyFilters=robotMaintenanceHistoryDefaults();renderRobotMaintenanceLists();return;}if(kind==='issues')state.issueDraft={...filters};else state.historyDraft={...filters};renderRobotMaintenanceFilterDialog(kind);document.getElementById('robot-maintenance-filter-dialog').dataset.kind=kind;document.getElementById('robot-maintenance-filter-dialog').showModal();}
 function confirmRobotMaintenanceFilter(){const dialog=document.getElementById('robot-maintenance-filter-dialog'),kind=dialog.dataset.kind,state=robotMaintenanceState;if(kind==='issues')state.issueFilters={...state.issueDraft};else state.historyFilters={...state.historyDraft};dialog.close();renderRobotMaintenanceLists();}
@@ -3735,12 +4393,12 @@ function setTaskAssignmentMode(mode){
 function selectExistingTaskUnit(robotId){
   const task=dispatchTasks.find(job=>job.id===taskOverviewId);if(!task)return;
   const unit=activeTaskCombinations(task).find(item=>item.robot.id===robotId);if(!unit)return;
-  taskAssignment.robotId=unit.robot.id;taskAssignment.implementId=unit.implementId;updateTaskAssignmentSummary();
+  taskAssignment.robotId=unit.robot.id;taskAssignment.implementId=unit.implementId;if(!task.plannedStart)taskAssignment.plannedStart=suggestedDispatchStart(task,unit.robot.id);updateTaskAssignmentSummary();
 }
 function selectTaskAssignmentVehicle(value){
   const task=dispatchTasks.find(job=>job.id===taskOverviewId);if(!task)return;
   const vehicle=compatibleRobots(task).find(robot=>robot.id===Number(value));
-  taskAssignment.robotId=vehicle?.id||null;taskAssignment.implementId=vehicle?.fixed?'integrated':null;
+  taskAssignment.robotId=vehicle?.id||null;taskAssignment.implementId=vehicle?.fixed?'integrated':null;taskAssignment.plannedStart=vehicle?suggestedDispatchStart(task,vehicle.id):suggestedDispatchStart(task);
   refreshTaskAssignment('task-unit-vehicle');
 }
 function selectTaskAssignmentImplement(id){taskAssignment.implementId=id||null;updateTaskAssignmentSummary();}
@@ -3777,25 +4435,113 @@ function confirmTaskAssignment(){
 }
 
 // Lokaler Planvorschlag: Prioritäten, Geräte bündeln und kurze Fahrten. Keine globale Optimalitätsgarantie.
-function copyDispatchTasks(tasks){return tasks.map(task=>({...task}));}
-function robotAvailableForSuggestion(robot){const alert=robotSystemAlert(robot.id);return alert?.severity!=='error'&&fleetOperatingStates[robot.id]?.kind!=='maintenance';}
-// Fachliche Reihenfolge auf einem Feld: Bodenbearbeitung vor Aussaat vor Pflege vor Ernte.
-const fieldWorkStage=task=>task.operation.startsWith('Grubbern')?0:task.operation==='Säen'?1:['Hacken','Striegeln'].includes(task.operation)?2:task.operation==='Ernte'?3:null;
-function fieldSequenceViolations(tasks,windows){
-  let violations=0;
-  tasks.forEach(later=>{
-    const stage=fieldWorkStage(later);if(stage===null||!later.robot)return;
-    const before=tasks.filter(task=>task.id!==later.id&&task.field===later.field&&fieldWorkStage(task)!==null&&fieldWorkStage(task)<stage);
-    // Vorarbeit offen oder noch nicht beendet, wenn die Folgearbeit beginnt.
-    before.forEach(task=>{if(!task.robot||!windows[task.id]||!windows[later.id]||windows[later.id].start<windows[task.id].end)violations++;});
-    // Aussaat auf einem Schlag, der laut Schlagkartei erst gegrubbert werden muss, ohne geplantes Grubbern.
-    if(later.operation==='Säen'&&fieldPlanning[later.field]?.next.startsWith('Grubbern')&&!before.some(task=>task.operation.startsWith('Grubbern')))violations++;
-  });
-  return violations;
+function taskAssignmentContents(task){
+  const state=taskAssignment,units=activeTaskCombinations(task),newMode=state.mode==='new';
+  const existing=units.length?units.map(unit=>{const selected=state.robotId===unit.robot.id&&state.implementId===unit.implementId,toolName=unit.implementId==='integrated'?'Integrierte Hackeinheit':fleetImplements.find(tool=>tool.id===unit.implementId)?.name||'Passendes Anbaugerät',queue=dispatchTasks.filter(job=>job.robot===unit.robot.id&&job.id!==task.id).length;return `<label class="task-unit-card"><input type="radio" name="task-assignment-existing" value="${unit.robot.id}"${selected?' checked':''} onchange="selectExistingTaskUnit(${unit.robot.id})"><span><strong>${escapeHtml(unit.robot.name)}</strong><span>${escapeHtml(toolName)}</span><small>${escapeHtml(data.find(r=>r.id===unit.robot.id)?.area||'Im Einsatz')} · ${queue} Aufgaben eingeplant</small></span></label>`;}).join(''):'<p class="task-assignment-note">Kein passendes aktives Gespann vorhanden.</p>';
+  const vehicle=compatibleRobots(task).find(robot=>robot.id===state.robotId),tools=compatibleTaskImplements(task),toolOptions=vehicle?.fixed?'<option value="integrated" selected>Integrierte Hackeinheit</option>':'<option value="">Anbaugerät wählen …</option>'+tools.map(tool=>`<option value="${escapeHtml(tool.id)}"${state.implementId===tool.id?' selected':''}>${escapeHtml(tool.name)}${tool.width?' · '+tool.width:''}</option>`).join('');
+  return `<h2>Gespann zuweisen und Auftrag in Einsatzplan eintragen</h2><p class="task-assignment-note">Gespann und Zeit festlegen. Der Vorschlag berücksichtigt Priorität, KI-Planung und die vorhandene Fahrzeugbelegung.</p><div class="task-assignment-modes" role="group" aria-label="Gespannauswahl"><button id="task-unit-mode-existing" type="button" aria-pressed="${!newMode}" onclick="setTaskAssignmentMode('existing')">Aktuelles Gespann</button><button id="task-unit-mode-new" type="button" aria-pressed="${newMode}" onclick="setTaskAssignmentMode('new')">Gespann zusammenstellen</button></div><div class="task-assignment-mode-pane"${newMode?' hidden':''}>${existing}</div><div class="task-assignment-mode-pane"${newMode?'':' hidden'}><label class="task-assignment-label">Zugfahrzeug<select id="task-unit-vehicle" onchange="selectTaskAssignmentVehicle(this.value)"><option value="">Fahrzeug wählen …</option>${compatibleRobots(task).map(robot=>`<option value="${robot.id}"${state.robotId===robot.id?' selected':''}>${escapeHtml(robot.name)} · ${escapeHtml(robot.type)}</option>`).join('')}</select></label><label class="task-assignment-label">Anbaugerät<select id="task-unit-implement" onchange="selectTaskAssignmentImplement(this.value)"${!vehicle||vehicle.fixed?' disabled':''}>${toolOptions}</select></label></div><label class="task-assignment-label">Geplanter Beginn<input id="task-assignment-time" type="time" value="${dispatchTimeValue(state.plannedStart??suggestedDispatchStart(task,state.robotId))}" onchange="updateTaskAssignmentTime(this.value)"></label><p id="task-assignment-summary" class="task-assignment-summary"></p><p id="task-assignment-validation" class="task-assignment-validation" role="status"></p><button id="task-assignment-save" type="button" class="primary" onclick="confirmTaskAssignment()" disabled>In Einsatzplan einplanen</button>`;
 }
+function openTaskAssignment(){const task=dispatchTasks.find(item=>item.id===taskOverviewId);if(userDemoSignedOut||!task)return;const schedule=task.robot?buildRobotSchedule(dispatchRobots.find(robot=>robot.id===task.robot)):null,work=schedule?.segments.find(segment=>segment.kind==='work'&&segment.task.id===task.id),planned=task.plannedStart??work?.start??suggestedDispatchStart(task,task.robot);taskAssignment={...taskAssignment,taskId:task.id,mode:task.robot?'existing':taskAssignment.mode,robotId:task.robot||taskAssignment.robotId,implementId:task.implementId||taskAssignment.implementId,plannedStart:planned,plannedDate:task.plannedDate||dispatchDateForAbsolute(planned),expanded:true};refreshTaskAssignment();document.getElementById('task-assignment-panel')?.scrollIntoView({block:'start',behavior:userAccount.reduceMotion?'auto':'smooth'});document.getElementById('task-unit-mode-'+taskAssignment.mode)?.focus({preventScroll:true});}
+function updateTaskAssignmentTime(value){taskAssignment.plannedStart=dispatchAbsoluteFromDateTime(taskAssignment.plannedDate||dispatchDate,value);updateTaskAssignmentSummary();}
+function updateTaskAssignmentDate(value){taskAssignment.plannedDate=value;const input=document.getElementById('task-assignment-time');taskAssignment.plannedStart=dispatchAbsoluteFromDateTime(value,input?.value);updateTaskAssignmentSummary();}
+function updateTaskAssignmentSummary(){const task=dispatchTasks.find(job=>job.id===taskOverviewId),button=document.getElementById('task-assignment-save'),summary=document.getElementById('task-assignment-summary'),validation=document.getElementById('task-assignment-validation');if(!task||!button||!summary||!validation)return;const valid=validTaskCombination(task,taskAssignment.robotId,taskAssignment.implementId);button.disabled=!valid;if(!valid){summary.textContent='Wähle ein passendes Gespann für diese Aufgabe.';validation.textContent='';return;}const robot=dispatchRobots.find(item=>item.id===taskAssignment.robotId),tool=taskAssignment.implementId==='integrated'?'Integrierte Hackeinheit':fleetImplements.find(item=>item.id===taskAssignment.implementId)?.name||'Passendes Anbaugerät',planned=Number(taskAssignment.plannedStart),conflict=dispatchPlanConflict(task,robot.id,planned,taskAssignment.implementId);summary.textContent=`${robot.name} + ${tool} · ${dispatchTimeValue(planned)} Uhr`;validation.textContent=conflict?`Zeitkollision: ${dispatchTimeValue(planned)} Uhr ist nicht frei. Empfehlung: ${dispatchTimeValue(conflict.recommendation)} Uhr.`:'';}
+function confirmTaskAssignment(){const task=dispatchTasks.find(job=>job.id===taskOverviewId);if(!task||userDemoSignedOut)return;const robotId=taskAssignment.robotId,implementId=taskAssignment.implementId,plannedStart=Number(taskAssignment.plannedStart);if(!validTaskCombination(task,robotId,implementId)){document.getElementById('task-assignment-validation').textContent='Das Gespann passt nicht mehr zur Aufgabe. Bitte erneut auswählen.';return;}task.plannedStart=Number.isFinite(plannedStart)?plannedStart:suggestedDispatchStart(task,robotId);const robot=dispatchRobots.find(item=>item.id===robotId),currentImplement=robot.fixed?'integrated':fleetMountedImplements[robotId],hasAlert=Boolean(robotSystemAlert(robotId));const complete=()=>{taskAssignment.expanded=false;renderTaskOverview(task.id);document.getElementById('task-assignment-status').textContent=`Auftrag um ${dispatchTimeValue(task.plannedStart)} Uhr bei ${robotDisplayName(robotId)} eingeplant.`;};if(hasAlert||currentImplement!==implementId){requestDispatchTaskDrop(task.id,robotId,null,implementId,complete);return;}if(!assignDispatchTask(task.id,robotId,implementId,task.plannedStart)){document.getElementById('task-assignment-validation').textContent='Das Gespann ist nicht mehr verfügbar.';return;}complete();}
+function taskAssignmentContents(task){
+  const state=taskAssignment,units=activeTaskCombinations(task),newMode=state.mode==='new',selectedRobot=compatibleRobots(task).find(robot=>robot.id===state.robotId),selectedTool=fleetImplements.find(tool=>tool.id===state.implementId),planned=Number.isFinite(Number(state.plannedStart))?Number(state.plannedStart):suggestedDispatchStart(task,state.robotId),date=state.plannedDate||dispatchDateForAbsolute(planned);
+  if(!state.plannedDate)state.plannedDate=date;
+  if(!Number.isFinite(state.plannedStart))state.plannedStart=planned;
+  const existing=units.length?units.map(unit=>{const selected=state.robotId===unit.robot.id&&state.implementId===unit.implementId,toolName=unit.implementId==='integrated'?'Integrierte Hackeinheit':fleetImplements.find(tool=>tool.id===unit.implementId)?.name||'Passendes Anbaugerät',queue=dispatchTasks.filter(job=>job.robot===unit.robot.id&&job.id!==task.id).length;return `<label class="task-unit-card"><input type="radio" name="task-assignment-existing" value="${unit.robot.id}"${selected?' checked':''} onchange="selectExistingTaskUnit(${unit.robot.id})"><span><strong>${escapeHtml(unit.robot.name)}</strong><span>${escapeHtml(toolName)}</span><small>${escapeHtml(data.find(r=>r.id===unit.robot.id)?.area||'Im Einsatz')} · ${queue} Aufgaben eingeplant</small></span></label>`;}).join(''):'<p class="task-assignment-note">Kein passendes aktives Gespann vorhanden.</p>';
+  const robotOptions=compatibleRobots(task).map(robot=>{const alert=robotSystemAlert(robot.id),busy=dispatchTasks.some(job=>job.id!==task.id&&job.robot===robot.id);return `<button type="button" class="task-choice-option" onclick="selectTaskAssignmentVehicle(${robot.id})"><img src="${escapeHtml(robot.image)}" alt=""><span><strong>${escapeHtml(robot.name)}</strong><small>${escapeHtml(robot.type)} · ${alert?escapeHtml(alert.message):busy?'Belegt · weitere Aufgaben':'Frei'}</small></span></button>`;}).join('');
+  const toolOptions=compatibleTaskImplements(task).map(tool=>{const conflict=selectedRobot?taskImplementConflict(task,selectedRobot.id,tool.id):'';return `<button type="button" class="task-choice-option"${conflict?' disabled':''} onclick="selectTaskAssignmentImplement('${escapeHtml(tool.id)}')"><img src="${escapeHtml(tool.image)}" alt=""><span><strong>${escapeHtml(tool.name)}</strong><small>${escapeHtml(tool.type)}${tool.width?' · '+escapeHtml(tool.width):''} · ${conflict?'Belegt':'Frei'}</small></span></button>`;}).join('');
+  const picker=(label,value,options,empty)=>`<div class="task-assignment-choice-row"><strong>${label}: ${value?escapeHtml(value):'Noch nicht ausgewählt'}</strong><details class="task-assignment-picker"><summary>${label} wählen</summary><div class="task-choice-popover">${options||`<p>${empty}</p>`}</div></details></div>`;
+  const choices=newMode?`<div class="task-assignment-choice-list">${picker('Roboter',selectedRobot?.name,robotOptions,'Kein passender Roboter verfügbar.')}${picker('Anbaugerät',selectedTool?.name,toolOptions,'Kein passendes Anbaugerät verfügbar.')}</div>`:`<div class="task-assignment-mode-pane">${existing}</div>`;
+  return `<h2>Gespann zuweisen und Auftrag in Einsatzplan eintragen</h2><p class="task-assignment-note">Gespann, Datum und Zeit festlegen. Der Vorschlag berücksichtigt Priorität, KI-Planung und die vorhandene Fahrzeugbelegung.</p><div class="task-assignment-modes" role="group" aria-label="Gespannauswahl"><button id="task-unit-mode-existing" type="button" aria-pressed="${!newMode}" onclick="setTaskAssignmentMode('existing')">Aktuelles Gespann</button><button id="task-unit-mode-new" type="button" aria-pressed="${newMode}" onclick="setTaskAssignmentMode('new')">Gespann zusammenstellen</button></div>${choices}<label class="task-assignment-label task-assignment-date-label">Geplanter Beginn<input id="task-assignment-date" type="date" value="${date}" onchange="updateTaskAssignmentDate(this.value)"></label><label class="task-assignment-label task-assignment-time-label">Uhrzeit<input id="task-assignment-time" type="time" value="${minuteClock(planned)}" onchange="updateTaskAssignmentTime(this.value)"></label><p id="task-assignment-summary" class="task-assignment-summary"></p><p id="task-assignment-validation" class="task-assignment-validation" role="status"></p><button id="task-assignment-save" type="button" class="primary" onclick="confirmTaskAssignment()" disabled>In Einsatzplan einplanen</button>`;
+}
+function updateTaskAssignmentSummary(){const task=dispatchTasks.find(job=>job.id===taskOverviewId),button=document.getElementById('task-assignment-save'),summary=document.getElementById('task-assignment-summary'),validation=document.getElementById('task-assignment-validation');if(!task||!button||!summary||!validation)return;const valid=validTaskCombination(task,taskAssignment.robotId,taskAssignment.implementId),planned=Number(taskAssignment.plannedStart),hasDate=validDispatchDate(taskAssignment.plannedDate);button.disabled=!valid||!Number.isFinite(planned)||!hasDate;if(!valid){summary.textContent='Wähle Roboter und Anbaugerät aus.';validation.textContent='';return;}const robot=dispatchRobots.find(item=>item.id===taskAssignment.robotId),tool=taskAssignment.implementId==='integrated'?'Integrierte Hackeinheit':fleetImplements.find(item=>item.id===taskAssignment.implementId)?.name||'Passendes Anbaugerät',conflict=dispatchPlanConflict(task,robot.id,planned,taskAssignment.implementId);summary.textContent=`${robot.name} + ${tool} · ${taskAssignment.plannedDate} · ${minuteClock(planned)} Uhr`;validation.textContent=conflict?`Zeitkollision: ${minuteClock(planned)} Uhr ist nicht frei. Empfehlung: ${minuteClock(conflict.recommendation)} Uhr.`:'';}
+function confirmTaskAssignment(){const task=dispatchTasks.find(job=>job.id===taskOverviewId);if(!task||userDemoSignedOut)return;const robotId=taskAssignment.robotId,implementId=taskAssignment.implementId,plannedStart=Number(taskAssignment.plannedStart);if(!validTaskCombination(task,robotId,implementId)||!validDispatchDate(taskAssignment.plannedDate)||!Number.isFinite(plannedStart)){document.getElementById('task-assignment-validation').textContent='Bitte Roboter, Anbaugerät, Datum und Uhrzeit auswählen.';return;}const conflict=dispatchPlanConflict(task,robotId,plannedStart,implementId);if(conflict&&!taskAssignment.conflictConfirmed){taskAssignment.conflictConfirmed=true;openTaskPlanningConflict(task,robotId,plannedStart,conflict);return;}taskAssignment.conflictConfirmed=false;task.plannedStart=plannedStart;task.plannedDate=taskAssignment.plannedDate;const robot=dispatchRobots.find(item=>item.id===robotId),currentImplement=robot.fixed?'integrated':fleetMountedImplements[robotId],hasAlert=Boolean(robotSystemAlert(robotId));const complete=()=>{taskAssignment.expanded=false;renderTaskOverview(task.id);document.getElementById('task-assignment-status').textContent=`Auftrag am ${task.plannedDate} um ${minuteClock(task.plannedStart)} Uhr bei ${robotDisplayName(robotId)} eingeplant.`;};if(hasAlert||currentImplement!==implementId){requestDispatchTaskDrop(task.id,robotId,null,implementId,complete);return;}if(!assignDispatchTask(task.id,robotId,implementId,plannedStart)){document.getElementById('task-assignment-validation').textContent='Das Gespann ist nicht mehr verfügbar.';return;}complete();}
+function openTaskPlanningConflict(task,robotId,plannedStart,conflict){
+  let dialog=document.getElementById('task-planning-conflict-dialog');
+  if(!dialog){dialog=document.createElement('dialog');dialog.id='task-planning-conflict-dialog';dialog.className='task-planning-conflict-dialog';document.body.append(dialog);}
+  const blocker=dispatchTasks.filter(item=>item.id!==task.id&&item.robot===robotId).find(item=>{const schedule=buildRobotSchedule(dispatchRobots.find(robot=>robot.id===robotId),[item]);const work=schedule.segments.find(segment=>segment.kind==='work'&&segment.task.id===item.id);return work&&work.start+work.duration>plannedStart;});
+  dialog.innerHTML=`<div class="task-planning-conflict-content"><h2>Zeitkollision im Einsatzplan</h2><p><strong>${escapeHtml(taskDisplayName(task))}</strong> überschneidet sich bei ${minuteClock(plannedStart)} Uhr mit einem bestehenden Auftrag${blocker?` <strong>${escapeHtml(taskDisplayName(blocker))}</strong>`:''}.</p><p>Welcher Auftrag soll priorisiert werden?</p><div class="task-planning-conflict-actions"><button type="button" class="task-delete-cancel" onclick="cancelTaskPlanningConflict()">Abbrechen</button><button type="button" class="primary" onclick="confirmTaskPlanningConflict('existing')">Bestehenden Auftrag priorisieren</button><button type="button" class="primary" onclick="confirmTaskPlanningConflict('current')">Diesen Auftrag priorisieren</button></div></div>`;
+  dialog._conflict={task,robotId,plannedStart,recommendation:conflict.recommendation};dialog.showModal();
+}
+function cancelTaskPlanningConflict(){document.getElementById('task-planning-conflict-dialog')?.close();taskAssignment.conflictConfirmed=false;}
+function confirmTaskPlanningConflict(priority){const dialog=document.getElementById('task-planning-conflict-dialog'),conflict=dialog?._conflict;if(!conflict)return;dialog.close();taskAssignment.conflictConfirmed=true;if(priority==='existing')taskAssignment.plannedStart=conflict.recommendation;confirmTaskAssignment();}
+function taskAssignmentContents(task){
+  const state=taskAssignment,units=activeTaskCombinations(task),newMode=state.mode==='new',selectedRobot=compatibleRobots(task).find(robot=>robot.id===state.robotId),selectedTool=state.implementId==='integrated'?{name:'Integrierte Hackeinheit'}:fleetImplements.find(tool=>tool.id===state.implementId),planned=Number.isFinite(Number(state.plannedStart))?Number(state.plannedStart):suggestedDispatchStart(task,state.robotId),date=state.plannedDate||dispatchDateForAbsolute(planned);
+  state.plannedDate=state.plannedDate||date;state.plannedStart=Number.isFinite(Number(state.plannedStart))?Number(state.plannedStart):planned;
+  const existing=units.length?units.map(unit=>{const selected=state.robotId===unit.robot.id&&state.implementId===unit.implementId,toolName=unit.implementId==='integrated'?'Integrierte Hackeinheit':fleetImplements.find(tool=>tool.id===unit.implementId)?.name||'Passendes Anbaugerät';return `<label class="task-unit-card"><input type="radio" name="task-assignment-existing" value="${unit.robot.id}"${selected?' checked':''} onchange="selectExistingTaskUnit(${unit.robot.id})"><span><strong>${escapeHtml(unit.robot.name)}</strong><span>${escapeHtml(toolName)}</span><small>${escapeHtml(data.find(r=>r.id===unit.robot.id)?.area||'Im Einsatz')}</small></span></label>`;}).join(''):'<p class="task-assignment-note">Kein passendes aktives Gespann vorhanden.</p>';
+  const robotLabel=selectedRobot?.name||'Noch nicht ausgewählt',toolLabel=selectedTool?.name||'Noch nicht ausgewählt';
+  const choices=newMode?`<div class="task-assignment-choice-list"><div class="task-assignment-choice-row"><strong>Roboter: ${escapeHtml(robotLabel)}</strong><button type="button" class="task-assignment-popup-button" onclick="openTaskAssignmentRobotDialog()">Roboter wählen</button></div><div class="task-assignment-choice-row"><strong>Anbaugerät: ${escapeHtml(toolLabel)}</strong><button type="button" class="task-assignment-popup-button"${selectedRobot?'':' disabled'} onclick="openTaskAssignmentEquipmentDialog()">Anbaugerät wählen</button></div></div>`:`<div class="task-assignment-mode-pane">${existing}</div>`;
+  return `<h2>Gespann zuweisen und Auftrag in Einsatzplan eintragen</h2><p class="task-assignment-note">Gespann, Datum und Zeit festlegen. Der Vorschlag berücksichtigt Priorität, KI-Planung und die vorhandene Fahrzeugbelegung.</p><div class="task-assignment-modes" role="group" aria-label="Gespannauswahl"><button id="task-unit-mode-existing" type="button" aria-pressed="${!newMode}" onclick="setTaskAssignmentMode('existing')">Aktuelles Gespann</button><button id="task-unit-mode-new" type="button" aria-pressed="${newMode}" onclick="setTaskAssignmentMode('new')">Gespann zusammenstellen</button></div>${choices}<label class="task-assignment-label task-assignment-date-label">Geplanter Beginn<input id="task-assignment-date" type="date" value="${date}" onchange="updateTaskAssignmentDate(this.value)"></label><label class="task-assignment-label task-assignment-time-label">Uhrzeit<input id="task-assignment-time" type="time" value="${minuteClock(state.plannedStart)}" onchange="updateTaskAssignmentTime(this.value)"></label><p id="task-assignment-summary" class="task-assignment-summary"></p><p id="task-assignment-validation" class="task-assignment-validation" role="status"></p><button id="task-assignment-save" type="button" class="primary" onclick="confirmTaskAssignment()" disabled>In Einsatzplan einplanen</button>`;
+}
+function openTaskAssignmentEquipmentDialog(){const task=dispatchTasks.find(item=>item.id===taskOverviewId);if(!task||!taskAssignment.robotId)return;pendingDispatchDrop={taskId:task.id,robotId:taskAssignment.robotId,beforeTaskId:null,task,tools:dispatchDropTools(task,taskAssignment.robotId,dispatchTasks.filter(item=>item.id!==task.id)),preferredImplementId:taskAssignment.implementId,onComplete:null,assignment:true,assignmentType:'implement'};openDispatchDropEquipmentDialog();}
+function openTaskAssignmentRobotDialog(){const task=dispatchTasks.find(item=>item.id===taskOverviewId);if(!task)return;const dialog=document.getElementById('dispatch-drop-dialog'),group=document.getElementById('dispatch-drop-equipment-group'),robotOptions=compatibleRobots(task).map(robot=>{const alert=robotSystemAlert(robot.id),busy=dispatchTasks.some(item=>item.id!==task.id&&item.robot===robot.id);return `<button type="button" class="dispatch-robot-choice" onclick="selectTaskAssignmentRobot(${robot.id})"><img src="${escapeHtml(robot.image)}" alt=""><span><strong>${escapeHtml(robot.name)}</strong><small>${escapeHtml(robot.type)} · ${alert?escapeHtml(alert.message):busy?'Belegt · weitere Aufgaben':'Frei'}</small></span></button>`;}).join('');pendingDispatchDrop={taskId:task.id,robotId:taskAssignment.robotId,task,assignment:true,assignmentType:'robot'};document.getElementById('dispatch-drop-title').textContent='Roboter auswählen';document.getElementById('dispatch-drop-message').textContent='Wähle einen passenden und verfügbaren Roboter für diesen Auftrag.';group.hidden=false;group.innerHTML=`<div class="dispatch-robot-choice-list">${robotOptions}</div>`;document.getElementById('dispatch-drop-confirm').hidden=true;document.querySelector('.dispatch-confirm-back').textContent='Abbrechen';dialog.showModal();}
+function selectTaskAssignmentRobot(robotId){const task=dispatchTasks.find(item=>item.id===taskOverviewId),robot=compatibleRobots(task||{}).find(item=>item.id===robotId);if(!robot)return;taskAssignment.robotId=robot.id;taskAssignment.implementId=robot.fixed?'integrated':null;pendingDispatchDrop=null;document.getElementById('dispatch-drop-dialog')?.close();refreshTaskAssignment();updateTaskAssignmentSummary();}
+const originalConfirmDispatchTaskDrop=confirmDispatchTaskDrop;
+function confirmDispatchTaskDrop(){if(pendingDispatchDrop?.assignment){if(pendingDispatchDrop.assignmentType==='robot'){selectTaskAssignmentRobot(pendingDispatchDrop.robotId);return;}const implementId=document.getElementById('dispatch-drop-equipment').value;if(!pendingDispatchDrop.tools.includes(implementId))return;taskAssignment.implementId=implementId;pendingDispatchDrop=null;document.getElementById('dispatch-drop-dialog')?.close();refreshTaskAssignment();updateTaskAssignmentSummary();return;}return originalConfirmDispatchTaskDrop();}
+function openTaskAssignmentRobotDialog(){const task=dispatchTasks.find(item=>item.id===taskOverviewId);if(!task)return;const dialog=document.getElementById('dispatch-drop-dialog'),group=document.getElementById('dispatch-drop-equipment-group');let list=document.getElementById('dispatch-drop-robot-list');if(!list){list=document.createElement('div');list.id='dispatch-drop-robot-list';list.className='dispatch-robot-choice-list';group.append(list);}list.innerHTML=compatibleRobots(task).map(robot=>{const alert=robotSystemAlert(robot.id),busy=dispatchTasks.some(item=>item.id!==task.id&&item.robot===robot.id);return `<button type="button" class="dispatch-robot-choice" onclick="selectTaskAssignmentRobot(${robot.id})"><img src="${escapeHtml(robot.image)}" alt=""><span><strong>${escapeHtml(robot.name)}</strong><small>${escapeHtml(robot.type)} · ${alert?escapeHtml(alert.message):busy?'Belegt · weitere Aufgaben':'Frei'}</small></span></button>`;}).join('');[...group.children].forEach(child=>{child.hidden=child!==list;});pendingDispatchDrop={taskId:task.id,robotId:taskAssignment.robotId,task,assignment:true,assignmentType:'robot'};document.getElementById('dispatch-drop-title').textContent='Roboter auswählen';document.getElementById('dispatch-drop-message').textContent='Wähle einen passenden und verfügbaren Roboter für diesen Auftrag.';document.getElementById('dispatch-drop-confirm').hidden=true;document.querySelector('.dispatch-confirm-back').textContent='Abbrechen';dialog.showModal();}
+function openTaskAssignmentEquipmentDialog(){const task=dispatchTasks.find(item=>item.id===taskOverviewId);if(!task||!taskAssignment.robotId)return;const group=document.getElementById('dispatch-drop-equipment-group'),list=document.getElementById('dispatch-drop-robot-list');if(list)list.remove();[...group.children].forEach(child=>{child.hidden=false;});pendingDispatchDrop={taskId:task.id,robotId:taskAssignment.robotId,beforeTaskId:null,task,tools:dispatchDropTools(task,taskAssignment.robotId,dispatchTasks.filter(item=>item.id!==task.id)),preferredImplementId:taskAssignment.implementId,onComplete:null,assignment:true,assignmentType:'implement'};openDispatchDropEquipmentDialog();}
+function copyDispatchTasks(tasks){return tasks.map(task=>({...task}));}
+function confirmTaskAssignment(){
+  const task=dispatchTasks.find(job=>job.id===taskOverviewId);if(!task||userDemoSignedOut)return;
+  const robotId=taskAssignment.robotId,implementId=taskAssignment.implementId,plannedStart=Number(taskAssignment.plannedStart);
+  if(!validTaskCombination(task,robotId,implementId)||!validDispatchDate(taskAssignment.plannedDate)||!Number.isFinite(plannedStart)){document.getElementById('task-assignment-validation').textContent='Bitte Roboter, Anbaugerät, Datum und Uhrzeit auswählen.';return;}
+  const conflict=dispatchPlanConflict(task,robotId,plannedStart,implementId);
+  if(conflict&&!taskAssignment.conflictConfirmed){taskAssignment.conflictConfirmed=true;openTaskPlanningConflict(task,robotId,plannedStart,conflict);return;}
+  taskAssignment.conflictConfirmed=false;task.plannedStart=plannedStart;task.plannedDate=taskAssignment.plannedDate;
+  const robot=dispatchRobots.find(item=>item.id===robotId),complete=()=>{taskAssignment.expanded=false;renderTaskOverview(task.id);document.getElementById('task-assignment-status').textContent=`Auftrag am ${task.plannedDate} um ${minuteClock(task.plannedStart)} Uhr bei ${robotDisplayName(robotId)} eingeplant.`;};
+  const alert=robotSystemAlert(robotId);
+  if(alert&&!taskAssignment.faultConfirmed){
+    taskAssignment.faultConfirmed=false;
+    pendingDispatchDrop={taskId:task.id,robotId,beforeTaskId:null,task,tools:dispatchDropTools(task,robotId,dispatchTasks.filter(item=>item.id!==task.id)),preferredImplementId:implementId,onComplete:complete,equipmentDisposition:'transfer',assignment:true,assignmentType:'fault'};
+    document.getElementById('dispatch-drop-title').textContent='Aktive Roboterstörung';
+    document.getElementById('dispatch-drop-message').textContent=`${robot.name} hat eine aktive ${alert.severity==='error'?'Störung':'Warnung'}: ${alert.message}. Die Aufgabe kann eingeplant werden, aber der Einsatz kann bis zur Behebung beeinträchtigt oder blockiert sein. Möchtest du trotzdem fortfahren?`;
+    document.getElementById('dispatch-drop-equipment-group').hidden=true;document.getElementById('dispatch-drop-confirm').hidden=false;document.getElementById('dispatch-drop-confirm').textContent='Trotzdem zuweisen';document.querySelector('.dispatch-confirm-back').textContent='Abbrechen';document.getElementById('dispatch-drop-dialog').showModal();return;
+  }
+  const currentImplement=robot.fixed?'integrated':fleetMountedImplements[robotId];
+  if(currentImplement!==implementId){pendingDispatchDrop={taskId:task.id,robotId,beforeTaskId:null,task,tools:dispatchDropTools(task,robotId,dispatchTasks.filter(item=>item.id!==task.id)),preferredImplementId:implementId,onComplete:complete,equipmentDisposition:'transfer'};completeDispatchTaskDrop(implementId);return;}
+  if(!assignDispatchTask(task.id,robotId,implementId,plannedStart)){document.getElementById('task-assignment-validation').textContent='Das Gespann ist nicht mehr verfügbar.';return;}complete();
+}
+function taskAssignmentRobotStatus(robotId,taskId){
+  const robot=dispatchRobots.find(item=>item.id===Number(robotId));if(!robot)return '';
+  const alert=robotSystemAlert(robot.id),jobs=dispatchTasks.filter(item=>item.robot===robot.id&&item.id!==taskId),schedule=buildRobotSchedule(robot,jobs),work=schedule.segments.filter(segment=>segment.kind==='work');
+  const planning=work.length?`Verplant: ${work.length} Auftrag${work.length===1?'':'e'} · bis ${dispatchTimeValue(schedule.end)} Uhr`:'Frei für diesen Auftrag';
+  return alert?`${alert.severity==='error'?'Fehler':'Warnung'}: ${alert.message} · ${planning}`:planning;
+}
+function updateTaskAssignmentRobotPreview(){
+  const select=document.getElementById('task-assignment-robot-select'),image=document.getElementById('task-assignment-robot-image'),caption=document.getElementById('task-assignment-robot-caption'),status=document.getElementById('task-assignment-robot-status');
+  const robot=dispatchRobots.find(item=>item.id===Number(select?.value));if(!robot||!image||!caption||!status)return;
+  image.src=robot.image;image.alt=robot.name;caption.textContent=robot.name;status.textContent=taskAssignmentRobotStatus(robot.id,taskOverviewId);
+}
+function openTaskAssignmentRobotDialog(){
+  const task=dispatchTasks.find(item=>item.id===taskOverviewId);if(!task)return;
+  const dialog=document.getElementById('dispatch-drop-dialog'),equipmentGroup=document.getElementById('dispatch-drop-equipment-group');let group=document.getElementById('task-assignment-robot-group');
+  if(!group){group=document.createElement('div');group.id='task-assignment-robot-group';group.className='dispatch-robot-dialog-group';group.innerHTML='<label for="task-assignment-robot-select">Roboter für diesen Auftrag</label><select id="task-assignment-robot-select"></select><figure class="dispatch-drop-equipment-preview"><img id="task-assignment-robot-image" src="" alt=""><figcaption id="task-assignment-robot-caption"></figcaption></figure><p id="task-assignment-robot-status" class="dispatch-robot-dialog-status"></p>';equipmentGroup.after(group);}
+  const select=group.querySelector('select');select.innerHTML=compatibleRobots(task).map(robot=>`<option value="${robot.id}"${robot.id===taskAssignment.robotId?' selected':''}>${escapeHtml(robot.name)} · ${escapeHtml(robot.type)}</option>`).join('');select.onchange=updateTaskAssignmentRobotPreview;
+  equipmentGroup.hidden=true;group.hidden=false;pendingDispatchDrop={taskId:task.id,robotId:Number(select.value),task,assignment:true,assignmentType:'robot'};document.getElementById('dispatch-drop-title').textContent='Roboter auswählen';document.getElementById('dispatch-drop-message').textContent='Wähle einen passenden Roboter für diesen Auftrag.';document.getElementById('dispatch-drop-confirm').hidden=false;document.getElementById('dispatch-drop-confirm').textContent='Roboter auswählen';document.querySelector('.dispatch-confirm-back').textContent='Abbrechen';updateTaskAssignmentRobotPreview();dialog.showModal();
+}
+function openTaskAssignmentEquipmentDialog(){
+  const task=dispatchTasks.find(item=>item.id===taskOverviewId);if(!task||!taskAssignment.robotId)return;
+  document.getElementById('task-assignment-robot-group')?.setAttribute('hidden','');document.getElementById('dispatch-drop-equipment-group').hidden=false;document.getElementById('dispatch-drop-confirm').hidden=false;document.getElementById('dispatch-drop-confirm').textContent='Anbaugerät auswählen und zuweisen';document.querySelector('.dispatch-confirm-back').textContent='Zurück und anderen Roboter zuteilen';
+  pendingDispatchDrop={taskId:task.id,robotId:taskAssignment.robotId,beforeTaskId:null,task,tools:dispatchDropTools(task,taskAssignment.robotId,dispatchTasks.filter(item=>item.id!==task.id)),preferredImplementId:taskAssignment.implementId,onComplete:null,assignment:true,assignmentType:'implement'};openDispatchDropEquipmentDialog();
+}
+function openTaskAssignmentRobotDialog(){const task=dispatchTasks.find(item=>item.id===taskOverviewId);if(!task)return;const dialog=document.getElementById('dispatch-drop-dialog'),group=document.getElementById('dispatch-drop-equipment-group');let list=document.getElementById('dispatch-drop-robot-list');if(!list){list=document.createElement('div');list.id='dispatch-drop-robot-list';list.className='dispatch-robot-choice-list';group.append(list);}list.innerHTML=compatibleRobots(task).map(robot=>{const alert=robotSystemAlert(robot.id),busy=dispatchTasks.some(item=>item.id!==task.id&&item.robot===robot.id);return `<button type="button" class="dispatch-robot-choice" onclick="selectTaskAssignmentRobot(${robot.id})"><img src="${escapeHtml(robot.image)}" alt=""><span><strong>${escapeHtml(robot.name)}</strong><small>${escapeHtml(robot.type)} · ${alert?escapeHtml(alert.message):busy?'Belegt · weitere Aufgaben':'Frei'}</small></span></button>`;}).join('');group.hidden=false;[...group.children].forEach(child=>{child.hidden=child!==list;});pendingDispatchDrop={taskId:task.id,robotId:taskAssignment.robotId,task,assignment:true,assignmentType:'robot'};document.getElementById('dispatch-drop-title').textContent='Roboter auswählen';document.getElementById('dispatch-drop-message').textContent='Wähle einen passenden und verfügbaren Roboter für diesen Auftrag.';document.getElementById('dispatch-drop-confirm').hidden=true;document.querySelector('.dispatch-confirm-back').textContent='Abbrechen';dialog.showModal();}
+function openTaskAssignmentEquipmentDialog(){const task=dispatchTasks.find(item=>item.id===taskOverviewId);if(!task||!taskAssignment.robotId)return;const group=document.getElementById('dispatch-drop-equipment-group'),list=document.getElementById('dispatch-drop-robot-list');if(list)list.remove();[...group.children].forEach(child=>{child.hidden=false;});document.getElementById('dispatch-drop-confirm').hidden=false;document.querySelector('.dispatch-confirm-back').textContent='Zurück und anderen Roboter zuteilen';pendingDispatchDrop={taskId:task.id,robotId:taskAssignment.robotId,beforeTaskId:null,task,tools:dispatchDropTools(task,taskAssignment.robotId,dispatchTasks.filter(item=>item.id!==task.id)),preferredImplementId:taskAssignment.implementId,onComplete:null,assignment:true,assignmentType:'implement'};openDispatchDropEquipmentDialog();}
+function openTaskAssignmentRobotDialog(){
+  const task=dispatchTasks.find(item=>item.id===taskOverviewId);if(!task)return;
+  const dialog=document.getElementById('dispatch-drop-dialog'),equipmentGroup=document.getElementById('dispatch-drop-equipment-group');let group=document.getElementById('task-assignment-robot-group');
+  if(!group){group=document.createElement('div');group.id='task-assignment-robot-group';group.className='dispatch-robot-dialog-group';group.innerHTML='<label for="task-assignment-robot-select">Roboter für diesen Auftrag</label><select id="task-assignment-robot-select"></select><figure class="dispatch-drop-equipment-preview"><img id="task-assignment-robot-image" src="" alt=""><figcaption id="task-assignment-robot-caption"></figcaption></figure><p id="task-assignment-robot-status" class="dispatch-robot-dialog-status"></p>';equipmentGroup.after(group);}
+  const select=group.querySelector('select');select.innerHTML=compatibleRobots(task).map(robot=>`<option value="${robot.id}"${robot.id===taskAssignment.robotId?' selected':''}>${escapeHtml(robot.name)} · ${escapeHtml(robot.type)}</option>`).join('');select.onchange=updateTaskAssignmentRobotPreview;equipmentGroup.hidden=true;group.hidden=false;pendingDispatchDrop={taskId:task.id,robotId:Number(select.value),task,assignment:true,assignmentType:'robot'};document.getElementById('dispatch-drop-title').textContent='Roboter auswählen';document.getElementById('dispatch-drop-message').textContent='Wähle einen passenden Roboter für diesen Auftrag.';document.getElementById('dispatch-drop-confirm').hidden=false;document.getElementById('dispatch-drop-confirm').textContent='Roboter auswählen';document.querySelector('.dispatch-confirm-back').textContent='Abbrechen';updateTaskAssignmentRobotPreview();dialog.showModal();
+}
+function openTaskAssignmentEquipmentDialog(){
+  const task=dispatchTasks.find(item=>item.id===taskOverviewId);if(!task||!taskAssignment.robotId)return;
+  document.getElementById('task-assignment-robot-group')?.setAttribute('hidden','');document.getElementById('dispatch-drop-equipment-group').hidden=false;document.getElementById('dispatch-drop-confirm').hidden=false;document.getElementById('dispatch-drop-confirm').textContent='Anbaugerät auswählen und zuweisen';document.querySelector('.dispatch-confirm-back').textContent='Zurück und anderen Roboter zuteilen';pendingDispatchDrop={taskId:task.id,robotId:taskAssignment.robotId,beforeTaskId:null,task,tools:dispatchDropTools(task,taskAssignment.robotId,dispatchTasks.filter(item=>item.id!==task.id)),preferredImplementId:taskAssignment.implementId,onComplete:null,assignment:true,assignmentType:'implement'};openDispatchDropEquipmentDialog();
+}
+function robotAvailableForSuggestion(robot){const alert=robotSystemAlert(robot.id);return alert?.severity!=='error'&&fleetOperatingStates[robot.id]?.kind!=='maintenance';}
 function dispatchPlanMetrics(tasks){
   let setup=0,drive=0,km=0,work=0,end=480,urgency=0,invalid=0;
-  const windows={};
   const baseDate=new Date(dispatchDate+'T12:00:00').getTime();
   dispatchRobots.forEach(robot=>{
     const jobs=tasks.filter(task=>task.robot===robot.id);if(!jobs.length)return;
@@ -3807,14 +4553,12 @@ function dispatchPlanMetrics(tasks){
       if(segment.kind==='drive'){drive+=segment.duration;km+=segment.route.km;}
       if(segment.kind==='work'){
         work+=segment.duration;
-        windows[segment.task.id]={start:Math.min(windows[segment.task.id]?.start??Infinity,segment.start),end:Math.max(windows[segment.task.id]?.end??-Infinity,segment.start+segment.duration)};
         urgency+=Math.max(0,segment.start-480)*({immediate:20,week:3,month:1,flexible:.15}[segment.task.priority]??.15);
         const due=taskDeadline(segment.task);
         if(due){const limit=(new Date(due+'T12:00:00').getTime()-baseDate)/86400000*1440+1020;urgency+=Math.max(0,segment.start+segment.duration-limit)*25;}
       }
     });
   });
-  invalid+=fieldSequenceViolations(tasks,windows)*1000000;
   const unassigned=tasks.filter(task=>!task.robot).length;
   return {setup,drive,km,work,end,unassigned,assigned:tasks.length-unassigned,score:unassigned*1000000+invalid+setup*3+drive+Math.max(0,end-480)*.2+urgency};
 }
@@ -3837,9 +4581,7 @@ function suggestDispatchTasks(source,budget=2200){
   const robots=dispatchRobots.filter(robotAvailableForSuggestion);
   // Zunächst jede Aufgabe an der günstigsten Stelle eines passenden Gespanns einfügen.
   for(const task of ordered){
-    // Eine Zuweisung muss besser sein, als die Aufgabe offen zu lassen (z. B. Aussaat vor dem Grubbern).
-    const pending={...task,robot:null};delete pending.implementId;
-    let best=null,bestScore=dispatchPlanMetrics([...greedy,pending]).score;
+    let best=null,bestScore=Infinity;
     for(const robot of robots){
       const count=greedy.filter(job=>job.robot===robot.id).length;
       for(const gear of candidatePlanTools(task,robot,greedy))for(let position=0;position<=count;position++){
@@ -3945,6 +4687,8 @@ function sanitizeStoredDispatchTask(task){
   if(typeof task.crop==='string')copy.crop=task.crop.slice(0,100).replace(/[<>&"']/g,'');
   if(Number.isInteger(task.harvestYear)&&recordYears.includes(task.harvestYear))copy.harvestYear=task.harvestYear;
   if(Object.hasOwn(taskPriorities,task.priority))copy.priority=task.priority;
+  if(Number.isFinite(task.plannedStart)&&task.plannedStart>=0&&task.plannedStart<scheduleTotalMinutes)copy.plannedStart=Math.round(task.plannedStart);
+  if(validDispatchDate(task.plannedDate))copy.plannedDate=task.plannedDate;
   for(const key of ['createdOn','dueDate'])if(validDispatchDate(task[key]))copy[key]=task[key];
   if(validDispatchDate(task.plannedEndDate))copy.plannedEndDate=task.plannedEndDate;
   if(typeof task.applicationMap==='boolean')copy.applicationMap=task.applicationMap;
@@ -4162,6 +4906,18 @@ function requestDispatchTaskDrop(taskId,robotId,beforeTaskId=null,preferredImple
 }
 function confirmDispatchTaskDrop(){
   if(!pendingDispatchDrop)return;
+  if(pendingDispatchDrop.assignment){
+    if(pendingDispatchDrop.assignmentType==='robot'){const selectedRobotId=Number(document.getElementById('task-assignment-robot-select')?.value);if(selectedRobotId)selectTaskAssignmentRobot(selectedRobotId);return;}
+    if(pendingDispatchDrop.assignmentType==='fault'){taskAssignment.faultConfirmed=true;pendingDispatchDrop.assignmentType='implement';completeDispatchTaskDrop(pendingDispatchDrop.preferredImplementId);return;}
+    const assignmentImplementId=document.getElementById('dispatch-drop-equipment').value;
+    if(!assignmentImplementId)return;
+    taskAssignment.implementId=assignmentImplementId;
+    pendingDispatchDrop=null;
+    document.getElementById('dispatch-drop-dialog')?.close();
+    refreshTaskAssignment();
+    updateTaskAssignmentSummary();
+    return;
+  }
   if(pendingDispatchDrop.mode==='fault'){continueDispatchTaskDrop();return;}
   pendingDispatchDrop.equipmentDisposition=document.querySelector('input[name="dispatch-drop-equipment-mode"]:checked')?.value||'transfer';
   const implementId=document.getElementById('dispatch-drop-equipment').value;
@@ -4169,6 +4925,7 @@ function confirmDispatchTaskDrop(){
   completeDispatchTaskDrop(implementId);
 }
 function cancelDispatchTaskDrop(){
+  if(pendingDispatchDrop?.assignmentType==='fault')taskAssignment.faultConfirmed=false;
   pendingDispatchDrop=null;
   const dialog=document.getElementById('dispatch-drop-dialog');if(dialog.open)dialog.close();
 }
@@ -4310,7 +5067,8 @@ function setupDispatchDragging(){
   });
   storage?.addEventListener('pointerdown',event=>{
     const card=event.target.closest('[data-storage-task]');if(!card||event.target.closest('button')||userDemoSignedOut||event.button!==0||!event.isPrimary)return;
-    cancelPlanDrag();const drag={taskId:Number(card.dataset.storageTask),pointerId:event.pointerId,active:false,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,target:null,block:card};planDragState=drag;card.setPointerCapture?.(event.pointerId);card.classList.add('plan-hold-pending');
+    if(event.pointerType==='touch')return;
+    event.preventDefault();cancelPlanDrag();const drag={taskId:Number(card.dataset.storageTask),pointerId:event.pointerId,active:false,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,target:null,block:card};planDragState=drag;card.setPointerCapture?.(event.pointerId);card.classList.add('plan-hold-pending');
     drag.holdTimer=setTimeout(()=>{if(planDragState===drag)beginPlanDrag();},400);
   });
   viewport.addEventListener('pointermove',event=>{
@@ -4350,6 +5108,26 @@ function setupDispatchDragging(){
     if(drag.active){if(event.cancelable)event.preventDefault();updatePlanDragTarget(touch.clientX,touch.clientY);finishPlanDrop();}else cancelPlanDrag();
   },{passive:false});
   viewport.addEventListener('touchcancel',()=>{if(planDragState?.touchId!==undefined)cancelPlanDrag(Boolean(planDragState?.active));},{passive:true});
+  storage?.addEventListener('touchstart',event=>{
+    if(userDemoSignedOut||event.touches.length!==1)return;
+    const card=event.target.closest('[data-storage-task]');if(!card||event.target.closest('button'))return;
+    cancelPlanDrag();const touch=event.touches[0];
+    const drag={taskId:Number(card.dataset.storageTask),touchId:touch.identifier,active:false,startX:touch.clientX,startY:touch.clientY,x:touch.clientX,y:touch.clientY,target:null,block:card};
+    planDragState=drag;card.classList.add('plan-hold-pending');
+    drag.holdTimer=setTimeout(()=>{if(planDragState===drag)beginPlanDrag();},400);
+  },{passive:false});
+  document.addEventListener('touchmove',event=>{
+    const drag=planDragState;if(!drag?.block?.dataset.storageTask||drag.touchId===undefined)return;
+    const touch=[...event.touches].find(item=>item.identifier===drag.touchId);if(!touch)return;
+    if(!drag.active){if(Math.hypot(touch.clientX-drag.startX,touch.clientY-drag.startY)>6)cancelPlanDrag();return;}
+    if(event.cancelable)event.preventDefault();updatePlanDragTarget(touch.clientX,touch.clientY);
+  },{passive:false,capture:true});
+  document.addEventListener('touchend',event=>{
+    const drag=planDragState;if(!drag?.block?.dataset.storageTask||drag.touchId===undefined)return;
+    const touch=[...event.changedTouches].find(item=>item.identifier===drag.touchId);if(!touch)return;
+    if(drag.active){if(event.cancelable)event.preventDefault();updatePlanDragTarget(touch.clientX,touch.clientY);finishPlanDrop();}else cancelPlanDrag();
+  },{passive:false,capture:true});
+  document.addEventListener('touchcancel',()=>{if(planDragState?.block?.dataset.storageTask)cancelPlanDrag(Boolean(planDragState?.active));},{passive:true,capture:true});
   viewport.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&planDragState){event.preventDefault();event.stopPropagation();cancelPlanDrag(true);return;}
     if(userDemoSignedOut)return;

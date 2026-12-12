@@ -169,12 +169,10 @@
     const original = window[name];
     if (typeof original !== 'function') return;
     window[name] = function (...args) {
-      // Vom Wizard ausgelöste Aktionen (welt.js) zählen nicht als Bedienung der Testperson.
-      const vomWizard = window.studieFremd && Date.now() < window.studieFremd;
       const ergebnis = original.apply(this, args);
       const a = args.filter(primitiv);
-      if (!vomWizard) metrikenAendern(m => { m.aktionen.push({name, args: a}); });
-      protokoll('aktion', {ziel: name, args: a, ergebnis: primitiv(ergebnis) ? ergebnis : undefined, quelle: vomWizard ? 'wizard' : undefined});
+      metrikenAendern(m => { m.aktionen.push({name, args: a}); });
+      protokoll('aktion', {ziel: name, args: a, ergebnis: primitiv(ergebnis) ? ergebnis : undefined});
       setTimeout(autoPruefen, 0);
       return ergebnis;
     };
@@ -248,10 +246,6 @@
     const area = document.body.dataset.area, h = location.hash.slice(1);
     const erlaubt = area === 'account' ? (h !== 'konto-benutzerverwaltung' || r.rechte.includes('benutzerverwaltung')) : r.rechte.includes(area);
     if (erlaubt) return;
-    // Auftragsdetails aus der Schlagkartei („Letzte Arbeiten“ → Details) gehören zur Feldhistorie, nicht zur Disposition.
-    const ausSchlagkartei = /^aufgabe-\d+$/.test(h) && r.rechte.includes('ackerschlagskarte')
-      && typeof taskOverviewReturn !== 'undefined' && taskOverviewReturn?.hash === '#ackerschlagskarte';
-    if (ausSchlagkartei) return;
     metrikenAendern(m => { m.zugriffVerweigert++; });
     protokoll('zugriff-verweigert', {ziel: h});
     toast('Für diesen Bereich hat deine Rolle keinen Zugriff.');
@@ -331,11 +325,10 @@
       return;
     }
     if (p === 'seq') {
-      const q = K.seq, stufen = q.stufen || 7;
+      const q = K.seq;
       karte(`<span class="studie-marke">Aufgabe ${s.index + 1} von ${n} · abgeschlossen</span><h2>${esc(q.frage)}</h2>
-        <div class="studie-skala studie-skala-seq" role="radiogroup" aria-label="${esc(q.frage)}">${Array.from({length: stufen}, (_, i) => i + 1).map(v => `<button type="button" role="radio" aria-checked="false" data-wert="${v}">${v}</button>`).join('')}</div>
+        <div class="studie-skala studie-skala-7" role="radiogroup" aria-label="${esc(q.frage)}">${[1, 2, 3, 4, 5, 6, 7].map(v => `<button type="button" role="radio" aria-checked="false" data-wert="${v}">${v}</button>`).join('')}</div>
         <div class="studie-anker"><span>${esc(q.links)}</span><span>${esc(q.rechts)}</span></div>
-        ${q.kommentar ? `<label class="studie-item studie-text studie-seq-kommentar"><span>${esc(q.kommentar)}</span><textarea id="studie-seq-kommentar" rows="3" maxlength="2000"></textarea></label>` : ''}
         <div class="studie-knoepfe"><button type="button" class="studie-primaer" id="studie-seq-weiter" disabled>${s.index + 1 < n ? 'Weiter zur nächsten Aufgabe' : 'Weiter zum Fragebogen'}</button></div>`);
       let wert = null;
       $('studie-karte').querySelectorAll('[data-wert]').forEach(b => b.onclick = () => {
@@ -343,7 +336,7 @@
         $('studie-karte').querySelectorAll('[data-wert]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
         $('studie-seq-weiter').disabled = false;
       });
-      $('studie-seq-weiter').onclick = () => aktion('seq', {index: s.index, wert, skala: stufen, kommentar: ($('studie-seq-kommentar')?.value || '').trim()});
+      $('studie-seq-weiter').onclick = () => aktion('seq', {index: s.index, wert});
       return;
     }
     if (p === 'fragebogen') return fragebogen();
@@ -473,17 +466,15 @@
       if ('speechSynthesis' in window) speechSynthesis.cancel();
       metrikenAendern(m => { m.kiAnfragen++; });
       protokoll('ki-start');
-      flush();
       kiZeigen({hoert: true});
     } else if (!an && war) {
       protokoll('ki-stop', {quelle: stopQuelle});
-      flush();
       if (stopQuelle === 'teilnehmer') kiZeigen({denkt: true});
       stopQuelle = 'teilnehmer';
     }
   };
   // Antwort-Buttons: einzelne Aktion (modus 'vorschlag') oder mehrere Optionen.
-  function kiZeigen({text = '', hoert = false, denkt = false, aktion: aktionId = '', modus = '', label = '', optionen = [], absender = '', meldung = false, nachricht = ''}) {
+  function kiZeigen({text = '', hoert = false, denkt = false, aktion: aktionId = '', modus = '', label = '', optionen = [], absender = '', meldung = false}) {
     const box = $('studie-ki');
     clearTimeout(kiTimer);
     const aktionDef = K.kiAktionen.find(a => a.id === aktionId);
@@ -504,9 +495,7 @@
     };
     box.querySelectorAll('.studie-ki-aktion').forEach(b => b.onclick = () => {
       const o = knoepfe[Number(b.dataset.i)];
-      // nachricht/option: damit der Server die passende Folgeantwort findet.
-      protokoll('ki-aktion', {ziel: o.label, aktion: o.aktion || '', quelle: absender ? 'meldung' : 'vorschlag', nachricht, option: Number(b.dataset.i)});
-      flush();
+      protokoll('ki-aktion', {ziel: o.label, aktion: o.aktion || '', quelle: absender ? 'meldung' : 'vorschlag'});
       metrikenAendern(m => { m.aktionen.push({name: 'ki-option', args: [o.label]}); });
       if (o.aktion) kiAktion(o.aktion); else setTimeout(autoPruefen, 0);
       box.hidden = true;
@@ -540,7 +529,7 @@
     if (m.art === 'ausblenden') { $('studie-ki').hidden = true; return; }
     if (m.art === 'denkt') { kiZeigen({denkt: true}); return; }
     if (hoertZu()) { stopQuelle = 'testleitung'; window.setVoiceAssistantRecording(false); }
-    kiZeigen({text: m.text, aktion: m.aktion, modus: m.modus, label: m.aktionLabel, optionen: m.optionen, absender: m.absender, meldung: m.meldung, nachricht: m.id});
+    kiZeigen({text: m.text, aktion: m.aktion, modus: m.modus, label: m.aktionLabel, optionen: m.optionen, absender: m.absender, meldung: m.meldung});
     if (m.meldung) signalton();
     if (m.vorlesen) setTimeout(() => sprechen(m.text), m.meldung ? 450 : 0);
     metrikenAendern(x => { x.aktionen.push({name: 'ki-antwort', args: []}); });
@@ -548,33 +537,6 @@
     if (m.aktion && m.modus === 'direkt') { protokoll('ki-aktion', {ziel: m.aktion, aktion: m.aktion, quelle: 'direkt'}); kiAktion(m.aktion); }
     setTimeout(autoPruefen, 0);
   }
-
-  // ------------------------------------------------------------ Live-Zustand für den Wizard
-  // Roboter, Aufträge und Planstatus, wie die Testperson sie gerade sieht. Gesendet nur bei Änderungen.
-  function zustandErfassen() {
-    const roboter = fleetVehicles.map(v => {
-      const r = data.find(x => x.id === v.id), st = robotProfileStates.get(v.id), op = fleetOperatingStates[v.id];
-      const status = st?.action === 'paused' ? 'Pause · Manuell' : st?.action === 'stopped' ? 'Gestoppt' : r.alert ? r.alert.message : op ? op.label : r.atFarm ? 'Auf dem Hof' : r.status;
-      return {id: v.id, name: v.shortName, ort: r.area + (r.hofOrt ? ' · ' + r.hofOrt : ''), status, stoerung: r.alert?.message || '',
-        restMin: r.atFarm ? null : window.studieWelt?.restMin(r.time) ?? null, geraet: fleetMountedToolName(v), traeger: !v.fixed, warnung: st?.action === 'stopped' || r.alert?.severity === 'error' ? 'fehler' : r.alert?.severity === 'warning' || st?.action === 'paused' ? 'warnung' : '',
-        fortschritt: r.atFarm ? null : r.p, energie: r.b, hubwerk: st?.implements ? st.implements.height : null};
-    });
-    const auftraege = dispatchTasks.map(t => ({id: t.id, feld: fields.find(f => f.id === t.field)?.name || '', arbeit: t.operation,
-      prioritaet: taskPriorities[t.priority]?.label || 'Flexibel', fahrzeug: t.robot ? robotShortName(t.robot) : null, neu: t.id > 6}));
-    const geraete = fleetImplements.map(t => ({id: t.id, name: t.name, typ: t.type, traeger: fleetToolCarrier(t.id)?.id || null}));
-    return {ansicht, roboter, auftraege, geraete, plan: {uebernommen: !!planAccepted, vorschlagAktiv: !!planProposalSnapshot},
-      ki: {hoertZu: hoertZu(), sichtbar: !$('studie-ki').hidden}};
-  }
-  let letzterZustand = '';
-  function zustandSenden() {
-    if (!sitzung) return;
-    let z;
-    try { z = JSON.stringify(zustandErfassen()); } catch { return; }
-    if (z === letzterZustand) return;
-    letzterZustand = z;
-    fetch('/api/zustand', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({sitzung: sitzung.id, zustand: JSON.parse(z)})}).catch(() => { letzterZustand = ''; });
-  }
-  setInterval(zustandSenden, 1000);
 
   // ------------------------------------------------------------ Sitzungsstand
   function zuruecksetzenUndLaden(start, schluessel) {
@@ -633,12 +595,8 @@
     es.addEventListener('sitzung', e => { verbunden = true; $('studie-verbindung').className = 'studie-verbindung ok'; onSitzung(JSON.parse(e.data)); });
     es.addEventListener('ki', e => onKi(JSON.parse(e.data)));
     es.addEventListener('befehl', e => onBefehl(JSON.parse(e.data)));
-    // Szenario-Welt und Hilfen des Wizards (welt.js)
-    es.addEventListener('welt', e => { try { window.studieWelt?.anwenden(JSON.parse(e.data)); } catch (err) { console.warn(err); } });
-    es.addEventListener('steuerung', e => { if (sitzung?.phase === 'laeuft') window.studieWelt?.steuerung(JSON.parse(e.data)); });
     es.onerror = () => { verbunden = false; $('studie-verbindung').className = 'studie-verbindung fehler'; };
   }
-  window.studieTeilnehmer = {protokoll, metrikenAendern, flush};
   ansicht = ansichtBestimmen();
   render();
   verbinden();

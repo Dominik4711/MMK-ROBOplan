@@ -14,9 +14,15 @@
 }
 body {
   margin:0;
+  min-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background:var(--bg);
   color:var(--ink);
   font:14px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif
+}
+/* iPadOS stellt diese Insets nur im Standalone-Modus bereit; im Browser sind sie 0. */
+@supports (padding: max(0px)) {
+  body { padding: max(0px, env(safe-area-inset-top)) max(0px, env(safe-area-inset-right)) max(0px, env(safe-area-inset-bottom)) max(0px, env(safe-area-inset-left)); }
 }
 button,a {
   -webkit-tap-highlight-color:transparent
@@ -1696,7 +1702,7 @@ body>header{gap:18px}.headright{gap:14px}
 @media(max-width:650px){.customer-picker-heading{gap:8px;padding:14px}.customer-picker-heading h2{font-size:17px}.customer-picker-search{max-width:180px}.customer-picker-list{padding:10px 14px}.customer-picker-heading .customer-picker-close{width:34px}}
 
 #overview-alerts{gap:4px}
-#overview-alerts>button{display:flex;align-items:center;gap:5px;min-height:38px;padding:6px 8px;border:1px solid transparent;border-radius:7px;background:transparent;font:inherit;color:inherit;white-space:nowrap;cursor:pointer}
+#overview-alerts>button{display:flex;align-items:center;gap:5px;min-height:38px;padding:0px;/*padding:6px 8px;*/border:1px solid transparent;border-radius:7px;background:transparent;font:inherit;color:inherit;white-space:nowrap;cursor:pointer}
 #overview-alerts>button.fleet-alert-error{color:#bc302b}
 #overview-alerts>button.fleet-alert-warning{color:#bb740f}
 #overview-alerts>button.fleet-alert-ok{color:#32805d}
@@ -2038,6 +2044,7 @@ body.user-reduce-motion *,body.user-reduce-motion *::before,body.user-reduce-mot
 .task-assignment-validation{font-size:11px;line-height:1.5;color:#aa413b;margin:0 0 12px}.task-assignment-validation:empty{display:none}
 #task-assignment-panel .primary{width:100%;min-height:44px;padding:11px 12px;font-size:12px;margin:0}
 #task-assignment-panel .primary:disabled{opacity:.5;cursor:default}
+.task-assignment-choice-list{display:grid;gap:10px;margin-bottom:14px}.task-assignment-choice-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:48px}.task-assignment-choice-row>strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.task-assignment-picker{position:relative}.task-assignment-picker>summary{list-style:none;min-height:44px;padding:11px 13px;border:1px solid var(--dispatch-line);border-radius:8px;background:var(--dispatch-soft);color:var(--dispatch-color);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}.task-assignment-picker>summary::-webkit-details-marker{display:none}.task-assignment-picker[open]>summary{background:var(--dispatch-fill);color:#fff}.task-choice-popover{position:absolute;right:0;bottom:calc(100% + 8px);z-index:30;width:min(360px,calc(100vw - 48px));max-height:330px;overflow:auto;padding:8px;border:1px solid var(--dispatch-line);border-radius:10px;background:#fff;box-shadow:0 10px 28px #173a2d30}.task-choice-option{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px;width:100%;padding:8px;border:1px solid transparent;border-radius:8px;background:#fff;color:var(--ink);text-align:left;cursor:pointer}.task-choice-option:hover,.task-choice-option:focus-visible{background:var(--dispatch-soft);border-color:var(--dispatch-line);outline:none}.task-choice-option:disabled{opacity:.45;cursor:default}.task-choice-option img{width:52px;height:40px;object-fit:contain;border-radius:5px;background:#f3f6f3}.task-choice-option strong,.task-choice-option small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.task-choice-option strong{font-size:12px}.task-choice-option small{margin-top:4px;color:var(--muted);font-size:10px}.task-assignment-date-label,.task-assignment-time-label{display:grid;grid-template-columns:minmax(0,1fr) 180px;align-items:center;gap:14px}.task-assignment-date-label input,.task-assignment-time-label input{font-size:16px;min-height:48px}.task-planning-conflict-dialog{border:0;border-radius:14px;padding:0;max-width:500px;width:calc(100% - 32px)}.task-planning-conflict-content{padding:22px}.task-planning-conflict-content h2{margin:0 0 12px}.task-planning-conflict-content p{line-height:1.55;color:var(--muted)}.task-planning-conflict-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}.task-planning-conflict-dialog::backdrop{background:#17322588}
 
 /* Hülle und App bleiben fest; nur ausdrücklich scrollbare Inhalte bewegen sich. */
 html,body{overscroll-behavior:none;max-width:100%}
@@ -2081,7 +2088,8 @@ body>main{min-width:0}
 #schedule-viewport .timeline-row.plan-drop-invalid .timeline-lane{box-shadow:inset 0 0 0 2px #b04e46;background-color:#fff1ee}
 #schedule-viewport .plan-drop-before{outline:3px solid var(--dispatch-fill);outline-offset:1px}
 #schedule-viewport .plan-drag-source{opacity:.35}
-body.plan-is-dragging{user-select:none;-webkit-user-select:none}
+body.plan-is-dragging{user-select:none;-webkit-user-select:none;overscroll-behavior:none;touch-action:none}
+body.plan-is-dragging .dispatch-storage-cards,body.plan-is-dragging #schedule-viewport{overscroll-behavior:none}
 .plan-drag-ghost{position:fixed;z-index:2200;pointer-events:none;display:grid;gap:5px;max-width:220px;padding:12px 14px;border:2px solid var(--dispatch-fill);border-radius:10px;background:#fff;box-shadow:0 8px 30px #15395135;color:var(--ink)}
 .plan-drag-ghost strong{font-size:13px;line-height:1.4}.plan-drag-ghost small{font-size:11px;color:var(--dispatch-color);line-height:1.5}.plan-drag-ghost.is-invalid{border-color:#b04e46}.plan-drag-ghost.is-invalid small{color:#a3433c}
 #plan-edit-message{display:block!important;font-size:10px;line-height:1.4;max-width:55%;text-align:right}
@@ -2858,6 +2866,7 @@ html.study-role-pending #verwaltung{display:none!important}
 #home .weather-more-info{flex:0 0 auto;width:auto;min-height:34px;margin:0;padding:6px 10px;border:1px solid var(--green)/*#075d64*/;border-radius:8px;background:var(--green)/*#075d64*/;color:#fff;font:inherit;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
 #home .weather-more-info:hover{background:#064d53}
 #home .weather-more-info:focus-visible{outline:3px solid #e6b545;outline-offset:2px}
+
 #overview .field-shape.is-selected{stroke:#fff;stroke-width:9;filter:drop-shadow(0 0 5px #254a35)}
 .satellite-field-map{background:#69775e}
 .satellite-field-map .robot-map-marker{pointer-events:none}
@@ -2930,6 +2939,7 @@ html.study-role-pending #verwaltung{display:none!important}
 .dispatch-storage-filters .storage-filter span{margin-left:5px;opacity:.75}
 .dispatch-storage-cards{display:grid;gap:8px;overflow:auto;padding:10px 12px 10px;min-height:90px;align-content:start;border-top: 2px solid var(--line);border-bottom: 2px solid var(--line);}
 .dispatch-storage-card{position:relative;display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:8px 9px;border:1px solid #cbdad1;border-left:4px solid #7d9b89;border-radius:8px;background:#fbfdfb;cursor:grab;touch-action:pan-y;box-shadow:none}
+.dispatch-storage-card.plan-drag-source{touch-action:none}
 .dispatch-storage-card:hover,.dispatch-storage-card:focus-visible{border-color:#7da48d;box-shadow:0 0 0 2px #cfe2d6;outline:none}
 .dispatch-storage-card.is-planned{background:#f4f8fc;border-color:#c5d5e4}
 .dispatch-storage-card.plan-drag-source{opacity:.4;touch-action:none}
@@ -5134,6 +5144,18 @@ body.user-robot-images .pin .robot-vehicle-icon{width:64px;height:42px}
 #roboterdetail .fault-memory-open{margin-top:7px;border:1px solid var(--area-fill);border-radius:5px;background:var(--area-soft);color:var(--area-color);font:inherit;font-size:11px;min-height:32px;cursor:pointer}
 #roboterdetail .fault-memory-empty{padding:10px 3px;color:var(--muted);font-size:11px}
 #roboterdetail .robot-control-panel:not(.is-expanded) #robot-fault-memory{border:0!important;border-left:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important;flex:1;min-height:0}
+.robot-maintenance-dialog{width:min(560px,calc(100vw - 32px));max-height:min(86vh,680px);border:0;border-radius:10px;padding:0;background:#fff;color:var(--ink);box-shadow:0 18px 60px #193b2b35}
+.robot-maintenance-dialog::backdrop{background:#193b2b55}
+.robot-maintenance-dialog-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.robot-maintenance-dialog-heading h2{margin:2px 0 0;font-size:18px}.robot-maintenance-dialog-heading button{border:0;background:none;color:var(--muted);font-size:24px;cursor:pointer;line-height:1}
+.robot-maintenance-dialog-eyebrow{font-size:10px;color:var(--area-color);font-weight:650;text-transform:uppercase;letter-spacing:.5px}
+.robot-maintenance-dialog .robot-maintenance-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:0;padding:14px 18px;border-bottom:1px solid var(--line)}
+.robot-maintenance-dialog .robot-maintenance-detail-grid div{padding:7px 0;border-bottom:1px solid #edf1ed}.robot-maintenance-dialog .robot-maintenance-detail-grid dt{font-size:10px;color:var(--muted)}.robot-maintenance-dialog .robot-maintenance-detail-grid dd{margin:2px 0 0;font-size:12px;font-weight:600}
+.robot-maintenance-dialog .robot-maintenance-detail-section{padding:12px 18px}.robot-maintenance-dialog .robot-maintenance-detail-section h3{font-size:13px;margin:0 0 5px}.robot-maintenance-dialog .robot-maintenance-detail-section p{font-size:12px;line-height:1.55;margin:0 0 10px;color:var(--muted)}
+.robot-maintenance-dialog .robot-detail-actions{display:flex;flex-wrap:wrap;gap:8px}.robot-maintenance-dialog .robot-detail-actions button{min-height:42px;padding:8px 13px;border-radius:6px;font:inherit;font-size:12px;font-weight:650;cursor:pointer}.robot-maintenance-dialog .robot-detail-actions .primary{border:1px solid var(--area-fill);background:var(--area-fill);color:#fff}.robot-maintenance-dialog .robot-detail-actions .robot-detail-ack{border:1px solid var(--area-fill);background:var(--area-fill);color:#fff}
+.robot-issue-feedback-blocked{background:#fff1df!important;color:#9a5d19!important}
+.robot-orders-dispatch-button{margin-top:12px;min-height:44px;padding:9px 14px;border:1px solid #1f5d8d;border-radius:8px;background:#1f5d8d;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.robot-orders-dispatch-button:hover,.robot-orders-dispatch-button:focus-visible{background:#174a72;border-color:#174a72;outline:none}
 #roboterdetail .robot-control-panel:not(.is-expanded) #robot-fault-memory .fault-memory-title{display:block;padding:0 0 5px;color:var(--muted);font-size:11px}
 #roboterdetail .robot-control-panel:not(.is-expanded) #robot-fault-memory .robot-fault-memory-list{flex:1 1 0;min-height:0}
 #roboterdetail #robot-maintenance-filter-dialog{--dispatch-color:#075d64;--dispatch-line:#b8d5d0;--dispatch-soft:#e4f0ee}
@@ -5152,3 +5174,23 @@ body[data-area="auftragsverwaltung"] #storage-filter-dialog,body[data-area="auft
 #roboterdetail .robot-tile-toggle:focus-visible{outline:3px solid var(--area-color);outline-offset:2px}
 @media(max-width:760px){#robotereinsatz .robot-orders-heading{align-items:flex-start;flex-direction:column;gap:10px}#robotereinsatz .robot-orders-actions{width:100%}#robotereinsatz .robot-orders-search{flex:1;width:auto}#robotereinsatz .robot-orders-layout{grid-template-columns:minmax(0,1fr) minmax(290px,.9fr)}#robotereinsatz .robot-order-row{grid-template-columns:66px minmax(0,1fr) auto}.robot-order-status{display:none}}
 @media(max-width:560px){#robotereinsatz .robot-orders-layout{grid-template-columns:1fr;grid-template-rows:minmax(230px,1fr) minmax(260px,1fr);overflow:auto}#robotereinsatz .robot-orders-map-panel{min-height:230px}#robotereinsatz .robot-orders-list-panel{min-height:260px}}
+/* Auswahl-Popups der Auftragseinplanung verwenden denselben Dialog wie Drag-and-Drop. */
+.task-assignment-popup-button{min-height:44px;padding:11px 13px;border:1px solid var(--dispatch-line);border-radius:8px;background:var(--dispatch-soft);color:var(--dispatch-color);font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.task-assignment-popup-button:disabled{opacity:.5;cursor:default}
+.dispatch-robot-choice-list{display:grid;gap:8px;max-height:330px;overflow:auto}
+.dispatch-robot-choice{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:12px;width:100%;padding:8px;border:1px solid #dce5ec;border-radius:8px;background:#fff;color:var(--ink);text-align:left;cursor:pointer}
+.dispatch-robot-choice:hover,.dispatch-robot-choice:focus-visible{background:#f7fafc;border-color:var(--dispatch-line);outline:none}
+.dispatch-robot-choice img{width:74px;height:52px;object-fit:contain;border-radius:5px;background:#f3f6f3}
+.dispatch-robot-choice strong,.dispatch-robot-choice small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dispatch-robot-choice strong{font-size:12px}
+.dispatch-robot-choice small{margin-top:4px;color:var(--muted);font-size:10px}
+.task-assignment-popup-button{width:180px}
+.dispatch-robot-dialog-group{margin:18px 22px;padding:14px;border:1px solid #dce5ec;border-radius:10px;background:#f7fafc}
+.dispatch-robot-dialog-group[hidden]{display:none}
+.dispatch-robot-dialog-group label{display:block;margin-bottom:7px;font-size:13px;font-weight:700}
+.dispatch-robot-dialog-group select{width:100%;min-height:46px;padding:9px 11px;border:1px solid var(--dispatch-line);border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+.dispatch-robot-dialog-group .dispatch-drop-equipment-preview{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:10px;border:1px solid #dce5ec;border-radius:8px;background:#fff}
+.dispatch-robot-dialog-group .dispatch-drop-equipment-preview img{display:block;width:120px;height:70px;object-fit:contain;flex:0 0 auto}
+.dispatch-robot-dialog-status{margin:12px 0 0;line-height:1.45;color:var(--muted);font-size:12px}
+.task-planning-conflict-actions .primary{background:var(--dispatch-color);border-color:var(--dispatch-color);color:#fff}
+.task-planning-conflict-actions .primary:hover,.task-planning-conflict-actions .primary:focus-visible{background:var(--dispatch-fill);border-color:var(--dispatch-fill)}

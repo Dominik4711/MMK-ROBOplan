@@ -38,17 +38,6 @@ DATA = ROOT / 'studien-daten'
 LOCK = threading.RLock()
 CLIENTS = []  # [{'rolle': 'ipad'|'leitung', 'q': Queue}]
 STATE = {'sitzung': None}
-# Wizard of Oz: Einstellungen, gesendete Nachrichten (für Folgeantworten der Buttons),
-# geplante Meldungen (Zeitplan und automatische Folgeantworten) und Live-Zustand des iPads.
-WIZARD = {'autoFolge': True, 'verzoegerungMs': 1500, 'vorlesen': True}
-NACHRICHTEN = {}
-GEPLANT = []
-LIVE = {'zustand': None, 'zeit': None, 'vorschlag': None}
-# „Welt“ des Szenarios, vom Wizard gesteuert: Wetter und pro Roboter Störung, Fortschritt, Ort, Gerät.
-STATE['welt'] = {'wetter': 'normal', 'roboter': {}}
-STOERUNGEN = ('festgefahren', 'hindernis', 'verbindung', 'akku', 'saatgut', 'keine')
-WETTER = ('normal', 'unwetter')
-ORTE = ('hofplatz', 'maschinenhalle', 'werkstatt', 'hofausfahrt')
 PHASES = ('willkommen', 'intro', 'laeuft', 'seq', 'fragebogen', 'danke', 'beendet')
 BLOCKED = ('studien-daten', '.git', '.claude')
 
@@ -137,7 +126,7 @@ def push_state():
 def new_result(task):
     return {'id': task['id'], 'titel': task.get('titel', task['id']), 'start': None, 'ende': None,
             'dauerMs': None, 'ergebnis': None, 'bewertung': None, 'autoErfolg': False,
-            'autoErfolgNachMs': None, 'seq': None, 'seqSkala': None, 'seqKommentar': '', 'hinweise': 0, 'metriken': None, 'notizen': []}
+            'autoErfolgNachMs': None, 'seq': None, 'hinweise': 0, 'metriken': None, 'notizen': []}
 
 
 def enter_intro(s, index):
@@ -145,8 +134,6 @@ def enter_intro(s, index):
         s['phase'], s['index'] = 'fragebogen', None
     else:
         s['phase'], s['index'] = 'intro', index
-        if s['aufgaben'][index].get('zuruecksetzen', True):
-            welt_zuruecksetzen()
 
 
 def finish_running(s, ergebnis):
@@ -178,7 +165,6 @@ def apply_action(body):
              'ergebnisse': [new_result(t) for t in aufgaben], 'fragebogen': None, 'ki': [],
              'notizen': [], 'ausgeschlossen': False}
         STATE['sitzung'] = s
-        welt_zuruecksetzen()
     elif not s:
         return 409, {'fehler': 'Keine aktive Sitzung'}
     elif a == 'beginnen':
@@ -193,7 +179,6 @@ def apply_action(body):
         r.update({'start': now_ms(), 'ende': None, 'dauerMs': None, 'ergebnis': None,
                   'autoErfolg': False, 'autoErfolgNachMs': None, 'metriken': None})
         s['phase'] = 'laeuft'
-        zeitplan_starten(s)
     elif a == 'fertig':
         if s['phase'] != 'laeuft' or body.get('index') != s['index']:
             return 409, {'fehler': 'Falsche Phase'}
@@ -205,7 +190,6 @@ def apply_action(body):
             if not r['autoErfolg'] and r['start']:
                 r['autoErfolg'] = True
                 r['autoErfolgNachMs'] = now_ms() - r['start']
-                r['autoErfolgMitHilfe'] = r.get('eingriffeHilfe', 0) > 0
     elif a == 'metriken':
         i = body.get('index')
         if isinstance(i, int) and 0 <= i < len(s['ergebnisse']) and isinstance(body.get('metriken'), dict):
@@ -215,12 +199,8 @@ def apply_action(body):
     elif a == 'seq':
         if s['phase'] != 'seq' or body.get('index') != s['index']:
             return 409, {'fehler': 'Falsche Phase'}
-        v, skala, kommentar = body.get('wert'), body.get('skala'), body.get('kommentar')
-        skala = skala if isinstance(skala, int) and 2 <= skala <= 10 else 7
-        r = s['ergebnisse'][s['index']]
-        r['seq'] = v if isinstance(v, int) and 1 <= v <= skala else None
-        r['seqSkala'] = skala
-        r['seqKommentar'] = kommentar.strip()[:2000] if isinstance(kommentar, str) else ''
+        v = body.get('wert')
+        s['ergebnisse'][s['index']]['seq'] = v if isinstance(v, int) and 1 <= v <= 7 else None
         enter_intro(s, s['index'] + 1)
     elif a == 'fragebogen':
         if s['phase'] != 'fragebogen':
@@ -269,256 +249,7 @@ def apply_action(body):
         return 400, {'fehler': 'Unbekannte Aktion'}
     save_session(s)
     push_state()
-    geplant_aufraeumen()
-    geplant_senden()
     return 200, s
-
-
-# ---------------------------------------------------------------- KI-Assistent (Wizard of Oz)
-def clean_payload(body, tiefe=0):
-    """Bereinigt eine Antwort; Folgeantworten der Buttons bleiben verschachtelt erhalten."""
-    optionen = []
-    for o in (body.get('optionen') or [])[:4]:
-        if isinstance(o, dict) and o.get('label'):
-            folge = o.get('folge')
-            optionen.append({'label': str(o['label'])[:40], 'aktion': str(o.get('aktion') or '')[:80],
-                             'folge': clean_payload(folge, tiefe + 1) if isinstance(folge, dict) and tiefe < 6 else None})
-    return {'art': 'antwort', 'text': str(body.get('text', ''))[:2000], 'vorlage': str(body.get('vorlage') or '')[:60],
-            'aktion': str(body.get('aktion') or '')[:80], 'aktionLabel': str(body.get('aktionLabel') or '')[:80],
-            'modus': body.get('modus') if body.get('modus') in ('direkt', 'vorschlag') else '',
-            'absender': str(body.get('absender') or '')[:40], 'meldung': bool(body.get('meldung')), 'optionen': optionen,
-            'vorlesen': body['vorlesen'] if isinstance(body.get('vorlesen'), bool) else None}
-
-
-def ki_senden(body, quelle='testleitung'):
-    """Schickt eine Nachricht an das iPad und protokolliert sie. quelle: testleitung, zeitplan, folge."""
-    s = STATE['sitzung']
-    art = body.get('art', 'antwort')
-    if art == 'antwort':
-        msg = clean_payload(body)
-        if msg['vorlesen'] is None:
-            msg['vorlesen'] = WIZARD['vorlesen']
-    else:
-        msg = {'art': art, 'text': str(body.get('text', ''))[:2000]}
-    msg['id'] = uuid.uuid4().hex
-    if art == 'antwort':
-        NACHRICHTEN[msg['id']] = msg
-        for alt in list(NACHRICHTEN)[:-300]:
-            del NACHRICHTEN[alt]
-    entry = None
-    if s:
-        optionen = ' / '.join(o['label'] for o in msg.get('optionen', []))
-        entry = {'zeit': now_ms(), 'index': s['index'], 'art': 'testleitung-' + art,
-                 'text': (msg.get('absender') + ': ' if msg.get('absender') else '') + msg['text'] + (' [' + optionen + ']' if optionen else ''),
-                 'aktion': msg.get('aktion', ''), 'modus': 'meldung' if msg.get('meldung') else msg.get('modus', ''),
-                 'quelle': quelle, 'vorlage': msg.get('vorlage', '')}
-        s['ki'].append(entry)
-        save_session(s)
-        append_events(s['id'], [dict(entry, typ='ki-' + art, sitzung=s['id'], ts=entry['zeit'], aufgabe=s['index'])])
-    if art != 'transkript':
-        ipad = dict(msg, optionen=[{'label': o['label'], 'aktion': o['aktion']} for o in msg.get('optionen', [])])
-        broadcast('ki', ipad, 'ipad')
-    if entry:
-        broadcast('ki-protokoll', entry, 'leitung')
-    if art == 'antwort' and s and s['phase'] == 'laeuft':
-        if msg['vorlage']:
-            # Manuell gesendete Vorlage ersetzt dieselbe geplante Meldung.
-            for g in GEPLANT:
-                if g['status'] == 'wartet' and g['art'] == 'zeitplan' and g['payload'].get('vorlage') == msg['vorlage'] and g is not body.get('_geplant'):
-                    g['status'] = 'manuell gesendet'
-            zeitplan_nach_vorlage(s, msg['vorlage'])
-        geplant_senden()
-    return msg
-
-
-def plane(s, label, faellig, payload, art, bedingung=None, schluessel=''):
-    if schluessel:
-        for g in GEPLANT:
-            if g['status'] == 'wartet' and g.get('schluessel') == schluessel:
-                g['status'] = 'ersetzt'
-    GEPLANT.append({'id': uuid.uuid4().hex, 'sitzung': s['id'], 'aufgabe': s['index'], 'label': str(label)[:120],
-                    'faellig': int(faellig), 'erstellt': now_ms(), 'payload': payload, 'art': art,
-                    'bedingung': bedingung, 'schluessel': schluessel, 'status': 'wartet'})
-    del GEPLANT[:-80]
-
-
-def zeitplan_starten(s):
-    """Plant beim Aufgabenstart alle Meldungen, die nach X Sekunden kommen sollen."""
-    task, start = s['aufgaben'][s['index']], s['ergebnisse'][s['index']]['start']
-    for n, e in enumerate(task.get('zeitplan') or []):
-        if isinstance(e, dict) and isinstance(e.get('payload'), dict) and not e.get('nachVorlage'):
-            plane(s, e.get('label') or e['payload'].get('text', '')[:80], start + float(e.get('nach', 0)) * 1000,
-                  e['payload'], 'zeitplan', 'keineReaktion' if e.get('wennKeineReaktion') else None, '%s-%d-%d' % (s['id'], s['index'], n))
-
-
-def zeitplan_nach_vorlage(s, vorlage):
-    """Plant Meldungen, die X Sekunden nach einer bestimmten Vorlage kommen sollen."""
-    task = s['aufgaben'][s['index']]
-    for n, e in enumerate(task.get('zeitplan') or []):
-        if isinstance(e, dict) and e.get('nachVorlage') == vorlage and isinstance(e.get('payload'), dict):
-            plane(s, e.get('label') or e['payload'].get('text', '')[:80], now_ms() + float(e.get('nach', 0)) * 1000,
-                  e['payload'], 'zeitplan', 'keineReaktion' if e.get('wennKeineReaktion') else None, '%s-%d-%d' % (s['id'], s['index'], n))
-
-
-def geplant_aufraeumen():
-    """Verwirft geplante Meldungen und Vorschläge, deren Aufgabe nicht mehr läuft."""
-    s, geaendert = STATE['sitzung'], False
-    laeuft = bool(s) and s['phase'] == 'laeuft'
-    for g in GEPLANT:
-        if g['status'] == 'wartet' and (not laeuft or g['sitzung'] != s['id'] or g['aufgabe'] != s['index']):
-            g['status'] = 'verfallen'
-            geaendert = True
-    v = LIVE['vorschlag']
-    if v and (not laeuft or v['sitzung'] != s['id'] or v['aufgabe'] != s['index']):
-        LIVE['vorschlag'] = None
-        broadcast('vorschlag', None, 'leitung')
-    return geaendert
-
-
-def welt_zuruecksetzen():
-    STATE['welt'] = {'wetter': 'normal', 'roboter': {}}
-    broadcast('welt', STATE['welt'])
-
-
-def eingriff_protokollieren(befehl, details, art):
-    """Wizard-Eingriff in die Oberfläche. art: szenario (Weltzustand) oder hilfe (zählt als Hinweis)."""
-    s = STATE['sitzung']
-    if not s:
-        return
-    entry = {'zeit': now_ms(), 'index': s['index'], 'phase': s['phase'], 'befehl': befehl, 'details': details, 'art': art}
-    s.setdefault('eingriffe', []).append(entry)
-    if s['phase'] == 'laeuft' and isinstance(s['index'], int):
-        r = s['ergebnisse'][s['index']]
-        schluessel = 'eingriffeHilfe' if art == 'hilfe' else 'eingriffeSzenario'
-        r[schluessel] = r.get(schluessel, 0) + 1
-        if art == 'hilfe':
-            r['hinweise'] = r.get('hinweise', 0) + 1
-    ereignis = {'typ': 'wizard-eingriff', 'sitzung': s['id'], 'ts': entry['zeit'], 't': entry['zeit'],
-                'aufgabe': s['index'] if s['phase'] == 'laeuft' else None, 'ziel': befehl, 'art': art, 'details': details}
-    append_events(s['id'], [ereignis])
-    save_session(s)
-    push_state()
-    broadcast('live', [ereignis], 'leitung')
-
-
-def steuerung(body):
-    """Befehle der Wizard-Seite an die Oberfläche. Gibt (status, antwort) zurück."""
-    welt, befehl = STATE['welt'], body.get('befehl')
-    rid = str(body.get('roboter', ''))
-    roboter_ok = rid in ('1', '2', '3', '4', '5', '6')
-    if befehl == 'stoerung':
-        if not roboter_ok or body.get('art') not in STOERUNGEN + ('standard',):
-            return 400, {'fehler': 'Ungültige Störung'}
-        r = welt['roboter'].setdefault(rid, {})
-        if body['art'] == 'standard':
-            r.pop('stoerung', None)
-        else:
-            r['stoerung'] = body['art']
-        eingriff_protokollieren('stoerung', {'roboter': int(rid), 'art': body['art']}, 'szenario')
-    elif befehl == 'wetter':
-        if body.get('art') not in WETTER:
-            return 400, {'fehler': 'Ungültiges Wetter'}
-        welt['wetter'] = body['art']
-        eingriff_protokollieren('wetter', {'art': body['art']}, 'szenario')
-    elif befehl == 'fortschritt':
-        werte = body.get('werte')
-        if not isinstance(werte, dict):
-            return 400, {'fehler': 'Keine Werte'}
-        for k, v in werte.items():
-            if k in ('1', '2', '3', '4', '5', '6') and isinstance(v, dict):
-                p, rest = v.get('fortschritt'), v.get('restMin')
-                if isinstance(p, (int, float)) and isinstance(rest, (int, float)):
-                    welt['roboter'].setdefault(k, {}).update({'fortschritt': max(0, min(100, round(p))), 'restMin': max(0, round(rest))})
-        eingriff_protokollieren('fortschritt', {'minuten': body.get('minuten'), 'roboter': sorted(werte)}, 'szenario')
-    elif befehl == 'position':
-        if not roboter_ok or body.get('ort') not in ORTE:
-            return 400, {'fehler': 'Ungültiger Ort'}
-        welt['roboter'].setdefault(rid, {})['ort'] = body['ort']
-        eingriff_protokollieren('position', {'roboter': int(rid), 'ort': body['ort']}, 'szenario')
-    elif befehl == 'geraet':
-        geraet = str(body.get('geraet', ''))[:20]
-        if not roboter_ok:
-            return 400, {'fehler': 'Ungültiger Roboter'}
-        r = welt['roboter'].setdefault(rid, {})
-        if geraet == 'standard':
-            r.pop('geraet', None)
-        else:
-            r['geraet'] = geraet
-        eingriff_protokollieren('geraet', {'roboter': int(rid), 'geraet': geraet or 'abgebaut'}, 'szenario')
-    elif befehl == 'welt-zuruecksetzen':
-        eingriff_protokollieren('welt-zuruecksetzen', {}, 'szenario')
-        welt_zuruecksetzen()
-        return 200, STATE['welt']
-    elif befehl == 'hervorheben':
-        ziel = str(body.get('ziel', ''))[:60]
-        befehl_ipad = {'befehl': 'hervorheben', 'ziel': ziel, 'text': str(body.get('text', ''))[:80],
-                       'navigieren': bool(body.get('navigieren')), 'id': uuid.uuid4().hex}
-        eingriff_protokollieren('hervorheben', {'ziel': ziel}, 'hilfe')
-        broadcast('steuerung', befehl_ipad, 'ipad')
-        return 200, {'ok': True}
-    elif befehl == 'vorbereiten':
-        feld = body.get('feld')
-        if not isinstance(feld, int) or not 1 <= feld <= 8:
-            return 400, {'fehler': 'Ungültiges Feld'}
-        befehl_ipad = {'befehl': 'vorbereiten', 'feld': feld, 'arbeit': str(body.get('arbeit', ''))[:40],
-                       'prioritaet': str(body.get('prioritaet', ''))[:20], 'id': uuid.uuid4().hex}
-        eingriff_protokollieren('vorbereiten', {'feld': feld, 'arbeit': befehl_ipad['arbeit'], 'prioritaet': befehl_ipad['prioritaet']}, 'hilfe')
-        broadcast('steuerung', befehl_ipad, 'ipad')
-        return 200, {'ok': True}
-    else:
-        return 400, {'fehler': 'Unbekannter Befehl'}
-    broadcast('welt', welt)
-    return 200, welt
-
-
-def geplant_senden():
-    s = STATE['sitzung']
-    broadcast('geplant', [dict(g, payload={'text': g['payload'].get('text', ''), 'absender': g['payload'].get('absender', '')})
-                          for g in GEPLANT if s and g['sitzung'] == s['id']][-40:], 'leitung')
-
-
-def reaktion_der_testperson(s, e, ts):
-    """Reaktion auf dem iPad: Bedingung „keine Reaktion“ entfällt, Folgeantwort wird geplant oder vorgeschlagen."""
-    geaendert = False
-    for g in GEPLANT:
-        if g['status'] == 'wartet' and g['bedingung'] == 'keineReaktion' and g['erstellt'] <= ts:
-            g['status'] = 'entfällt (Reaktion)'
-            geaendert = True
-    msg = NACHRICHTEN.get(e.get('nachricht') or '')
-    i = e.get('option')
-    if e['typ'] == 'ki-aktion' and msg and isinstance(i, int) and 0 <= i < len(msg['optionen']):
-        opt = msg['optionen'][i]
-        if opt.get('folge'):
-            label = 'Folge auf „%s“' % opt['label']
-            if WIZARD['autoFolge']:
-                plane(s, label, ts + WIZARD['verzoegerungMs'], opt['folge'], 'folge')
-                geaendert = True
-            else:
-                LIVE['vorschlag'] = {'id': uuid.uuid4().hex, 'sitzung': s['id'], 'aufgabe': s['index'], 'label': label,
-                                     'payload': opt['folge'], 'zeit': ts}
-                broadcast('vorschlag', LIVE['vorschlag'], 'leitung')
-    if geaendert:
-        geplant_senden()
-
-
-def scheduler():
-    """Sendet fällige Meldungen. Läuft im Hintergrund, damit nichts doppelt kommt, auch bei zwei Konsolen."""
-    while True:
-        time.sleep(0.25)
-        try:
-            with LOCK:
-                geaendert = geplant_aufraeumen()
-                jetzt = now_ms()
-                for g in list(GEPLANT):
-                    if g['status'] == 'wartet' and g['faellig'] <= jetzt:
-                        g['status'] = 'gesendet'
-                        g['gesendet'] = jetzt
-                        ki_senden(dict(g['payload'], _geplant=g), quelle=g['art'])
-                        geaendert = True
-                if geaendert:
-                    geplant_senden()
-        except Exception as err:  # Zeitplan darf den Server nie anhalten
-            print('Zeitplan-Fehler:', err)
 
 
 # ---------------------------------------------------------------- Auswertung
@@ -545,7 +276,7 @@ def final_rating(r):
     if r.get('bewertung'):
         return r['bewertung']
     if r.get('autoErfolg'):
-        return 'hilfe' if r.get('autoErfolgMitHilfe') else 'erfolg'
+        return 'erfolg'
     if r.get('ergebnis') == 'aufgegeben':
         return 'gescheitert'
     return ''
@@ -568,18 +299,12 @@ def csv_text(header, rows):
     return buf.getvalue()
 
 
-def seq_skala(r):
-    # Ältere Sitzungen ohne gespeicherte Skala wurden mit 1–7 erhoben.
-    return r.get('seqSkala') or (7 if r.get('seq') is not None else '')
-
-
 def export_tasks():
-    extra = ['eingriffeSzenario', 'eingriffeHilfe']
     keys = ['taps', 'tapsAktiv', 'tapsOhneWirkung', 'tapsDeaktiviert', 'tapsKarte', 'wischen',
             'ansichtswechsel', 'ansichtenEindeutig', 'ruecksprunge', 'kiAnfragen', 'zugriffVerweigert', 'neuGeladen']
     header = ['sitzung', 'teilnehmer', 'gruppe', 'rolle', 'ausgeschlossen', 'nr', 'aufgabe', 'titel', 'start', 'dauer_s',
               'ergebnis_teilnehmer', 'auto_erfolg', 'auto_erfolg_nach_s', 'bewertung_testleitung', 'erfolg_final',
-              'hinweise', 'seq', 'seq_skala', 'seq_kommentar', 'wizard_szenario', 'wizard_hilfen', 'auto_mit_hilfe'] + keys + ['pfad', 'notizen']
+              'hinweise', 'seq'] + keys + ['pfad', 'notizen']
     rows = []
     for s in all_sessions():
         for i, r in enumerate(s.get('ergebnisse', [])):
@@ -592,9 +317,7 @@ def export_tasks():
                          num(r['dauerMs'] / 1000) if r.get('dauerMs') is not None else '',
                          r.get('ergebnis') or '', 'ja' if r.get('autoErfolg') else 'nein',
                          num(r['autoErfolgNachMs'] / 1000) if r.get('autoErfolgNachMs') is not None else '',
-                         r.get('bewertung') or '', final_rating(r), r.get('hinweise', 0), num(r.get('seq')),
-                         seq_skala(r), r.get('seqKommentar') or '',
-                         r.get('eingriffeSzenario', 0), r.get('eingriffeHilfe', 0), 'ja' if r.get('autoErfolgMitHilfe') else 'nein']
+                         r.get('bewertung') or '', final_rating(r), r.get('hinweise', 0), num(r.get('seq'))]
                         + [num(m.get(k)) for k in keys] + [' > '.join(m.get('pfad', [])), notes])
     return csv_text(header, rows)
 
@@ -617,13 +340,13 @@ def export_questionnaire():
 
 
 def export_ki():
-    header = ['sitzung', 'teilnehmer', 'rolle', 'zeit', 'aufgabe_nr', 'art', 'quelle', 'vorlage', 'text', 'aktion', 'modus']
+    header = ['sitzung', 'teilnehmer', 'rolle', 'zeit', 'aufgabe_nr', 'art', 'text', 'aktion', 'modus']
     rows = []
     for s in all_sessions():
         for k in s.get('ki', []):
             rows.append([s['id'], s['teilnehmer'], s.get('rolle', ''), iso(k.get('zeit')),
                          (k['index'] + 1) if isinstance(k.get('index'), int) else '', k.get('art', ''),
-                         k.get('quelle', ''), k.get('vorlage', ''), k.get('text', ''), k.get('aktion', ''), k.get('modus', '')])
+                         k.get('text', ''), k.get('aktion', ''), k.get('modus', '')])
     return csv_text(header, rows)
 
 
@@ -651,14 +374,8 @@ def export_events(sid=None):
 class Handler(SimpleHTTPRequestHandler):
     server_version = 'ROBOplanStudie/1.0'
 
-    def handle(self):
-        try:
-            super().handle()
-        except (ConnectionResetError, BrokenPipeError):
-            pass  # Browser hat die Verbindung beendet, z. B. beim Neuladen
-
     def log_message(self, fmt, *args):
-        if args and ('/api/protokoll' in str(args[0]) or '/api/zustand' in str(args[0])):
+        if args and '/api/protokoll' in str(args[0]):
             return
         super().log_message(fmt, *args)
 
@@ -708,16 +425,13 @@ class Handler(SimpleHTTPRequestHandler):
             return self.redirect('/app.html?studie=1')
         if path in ('/testleitung', '/testleitung/'):
             return self.redirect('/studie/testleitung.html')
-        if path in ('/wizard', '/wizard/'):
-            return self.redirect('/studie/wizard.html')
         if path in ('/auswertung', '/auswertung/'):
             return self.redirect('/studie/auswertung.html')
         if path == '/api/strom':
             return self.stream(q.get('rolle', ['leitung'])[0])
         if path == '/api/status':
             with LOCK:
-                return self.send_json(200, {'sitzung': STATE['sitzung'], 'geraete': device_status(), 'wizard': WIZARD,
-                                            'zustand': LIVE['zustand'], 'vorschlag': LIVE['vorschlag'], 'welt': STATE['welt']})
+                return self.send_json(200, {'sitzung': STATE['sitzung'], 'geraete': device_status()})
         if path == '/api/sitzungen':
             return self.send_json(200, all_sessions())
         if path == '/api/ereignisse':
@@ -768,16 +482,11 @@ class Handler(SimpleHTTPRequestHandler):
             CLIENTS.append(client)
             first = 'retry: 2000\nevent: sitzung\ndata: %s\n\n' % json.dumps(STATE['sitzung'], ensure_ascii=False)
         broadcast('geraete', device_status(), 'leitung')
-        client['q'].put('event: welt\ndata: %s\n\n' % json.dumps(STATE['welt'], ensure_ascii=False))
         try:
             self.wfile.write(first.encode('utf-8'))
             self.wfile.flush()
             if rolle == 'leitung':
-                with LOCK:
-                    for name, wert in (('geraete', device_status()), ('wizard', WIZARD), ('zustand', LIVE['zustand']),
-                                       ('vorschlag', LIVE['vorschlag'])):
-                        client['q'].put('event: %s\ndata: %s\n\n' % (name, json.dumps(wert, ensure_ascii=False)))
-                geplant_senden()
+                client['q'].put('event: geraete\ndata: %s\n\n' % json.dumps(device_status()))
             while True:
                 try:
                     msg = client['q'].get(timeout=15)
@@ -808,42 +517,6 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.handle_log(body)
             if path == '/api/ki':
                 return self.handle_ki(body)
-            if path == '/api/wizard':
-                if isinstance(body.get('autoFolge'), bool):
-                    WIZARD['autoFolge'] = body['autoFolge']
-                if isinstance(body.get('vorlesen'), bool):
-                    WIZARD['vorlesen'] = body['vorlesen']
-                if isinstance(body.get('verzoegerungMs'), int):
-                    WIZARD['verzoegerungMs'] = max(0, min(10000, body['verzoegerungMs']))
-                broadcast('wizard', WIZARD, 'leitung')
-                return self.send_json(200, WIZARD)
-            if path == '/api/geplant':
-                g = next((x for x in GEPLANT if x['id'] == body.get('id')), None)
-                if not g or g['status'] != 'wartet':
-                    return self.send_json(409, {'fehler': 'Nicht mehr geplant'})
-                if body.get('aktion') == 'jetzt':
-                    g['faellig'] = now_ms()
-                elif body.get('aktion') == 'abbrechen':
-                    g['status'] = 'abgebrochen'
-                geplant_senden()
-                return self.send_json(200, {'ok': True})
-            if path == '/api/vorschlag':
-                v = LIVE['vorschlag']
-                if not v or v['id'] != body.get('id'):
-                    return self.send_json(409, {'fehler': 'Kein Vorschlag'})
-                LIVE['vorschlag'] = None
-                broadcast('vorschlag', None, 'leitung')
-                if body.get('aktion') == 'senden':
-                    ki_senden(v['payload'], quelle='folge')
-                return self.send_json(200, {'ok': True})
-            if path == '/api/steuerung':
-                status, payload = steuerung(body)
-                return self.send_json(status, payload)
-            if path == '/api/zustand':
-                if isinstance(body.get('zustand'), dict) and len(json.dumps(body['zustand'])) < 200000:
-                    LIVE['zustand'], LIVE['zeit'] = body['zustand'], now_ms()
-                    broadcast('zustand', LIVE['zustand'], 'leitung')
-                return self.send_json(200, {'ok': True})
             if path == '/api/befehl':
                 if body.get('befehl') not in ('neu-laden', 'zuruecksetzen'):
                     return self.send_json(400, {'fehler': 'Unbekannter Befehl'})
@@ -879,11 +552,9 @@ class Handler(SimpleHTTPRequestHandler):
                 clean.append(e)
                 if e['typ'] in ('ki-start', 'ki-stop', 'ki-aktion'):
                     entry = {'zeit': ts, 'index': e.get('aufgabe'), 'art': e['typ'],
-                             'text': e.get('ziel', ''), 'aktion': e.get('aktion', ''), 'modus': e.get('quelle', ''), 'quelle': 'ipad'}
+                             'text': e.get('ziel', ''), 'aktion': e.get('aktion', ''), 'modus': e.get('quelle', '')}
                     s['ki'].append(entry)
                     ki_entries.append(entry)
-                if e['typ'] in ('ki-start', 'ki-aktion') and s['phase'] == 'laeuft':
-                    reaktion_der_testperson(s, e, ts)
         if clean:
             append_events(sid, clean)
             if ki_entries:
@@ -894,10 +565,28 @@ class Handler(SimpleHTTPRequestHandler):
         return self.send_json(200, {'ok': True})
 
     def handle_ki(self, body):
-        if body.get('art') not in ('antwort', 'denkt', 'transkript', 'ausblenden'):
+        s = STATE['sitzung']
+        art = body.get('art')
+        if art not in ('antwort', 'denkt', 'transkript', 'ausblenden'):
             return self.send_json(400, {'fehler': 'Unbekannte Art'})
-        body.pop('_geplant', None)
-        ki_senden(body)
+        msg = {'art': art, 'text': str(body.get('text', ''))[:2000], 'vorlesen': bool(body.get('vorlesen')),
+               'aktion': str(body.get('aktion', ''))[:80], 'aktionLabel': str(body.get('aktionLabel', ''))[:80],
+               'modus': body.get('modus') if body.get('modus') in ('direkt', 'vorschlag') else '',
+               'absender': str(body.get('absender', ''))[:40], 'meldung': bool(body.get('meldung')),
+               'optionen': [{'label': str(o.get('label', ''))[:40], 'aktion': str(o.get('aktion', ''))[:80]}
+                            for o in (body.get('optionen') or [])[:4] if isinstance(o, dict) and o.get('label')],
+               'id': uuid.uuid4().hex}
+        if s:
+            optionen = ' / '.join(o['label'] for o in msg['optionen'])
+            entry = {'zeit': now_ms(), 'index': s['index'], 'art': 'testleitung-' + art,
+                     'text': (msg['absender'] + ': ' if msg['absender'] else '') + msg['text'] + (' [' + optionen + ']' if optionen else ''),
+                     'aktion': msg['aktion'], 'modus': 'meldung' if msg['meldung'] else msg['modus']}
+            s['ki'].append(entry)
+            save_session(s)
+            append_events(s['id'], [dict(entry, typ='ki-' + art, sitzung=s['id'], ts=entry['zeit'], aufgabe=s['index'])])
+        if art != 'transkript':
+            broadcast('ki', msg, 'ipad')
+        broadcast('ki-protokoll', s['ki'][-1] if s else msg, 'leitung')
         return self.send_json(200, {'ok': True})
 
 
@@ -922,18 +611,16 @@ def main():
     parser.add_argument('--port', type=int, default=8000)
     args = parser.parse_args()
     mimetypes.add_type('text/javascript', '.js')
+    # Windows kennt .webmanifest nicht in jeder Python-Installation.
+    # Die explizite Zuordnung ist für Safari/iPadOS und Chromium erforderlich.
+    mimetypes.add_type('application/manifest+json', '.webmanifest')
     restore_active()
-    threading.Thread(target=scheduler, daemon=True).start()
     ThreadingHTTPServer.daemon_threads = True
-    # Standard sind nur 5 wartende Verbindungen; die App lädt 8 Seiten parallel, dazu kommen
-    # die Live-Verbindungen von iPad, Testleitung und Wizard. Sonst werden Verbindungen abgewiesen.
-    ThreadingHTTPServer.request_queue_size = 128
     httpd = ThreadingHTTPServer(('0.0.0.0', args.port), partial(Handler, directory=str(ROOT)))
     print('ROBOplan-Nutzertest läuft. Beenden mit Ctrl+C.\n')
     for host in lan_addresses() or ['localhost']:
         print('  iPad (Testperson):  http://%s:%d/ipad' % (host, args.port))
     print('  Testleitung:        http://localhost:%d/testleitung' % args.port)
-    print('  Wizard (KI):        http://localhost:%d/wizard' % args.port)
     print('  Auswertung:         http://localhost:%d/auswertung' % args.port)
     print('  Daten:              %s\n' % DATA)
     try:

@@ -17,7 +17,7 @@
   <div id="robot-orders-filter-summary" class="robot-orders-filter-summary" hidden></div>
   <div class="robot-orders-layout">
     <section class="panel robot-orders-map-panel"><div class="robot-panel-heading"><h2>Standort</h2><span id="robot-orders-map-title"></span></div><div id="robot-orders-map" class="map"></div></section>
-    <section class="panel robot-orders-list-panel"><div class="robot-panel-heading"><h2>Aufträge</h2><span id="robot-orders-count"></span></div><div id="robot-orders-list" class="robot-orders-list" tabindex="0" role="region" aria-label="Aufträge des Roboters"></div></section>
+    <section class="panel robot-orders-list-panel"><div class="robot-panel-heading"><h2>Aufträge</h2><span id="robot-orders-count"></span></div><div id="robot-orders-list" class="robot-orders-list" tabindex="0" role="region" aria-label="Aufträge des Roboters"></div><button type="button" class="robot-orders-dispatch-button" onclick="openRobotOrdersInDispatch()">Alle Aufträge öffnen</button></section>
   </div>
   <dialog id="robot-orders-filter-dialog" class="storage-filter-dialog" aria-labelledby="robot-orders-filter-title">
     <div class="storage-filter-dialog-heading"><h2 id="robot-orders-filter-title">Aufträge filtern</h2><button type="button" class="storage-filter-dialog-close" aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
