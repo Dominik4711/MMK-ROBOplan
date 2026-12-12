@@ -8,8 +8,7 @@ Mit diesem Aufbau prüfen wir, ob die verschiedenen Nutzerrollen ihre Use Cases 
 | --- | --- | --- |
 | Laptop (Server) | `python3 server.py` im Projektordner starten | Testleitung |
 | iPad | `http://<IP-des-Laptops>:8000/ipad` | Testperson |
-| Laptop | `http://localhost:8000/testleitung` | Testleitung (Ablauf, KI-Assistent eingebettet) |
-| Zweiter Laptop (optional) | `http://<IP>:8000/wizard` | Person, die den KI-Assistenten spielt |
+| Laptop | `http://localhost:8000/testleitung` | Testleitung (Ablauf und KI-Assistent) |
 | Laptop / zweiter Rechner | `http://<IP>:8000/auswertung` | Auswertung |
 
 Die IP-Adresse wird beim Start des Servers angezeigt. iPad und Laptop müssen im selben WLAN sein. Im Hochschul-WLAN (eduroam) sind Geräte oft voneinander abgeschirmt. Nutzt dann einen eigenen Router oder einen Hotspot. Benötigt wird nur Python 3, es gibt keine weiteren Abhängigkeiten.
@@ -33,9 +32,9 @@ Testleitungs-Konsole und KI-Steuerung lassen sich auch auf zwei Rechnern öffnen
    - Unten auf dem iPad bleibt eine Leiste mit **Aufgabe zeigen**, **Fertig** und **Aufgeben** sichtbar.
    - Die Testleitung sieht live: Zeit, Taps, Taps ohne Wirkung, Ansichten, Rücksprünge, KI-Anfragen und ob das automatische Erfolgskriterium erreicht ist.
    - Die Testleitung zählt gegebene **Hinweise** mit, schreibt **Notizen** (die Schnell-Chips helfen) und **bewertet**: Erfolg, Mit Hilfe oder Gescheitert.
-   - Danach beantwortet die Testperson die **SEQ-Frage** (1 = sehr schwierig, 5 = sehr einfach) und kann darunter optional notieren, woran es gescheitert ist.
+   - Danach beantwortet die Testperson die **SEQ-Frage** (1 = sehr schwierig, 7 = sehr einfach).
    - Vor jeder Aufgabe wird die App in den Ausgangszustand gesetzt. So hat jede Testperson dieselben Startbedingungen.
-4. Nach der letzten Aufgabe folgt der **Evaluationsbogen** auf dem iPad: Angaben zur Person, SUS (10 Fragen), NASA-TLX in der Rohfassung (6 Skalen), Fragen zum Konzept und Freitexte. Aufgaben, SEQ und Fragebogen siezen die Testperson.
+4. Nach der letzten Aufgabe folgt der **Evaluationsbogen** auf dem iPad: SUS (10 Fragen), NASA-TLX in der Rohfassung (6 Skalen), Fragen zum Konzept, Freitexte und Angaben zur Person.
 5. **Sitzung beenden**. Alle Daten sind gespeichert.
 
 Die Testleitung kann jederzeit eingreifen: eine Aufgabe beenden, zu einer Aufgabe springen bzw. sie wiederholen, die App auf dem iPad neu laden oder zurücksetzen. Lädt das iPad versehentlich neu, macht es an derselben Stelle weiter.
@@ -54,8 +53,8 @@ Grundlage sind die Unterlagen „Use Cases: Auftragsplanung im Ackerbau“ (UC 1
 | --- | --- | --- |
 | P-001 Moderne Betriebsleiterin (Lena Hofmann) | alle Bereiche inklusive Verwaltung (Flächen- und Roboterdaten) und Benutzerverwaltung | T-001, T-002, T-003, UC 1, UC 2, UC 3, UC 4 Wetter |
 | P-002 Erfahrener Landwirt (Heinrich Brandt) | alle Bereiche außer Benutzerverwaltung; Verwaltung mit Flächen- und Roboterdaten | T-003, UC 1, UC 4 Wetter, UC 4 Befehl, UC 5 |
-| P-003 Unerfahrene Hilfskraft (Tim Krüger) | Übersicht, Ackerschläge und Roboter; kein Zugriff auf Disposition und Verwaltung | T-001, T-003, UC 5 |
-| P-004 Lohnunternehmer (Karl Wiesner) | alle Bereiche außer Benutzerverwaltung; Verwaltung mit Flächen- und Roboterdaten | T-002, UC 1, UC 3 |
+| P-003 Unerfahrene Hilfskraft (Tim Krüger) | Übersicht und Roboter; kein Zugriff auf Verwaltung | T-001, T-003, UC 5 |
+| P-004 Lohnunternehmer (Karl Wiesner) | alle Bereiche außer Benutzerverwaltung; Verwaltung nur mit Roboterdaten | T-002, UC 1, UC 3 |
 
 | Aufgabe | Erfolgskriterium | Prüfung |
 | --- | --- | --- |
@@ -64,10 +63,10 @@ Grundlage sind die Unterlagen „Use Cases: Auftragsplanung im Ackerbau“ (UC 1
 | T-003 Störung zuordnen | AgBot · 1, festgefahren | Testleitung |
 | UC 1 Auftrag über die Schlagkartei | Säen auf dem Mühlenkamp, Priorität „Zeitnah“, Fahrzeug zugewiesen | automatisch; dazu beobachten, ob der Einstieg über die Schlagkartei erfolgt |
 | UC 2 Reihenfolge vorschlagen lassen | Vorschlag eingeholt, Grubbern auf dem Sonnenstück angelegt | automatisch und Wizard |
-| UC 3 Neu-Wirtschaftlichkeit | Raps 2024: Ertrag 3,3 t/ha, Umsatz 1.730 €/ha genannt (Verwaltung → Ertrag und Umsatz im Jahresvergleich) | Testleitung |
+| UC 3 Mehrere Schläge planen | Offene Aufträge zugeordnet, Plan übernommen | automatisch |
 | UC 4 Wetterwarnung | Auf die Meldung von AgBot · 2 reagiert (Pausieren, Fortsetzen oder Abbrechen) | automatisch und Wizard |
 | UC 4 Spontaner Befehl | Arbeitstiefe 8 cm angewiesen, Wiederholung bestätigt | automatisch und Wizard |
-| UC 5 Historische Arbeitsparameter abfragen | Letztes Grubbern auf der Bachwiese (JD 6R 215): 5 cm Arbeitstiefe, 14 km/h (Schlagkartei → Letzte Arbeiten → Details) | Testleitung |
+| UC 5 Befehle auf dem Hof | ARION 640 im manuellen Modus, Unterlenker ganz angehoben | automatisch (per Touch oder Sprache) |
 
 Die Konsole zeigt zu jeder Aufgabe den Bezug zu Use Case, Anforderung und Bedarf, das Erfolgskriterium und einen Hinweis für den Wizard. Die Fragen zum Konzept im Evaluationsbogen folgen den Bedürfnissen N-001 bis N-015.
 
@@ -76,66 +75,31 @@ Die Konsole zeigt zu jeder Aufgabe den Bezug zu Use Case, Anforderung und Bedarf
 - UC 1: Warnung bei nicht sinnvoller Maßnahme und Alternativen, wenn keine Maschine frei ist. Beides nur als Wizard-Antwort möglich.
 - UC 2: Es gibt kein Planungsmenü für mehrere Maßnahmen. Den Reihenfolgevorschlag liefert der KI-Assistent.
 - UC 4: Push-Meldungen und Rückfragen kommen vom Wizard. Einen echten Anruf gibt es nicht.
+- UC 5: Ein Ziel auf der Karte markieren oder ein Anbaugerät anfahren geht nur per Sprache (Wizard). Die Unterlenker bedient man in der vergrößerten Kachel „Bedienung“.
 - P-004: Die Kundenauswahl ändert nur den angezeigten Namen. Kundenspezifische Rechte werden nicht getestet.
 
 ## 4. KI-Assistent und Robotermeldungen (Wizard of Oz)
 
-Der Assistent wird über die **Wizard-Seite** gesteuert. Es gibt sie auf zwei Wegen:
+Vorlagen mit 🔔 sind **Push-Meldungen eines Roboters**. Sie erscheinen ohne vorherige Frage der Testperson, mit Absender, Signalton und Antwort-Buttons. Die Vorlagen sind nach Aufgaben gruppiert. Die Abläufe:
 
-- **Eigenes Fenster:** `http://<IP>:8000/wizard`, am besten auf einem zweiten Laptop. Eine Person moderiert, die andere spielt den Assistenten.
-- **Eingebettet:** als rechte Spalte der Testleitung, wenn ihr zu zweit an einem Laptop testet oder allein moderiert.
+- **UC 4 Wetterwarnung:** Etwa 20 Sekunden nach dem Start die Meldung „Starkregen“ senden. Antwortet die Testperson per Button, ist die Aktion bereits ausgeführt. Dann nur noch die passende Bestätigung schicken. Bei „Abbrechen“ zuerst die Rückfrage senden, denn ein Abbruch muss bestätigt werden. Kommt nach etwa 60 Sekunden keine Reaktion, „Vorsorglich pausiert“ senden.
+- **UC 4 Spontaner Befehl:** Der Roboter wiederholt den Wert und lässt ihn bestätigen. Danach folgt die Meldung „Erledigt“. Werte über 10 cm lehnt er mit Nennung des erlaubten Bereichs ab. Der Bereich ist ein Testwert.
+- **UC 2:** Den Vorschlag mit Begründung senden. Will die Testperson in der falschen Reihenfolge planen, die Konfliktwarnung senden.
 
-Beide Ansichten zeigen denselben Stand. Was eine Person sendet, sieht die andere sofort.
+### Bedienung des Assistenten
 
-### Aufbau der Wizard-Seite
 
-- **Mikrofonstatus oben links:** Rot bedeutet „Testperson spricht …“, gelb „wartet auf Antwort“, jeweils mit Sekundenzähler. Die Testleitung hört im Raum mit, es wird kein Mikrofon aufgenommen.
-- **Vorlagen:** Die Vorlagen der **laufenden Aufgabe** stehen oben und sind nummeriert, darunter die allgemeinen. Alle anderen sind eingeklappt. Ein **Klick sendet sofort**, **✎** übernimmt die Vorlage zum Bearbeiten, mit Absender und Buttons.
-- **Automatischer Ablauf:** zeigt geplante Meldungen mit Countdown und gesendete Folgeantworten. Jede geplante Meldung lässt sich mit **Jetzt** sofort senden oder **abbrechen**.
-- **Zustand auf dem iPad:** Status, Ort, Fortschritt und Hubwerk aller Roboter, offene und neu angelegte Aufträge und der Planstatus. Er wird live aktualisiert, sodass Antworten auch nach Änderungen der Testperson stimmen.
-- **Verlauf:** alle Nachrichten und Reaktionen mit Quelle (Assistent, Zeitplan, Folgeantwort, Testperson).
+Tippt die Testperson auf **KI-Assistent**, erscheint auf dem iPad „Ich höre zu …“. In der Konsole leuchtet gleichzeitig **„Testperson spricht …“** rot. Die Testleitung hört im Raum mit. Es wird kein Mikrofon aufgenommen.
 
-### Tastenkürzel
+1. Optional in **„Was hat die Testperson gesagt?“** eintragen. Das ist das Transkript für die Auswertung.
+2. Bei Bedarf **„Einen Moment …“** senden. Das iPad zeigt dann eine Denkanimation.
+3. Eine Antwort eintippen oder eine **Vorlage** anklicken. Ein Klick übernimmt die Vorlage zum Bearbeiten, **▶** sendet sie sofort.
+4. Optional eine **Aktion** anhängen, zum Beispiel eine Seite oder einen Roboter öffnen, die Aufgabenplanung für ein Feld starten oder einen KI-Vorschlag erzeugen:
+   - *als Button anbieten*: Die Testperson entscheidet selbst, ob sie die Aktion ausführt. Das ist aufschlussreich für die Frage, wie sehr sie dem Assistenten vertraut.
+   - *direkt ausführen*: Der Assistent handelt selbst.
+5. **Senden**. Die Antwort erscheint auf dem iPad und wird vorgelesen, wenn „Vorlesen“ aktiviert ist.
 
-Sie gelten, solange kein Eingabefeld ausgewählt ist. Die Übersicht öffnet sich über den Knopf **⌨ Kürzel**.
-
-| Taste | Wirkung |
-| --- | --- |
-| `1` … `9`, `0` | Nummerierte Vorlage sofort senden |
-| `Leertaste` | „Einen Moment …“: Denkanimation auf dem iPad |
-| `Enter` | Vorgeschlagene Folgeantwort senden |
-| `Esc` | Antwort auf dem iPad ausblenden bzw. Eingabefeld verlassen |
-| `T` / `A` | In „Was hat die Testperson gesagt?“ bzw. „Eigene Antwort“ springen |
-| `⌘`/`Strg` + `Enter` | Eigene Antwort senden (im Textfeld) |
-
-### Folgeantworten und Zeitplan
-
-- **Folgeantworten:** Antwort-Buttons kennen ihre passende Antwort. Tippt die Testperson zum Beispiel „Abbrechen“, kommt automatisch die Rückfrage, nach „Pausieren“ die Bestätigung. Mit **„Folgeantworten automatisch senden“** (Verzögerung einstellbar, Standard 1,5 s) läuft das ohne Zutun. Ist der Haken aus, erscheint die Folgeantwort als **Vorschlag**, den ihr mit `Enter` sendet oder verwerft.
-- **Zeitplan:** Bei *UC 4 Wetterwarnung* löst der Wizard die Starkregen-Meldung selbst aus (Vorlage 1 bzw. Taste `1`), sobald es zur Testperson passt. Reagiert die Testperson danach 60 s lang nicht, folgt automatisch „vorsorglich pausiert“. Sobald sie reagiert, entfällt diese Meldung.
-- **Antwort per Sprache:** Antwortet die Testperson nicht per Button, sondern spricht, sendet ihr die passende Bestätigung selbst. Sie steht oben unter „Für diese Aufgabe“.
-
-### Oberfläche steuern
-
-Die Karte **„Oberfläche steuern“** auf der Wizard-Seite verändert, was die Testperson auf dem iPad sieht. Jeder Eingriff wird mit Uhrzeit protokolliert und in der Testleitung im Ereignis-Feed als „Wizard“ angezeigt.
-
-**Szenario** verändert die simulierte Welt. Es zählt **nicht** als Hilfe.
-
-| Bereich | Wirkung auf dem iPad |
-| --- | --- |
-| Störung | Roboter wird festgefahren, erkennt ein Hindernis, verliert die Verbindung, hat wenig Akku oder Tank oder wenig Saatgut. Mit „Keine Störung“ wird sie behoben, auch die festgefahrene Störung von AgBot · 1 aus dem Ausgangszustand. Übersicht, Statusampel, Flottenliste, Roboterseite und Fehlerspeicher passen sich sofort an. |
-| Wetter | „Unwetterwarnung“ zeigt Warnhinweis, Gewitter, Stundenwerte und eine Unwetterzelle im Regenradar über „An den Pappeln“. Passt zur Starkregen-Meldung in UC 4. |
-| Zeit | „+15 min“ bzw. „+1 h“ bringt alle laufenden Aufträge voran, gestörte oder pausierte Roboter bleiben stehen. „Auftrag fertig“ setzt einen Auftrag auf 100 %. |
-| Hof | Ein Fahrzeug auf dem Hof fährt sichtbar zur Maschinenhalle, zur Werkstatt oder zur Hofausfahrt (UC 5). |
-| Gerät | Anbaugerät an- oder abbauen. Beim ARION 640 endet damit die Rüstzeit. |
-
-Das Szenario wird mit jeder Aufgabe, vor der die App zurückgesetzt wird, wieder auf den Ausgangszustand gestellt. Lädt das iPad mitten in einer Aufgabe neu, bleibt es erhalten. Wichtig: Die Vorlagen des Assistenten beschreiben den Ausgangszustand. Habt ihr das Szenario geändert, passt die Antwort mit ✎ an.
-
-**Hilfe auf dem iPad** zählt automatisch als **Hinweis**. Wird danach das Erfolgskriterium erreicht, gilt die Aufgabe als „mit Hilfe“ gelöst, sofern die Testleitung nichts anderes bewertet.
-
-- **Hervorheben:** Ein Element pulsiert orange mit kurzem Text („Hier tippen“ oder eigener Text), bis die Testperson es antippt, höchstens 9 Sekunden. Mit „vorher dorthin wechseln“ öffnet sich die passende Seite. Ist das Element nicht zu sehen, meldet der Wizard das zurück. Die Ziele stehen in `konfiguration.js` unter `hervorhebenZiele`.
-- **Planung vorausfüllen:** öffnet die Aufgabenplanung mit Feld, Arbeit und Priorität und dem Hinweis „Vom KI-Assistenten vorbereitet“. Auf Wunsch kündigt der Assistent das an. Übertragen muss die Testperson selbst, protokolliert wird, ob sie es tut.
-
-Antwortet ruhig und knapp, möglichst gleich bei allen Testpersonen. Fragen außerhalb des Konzepts beantwortet ihr mit „Dabei kann ich dir leider noch nicht helfen.“ (Taste für „Allgemein“). Die Vorlagen orientieren sich an den Daten der App: Wetter, festgefahrener AgBot · 1, FarmDroid · 1 mit 32 % Fortschritt und noch 2 h 10 min Laufzeit. Vorlagen, Folgeantworten und Zeitplan pflegt ihr in [studie/konfiguration.js](studie/konfiguration.js) (Felder `aufgaben`, `folge`, `zeitplan`).
+Antwortet ruhig und knapp, möglichst gleich bei allen Testpersonen. Fragen außerhalb des Konzepts beantwortet ihr mit „Dabei kann ich dir leider noch nicht helfen.“ Die Vorlagen orientieren sich an den Daten der App: Wetter, festgefahrener AgBot · 1, FarmDroid · 1 mit 32 % Fortschritt und noch 2 h 10 min Laufzeit.
 
 ## 5. Was gemessen wird
 
@@ -146,7 +110,7 @@ Antwortet ruhig und knapp, möglichst gleich bei allen Testpersonen. Fragen auß
 | Taps (mit Wirkung, ohne Wirkung, auf deaktivierte Elemente, Karte), Wischen | iPad |
 | Ansichtspfad, Ansichtswechsel, Rücksprünge, verweigerte Zugriffe | iPad |
 | Hinweise, Notizen | Testleitung |
-| SEQ je Aufgabe (mit Kommentar), SUS, Raw-TLX, Konzeptfragen, Freitext, Angaben zur Person | Testperson |
+| SEQ je Aufgabe, SUS, Raw-TLX, Konzeptfragen, Freitext, Angaben zur Person | Testperson |
 | KI-Nutzung: Anfragen, Antworten, Transkripte, angenommene Aktionen | iPad und Testleitung |
 
 Die **Auswertung** zeigt Erfolgsquoten je Aufgabe und Rolle, Zeiten, Fehlbedienungen, SEQ, SUS und TLX sowie die Konzeptfragen und Freitexte. Filter nach Rolle und Gruppe sind möglich. Pilotsitzungen lassen sich ausschließen. Für SPSS, R oder Excel gibt es CSV-Exporte (Semikolon, Dezimalkomma).

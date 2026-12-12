@@ -1,0 +1,325 @@
+{
+ "id": "20261211-171044-P10",
+ "teilnehmer": "P10",
+ "gruppe": "",
+ "rolle": "p001",
+ "notiz": "",
+ "rollenrechte": true,
+ "erstellt": 1797005444146,
+ "beendet": null,
+ "phase": "laeuft",
+ "index": 0,
+ "einwilligung": 1797005448006,
+ "aufgaben": [
+  {
+   "id": "T-001",
+   "titel": "T-001 Betriebszustände erkennen",
+   "text": "Drei Roboter arbeiten gerade auf unterschiedlichen Feldern: AgBot · 1, FarmDroid · 2 und AgBot · 2. Sag laut, in welchem Zustand jeder dieser drei Roboter gerade ist. Bleib dabei auf der Startseite.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "T-002",
+   "titel": "T-002 Auftragsfortschritt finden",
+   "text": "Finde heraus, wie weit Roboter 2 (FarmDroid · 1) mit seinem aktuellen Auftrag ist. Sag es laut.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "T-003",
+   "titel": "T-003 Störung zuordnen",
+   "text": "Während der Feldarbeit meldet ein Roboter eine Störung. Finde heraus, welcher Roboter betroffen ist und was das Problem ist. Sag beides laut.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "UC1",
+   "titel": "UC 1 Auftrag über die Schlagkartei anlegen",
+   "text": "Auf dem Feld „Mühlenkamp“ soll nach dem Grubbern Winterweizen gesät werden – innerhalb dieser Woche. Plane diese Maßnahme so, dass ein passendes Fahrzeug sie übernimmt.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "UC2",
+   "titel": "UC 2 Reihenfolge vorschlagen lassen",
+   "text": "Auf dem Feld „Sonnenstück“ wurden Kartoffeln geerntet. Jetzt soll der Boden gegrubbert und Winterweizen gesät werden. Lass dir von ROBOplan vorschlagen, in welcher Reihenfolge und wann du das am besten machst, und plane danach den ersten Arbeitsschritt ein.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "UC3",
+   "titel": "UC 3 Mehrere Schläge planen und Maschinen zuordnen",
+   "text": "Mehrere Felder müssen in den nächsten Tagen bearbeitet werden, zwei Aufträge sind noch keinem Fahrzeug zugeteilt. Lass dir eine Einsatzplanung vorschlagen, prüfe sie, passe sie bei Bedarf an und gib den Plan an die Roboter frei.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "UC4a",
+   "titel": "UC 4 Auf Wetterwarnung reagieren",
+   "text": "Deine Roboter arbeiten gerade auf den Feldern. Du bist auf dem Hof und schaust ab und zu auf das Tablet. Reagiere auf Meldungen deiner Roboter so, wie du es im Alltag tun würdest.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": [
+    {
+     "vorlage": "uc4-starkregen",
+     "nach": 20,
+     "label": "Achtung: Über „An den Pappeln“ zieht in etwa 30 Minuten Starkregen auf. Die Auss",
+     "payload": {
+      "art": "antwort",
+      "vorlage": "uc4-starkregen",
+      "text": "Achtung: Über „An den Pappeln“ zieht in etwa 30 Minuten Starkregen auf. Die Aussaat ist zu 81 Prozent erledigt. Soll ich pausieren, fortsetzen oder abbrechen?",
+      "aktion": "",
+      "modus": "",
+      "aktionLabel": "",
+      "absender": "AgBot · 2",
+      "meldung": true,
+      "optionen": [
+       {
+        "label": "Pausieren",
+        "aktion": "roboter-pause:4",
+        "folge": {
+         "art": "antwort",
+         "vorlage": "uc4-pausiert",
+         "text": "Verstanden. Ich pausiere die Aussaat und warte im sicheren Zustand, bis der Regen vorbei ist.",
+         "aktion": "roboter-pause:4",
+         "modus": "direkt",
+         "aktionLabel": "",
+         "absender": "AgBot · 2",
+         "meldung": false,
+         "optionen": []
+        }
+       },
+       {
+        "label": "Fortsetzen",
+        "aktion": "roboter-weiter:4",
+        "folge": {
+         "art": "antwort",
+         "vorlage": "uc4-fortgesetzt",
+         "text": "Verstanden. Ich setze die Aussaat fort und melde mich, wenn es kritisch wird.",
+         "aktion": "roboter-weiter:4",
+         "modus": "direkt",
+         "aktionLabel": "",
+         "absender": "AgBot · 2",
+         "meldung": false,
+         "optionen": []
+        }
+       },
+       {
+        "label": "Abbrechen",
+        "aktion": "",
+        "folge": {
+         "art": "antwort",
+         "vorlage": "uc4-abbruch-rueckfrage",
+         "text": "Soll ich die Aussaat auf „An den Pappeln“ wirklich abbrechen? Die restliche Fläche bleibt als offene Aufgabe gespeichert.",
+         "aktion": "",
+         "modus": "",
+         "aktionLabel": "",
+         "absender": "AgBot · 2",
+         "meldung": false,
+         "optionen": [
+          {
+           "label": "Ja, abbrechen",
+           "aktion": "roboter-abbruch:4",
+           "folge": {
+            "art": "antwort",
+            "vorlage": "uc4-abgebrochen",
+            "text": "Aussaat abgebrochen. Ich fahre zurück zum Hof. Die restlichen 19 Prozent bleiben als offene Aufgabe gespeichert.",
+            "aktion": "",
+            "modus": "",
+            "aktionLabel": "",
+            "absender": "AgBot · 2",
+            "meldung": false,
+            "optionen": []
+           }
+          },
+          {
+           "label": "Nein",
+           "aktion": "",
+           "folge": {
+            "art": "antwort",
+            "vorlage": "uc4-nicht-abgebrochen",
+            "text": "Alles klar, ich breche nicht ab. Soll ich pausieren oder fortsetzen?",
+            "aktion": "",
+            "modus": "",
+            "aktionLabel": "",
+            "absender": "AgBot · 2",
+            "meldung": false,
+            "optionen": [
+             {
+              "label": "Pausieren",
+              "aktion": "roboter-pause:4",
+              "folge": {
+               "art": "antwort",
+               "vorlage": "uc4-pausiert",
+               "text": "Verstanden. Ich pausiere die Aussaat und warte im sicheren Zustand, bis der Regen vorbei ist.",
+               "aktion": "roboter-pause:4",
+               "modus": "direkt",
+               "aktionLabel": "",
+               "absender": "AgBot · 2",
+               "meldung": false,
+               "optionen": []
+              }
+             },
+             {
+              "label": "Fortsetzen",
+              "aktion": "roboter-weiter:4",
+              "folge": {
+               "art": "antwort",
+               "vorlage": "uc4-fortgesetzt",
+               "text": "Verstanden. Ich setze die Aussaat fort und melde mich, wenn es kritisch wird.",
+               "aktion": "roboter-weiter:4",
+               "modus": "direkt",
+               "aktionLabel": "",
+               "absender": "AgBot · 2",
+               "meldung": false,
+               "optionen": []
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "vorlage": "uc4-keine-reaktion",
+     "nachVorlage": "uc4-starkregen",
+     "nach": 60,
+     "wennKeineReaktion": true,
+     "label": "Ich habe keine Rückmeldung erhalten und vorsorglich pausiert. Bitte melde dich, ",
+     "payload": {
+      "art": "antwort",
+      "vorlage": "uc4-keine-reaktion",
+      "text": "Ich habe keine Rückmeldung erhalten und vorsorglich pausiert. Bitte melde dich, wenn es weitergehen soll.",
+      "aktion": "roboter-pause:4",
+      "modus": "direkt",
+      "aktionLabel": "",
+      "absender": "AgBot · 2",
+      "meldung": true,
+      "optionen": []
+     }
+    }
+   ]
+  }
+ ],
+ "ergebnisse": [
+  {
+   "id": "T-001",
+   "titel": "T-001 Betriebszustände erkennen",
+   "start": 1797005449716,
+   "ende": null,
+   "dauerMs": null,
+   "ergebnis": null,
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "hinweise": 0,
+   "metriken": null,
+   "notizen": []
+  },
+  {
+   "id": "T-002",
+   "titel": "T-002 Auftragsfortschritt finden",
+   "start": null,
+   "ende": null,
+   "dauerMs": null,
+   "ergebnis": null,
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "hinweise": 0,
+   "metriken": null,
+   "notizen": []
+  },
+  {
+   "id": "T-003",
+   "titel": "T-003 Störung zuordnen",
+   "start": null,
+   "ende": null,
+   "dauerMs": null,
+   "ergebnis": null,
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "hinweise": 0,
+   "metriken": null,
+   "notizen": []
+  },
+  {
+   "id": "UC1",
+   "titel": "UC 1 Auftrag über die Schlagkartei anlegen",
+   "start": null,
+   "ende": null,
+   "dauerMs": null,
+   "ergebnis": null,
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "hinweise": 0,
+   "metriken": null,
+   "notizen": []
+  },
+  {
+   "id": "UC2",
+   "titel": "UC 2 Reihenfolge vorschlagen lassen",
+   "start": null,
+   "ende": null,
+   "dauerMs": null,
+   "ergebnis": null,
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "hinweise": 0,
+   "metriken": null,
+   "notizen": []
+  },
+  {
+   "id": "UC3",
+   "titel": "UC 3 Mehrere Schläge planen und Maschinen zuordnen",
+   "start": null,
+   "ende": null,
+   "dauerMs": null,
+   "ergebnis": null,
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "hinweise": 0,
+   "metriken": null,
+   "notizen": []
+  },
+  {
+   "id": "UC4a",
+   "titel": "UC 4 Auf Wetterwarnung reagieren",
+   "start": null,
+   "ende": null,
+   "dauerMs": null,
+   "ergebnis": null,
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "hinweise": 0,
+   "metriken": null,
+   "notizen": []
+  }
+ ],
+ "fragebogen": null,
+ "ki": [],
+ "notizen": [],
+ "ausgeschlossen": false
+}

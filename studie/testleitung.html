@@ -53,8 +53,31 @@
     </div>
   </section>
 
-  <section class="spalte ki-spalte" aria-label="KI-Assistent">
-    <iframe id="wizard-rahmen" class="wizard-rahmen" src="wizard.html?eingebettet=1" title="KI-Assistent · Wizard"></iframe>
+  <section class="spalte ki-spalte" aria-labelledby="h-ki">
+    <h2 id="h-ki">KI-Assistent <small>Wizard of Oz</small></h2>
+    <div id="mikro" class="karte mikro"><span class="mikro-punkt"></span><span id="mikro-text">Assistent inaktiv</span></div>
+    <div class="karte">
+      <form id="transkript-form" class="notiz-form"><input id="transkript" autocomplete="off" placeholder="Was hat die Testperson gesagt? (Enter protokolliert)"><button type="submit">Protokollieren</button></form>
+      <textarea id="antwort" rows="4" placeholder="Antwort des Assistenten … (⌘/Strg + Enter sendet)"></textarea>
+      <div class="ki-optionen">
+        <label><input type="checkbox" id="vorlesen" checked> Vorlesen</label>
+        <select id="ki-aktion"><option value="">Keine Aktion</option></select>
+        <select id="ki-modus"><option value="vorschlag">als Button anbieten</option><option value="direkt">direkt ausführen</option></select>
+      </div>
+      <div class="ki-knoepfe">
+        <button type="button" id="btn-denkt">„Einen Moment …“</button>
+        <button type="button" id="btn-ausblenden">Ausblenden</button>
+        <button type="button" id="btn-senden" class="primaer">Antwort senden</button>
+      </div>
+    </div>
+    <div class="karte vorlagen-karte">
+      <div class="label">Vorlagen <small>Klick übernimmt · ▶ sendet sofort</small></div>
+      <div id="vorlagen" class="vorlagen"></div>
+    </div>
+    <div class="karte">
+      <div class="label">Verlauf</div>
+      <ol id="ki-verlauf" class="ki-verlauf"></ol>
+    </div>
   </section>
 </main>
 
@@ -62,7 +85,7 @@
   <form id="form-neu" method="dialog">
     <h2>Neue Sitzung</h2>
     <div class="felder">
-      <label>Teilnehmercode<input id="neu-code" required pattern="[A-Za-z0-9_\-]{1,20}" placeholder="P01"></label>
+      <label>Teilnehmercode<input id="neu-code" required pattern="[A-Za-z0-9_-]{1,20}" placeholder="P01"></label>
       <label>Gruppe<input id="neu-gruppe" list="gruppen" placeholder="z. B. Landwirt/in"></label>
       <label>Rolle in der App<select id="neu-rolle"></select></label>
     </div>

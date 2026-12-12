@@ -126,7 +126,3 @@ tr.aus td{opacity:.45}
 .kachel b{display:block;font-size:26px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .kachel span{color:var(--muted);font-size:12px}
 .erklaerung{color:var(--muted);font-size:12px;margin:6px 0 0}
-
-/* Eingebettete Wizard-Seite */
-.ki-spalte{padding-bottom:0;overflow:hidden}
-.wizard-rahmen{flex:1;width:100%;min-height:0;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
