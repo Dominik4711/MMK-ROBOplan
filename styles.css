@@ -35,6 +35,19 @@ button:focus-visible,a:focus-visible {
   outline:3px solid #51a789;
   outline-offset:4px
 }
+
+/* Der Arduino-Handheld setzt den Fokus programmatisch. Auf iPad/Safari wird
+   :focus-visible dabei nicht in jedem Fall gezeichnet, deshalb markiert die
+   Navigation das aktuell aktive Element zusätzlich explizit. */
+body.keyboard-navigation-active [data-keyboard-focus="true"] {
+  outline:3px solid var(--area-color, #51a789);
+  outline-offset:3px;
+}
+body.keyboard-navigation-active .field-shape[data-keyboard-focus="true"] {
+  outline:none;
+  stroke:#203b38;
+  stroke-width:7;
+}
 header {
   height:88px;
   background:var(--green); /*:#d8e2dc;*/
@@ -541,6 +554,37 @@ dialog p {
   line-height:1.7;
   color:#71817b
 }
+.global-emergency-dialog {
+  width:min(520px,calc(100% - 32px));
+  padding:0;
+  border:2px solid #a92c27;
+  border-radius:16px;
+  overflow:hidden;
+  background:#fff;
+}
+.global-emergency-dialog::backdrop {background:#321411aa;backdrop-filter:blur(3px)}
+.global-emergency-content {padding:26px 28px 24px;text-align:center}
+.global-emergency-icon {display:grid;place-items:center;width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:#c93730;color:#fff;font-size:25px}
+.global-emergency-content h2 {margin:0 0 12px;color:#a92c27;font-size:23px}
+.global-emergency-content p {margin:9px 0;line-height:1.55}
+.global-emergency-robots {display:grid;gap:8px;margin:18px 0 4px;text-align:left;max-height:min(38vh,300px);overflow:auto;padding-right:2px}
+.global-emergency-robot-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #ead8d5}
+.global-emergency-robot-row strong {font-size:14px;color:#49302c}
+.global-emergency-robot-row small {display:block;margin-top:3px;color:#a5650c;font-size:11px}
+.global-emergency-robot-actions {display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.global-emergency-choice {min-height:36px;padding:7px 9px;border:1px solid #c9aaa5;border-radius:7px;background:#fff;color:#7a4a43;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.global-emergency-choice.is-selected {border-color:#a92c27;background:#a92c27;color:#fff}
+.global-emergency-choice:hover,.global-emergency-choice:focus-visible {border-color:#81231f;background:#f8e6e3;color:#81231f}
+.global-emergency-choice.is-selected:hover,.global-emergency-choice.is-selected:focus-visible {background:#81231f;color:#fff}
+.global-emergency-choice:disabled {opacity:.45;cursor:not-allowed;background:#eee;border-color:#cfcfcf;color:#777}
+.global-emergency-robot-row.is-blocked {background:#fffaf0;border-radius:7px;padding:10px 8px}
+.global-emergency-confirm {min-height:46px;margin-top:12px;padding:10px 18px;border:1px solid #a92c27;border-radius:8px;background:#a92c27;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.global-emergency-confirm:hover,.global-emergency-confirm:focus-visible {background:#81231f;border-color:#81231f}
+.global-emergency-confirm:disabled {opacity:.45;cursor:not-allowed;background:#eee;border-color:#cfcfcf;color:#777}
+body.global-emergency-active #roboterdetail .robot-summary-panel,
+body.global-emergency-active #roboterdetail .robot-tile {border-color:#c93730}
+body.global-emergency-active #home .robot-alert-error {box-shadow:0 0 0 2px #c9373066}
+@media(max-width:620px){.global-emergency-robot-row{grid-template-columns:1fr}.global-emergency-robot-actions{justify-content:stretch}.global-emergency-choice{flex:1}}
 .dialogrow {
   display:flex;
   justify-content:space-between;
@@ -748,6 +792,49 @@ html,body {
   width:100%;
   height:100%;
   overflow:hidden
+}
+html {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  overscroll-behavior:none;
+}
+/* Safari auf iPadOS verschiebt beim Erscheinen der Bildschirmtastatur sonst
+   den Layout-Viewport. Die App besitzt eigene Scrollflächen; der äußere
+   Viewport bleibt daher fest, damit Darstellung und Hitboxen deckungsgleich
+   bleiben. */
+@supports (-webkit-touch-callout:none) {
+  html,body {
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+  }
+}
+/* Beim Öffnen der iPad-Tastatur wird der App-Inhaltsbereich scrollbar.
+   Der äußere Dokument-Viewport bleibt fest, damit sichtbare Buttons und
+   Touch-Hitboxen auch während des iPadOS-Viewport-Wechsels übereinstimmen. */
+html.keyboard-viewport-open,
+html.keyboard-viewport-open body {
+  position:fixed!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  overflow:hidden!important;
+  overscroll-behavior:none;
+}
+html.keyboard-viewport-open body>main {
+  overflow:auto!important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+}
+@media (display-mode:standalone) {
+  button,a,input,select,textarea { touch-action:manipulation; }
+  input,select,textarea { -webkit-user-select:text; user-select:text; }
 }
 body {
   display:flex;
@@ -1947,6 +2034,29 @@ header nav a[data-page].active{background:var(--nav-fill);color:var(--nav-ink);b
 .account-form>.account-toggle-setting{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .account-toggle-setting>span{display:grid;gap:7px}.account-toggle-setting strong{font-size:14px;font-weight:550}.account-toggle-setting small{font-size:12px;color:var(--muted);font-weight:400;line-height:1.5}
 .account-toggle-setting input{width:24px;height:24px;accent-color:var(--green);flex-shrink:0;cursor:pointer}
+.numpad-overlay{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:500;width:min(230px,calc(100vw - 28px));padding:12px;border:1px solid #b9d1c2;border-radius:14px;background:#f8fbf8;box-shadow:0 12px 32px rgb(22 57 42 / 24%);color:var(--ink);pointer-events:none}
+.numpad-overlay[hidden]{display:none!important}
+.numpad-heading{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px;font-size:13px;color:var(--green)}
+.numpad-close{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid #c9dbcf;border-radius:7px;background:#fff;color:var(--green);font-size:20px;line-height:1;cursor:pointer;pointer-events:auto}
+.numpad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.numpad-grid button{min-height:42px;padding:8px 6px;border:1px solid #c6d9cd;border-radius:8px;background:#fff;color:var(--ink);font-family:inherit;font-size:16px;font-weight:600;line-height:1;cursor:pointer;touch-action:manipulation;pointer-events:auto}
+.numpad-grid button:active,.numpad-grid button:focus-visible{background:#e5f1e9;border-color:var(--green);outline:2px solid var(--green);outline-offset:1px}
+.numpad-grid .numpad-confirm{background:var(--green);border-color:var(--green);color:#fff;font-size:13px}
+body.numpad-open .numpad-overlay{display:block}
+.letter-keyboard-overlay{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:500;width:min(620px,calc(100vw - 28px));padding:12px;border:1px solid #b9d1c2;border-radius:14px;background:#f8fbf8;box-shadow:0 12px 32px rgb(22 57 42 / 24%);color:var(--ink);pointer-events:none}
+.letter-keyboard-overlay[hidden]{display:none!important}
+.letter-keyboard-heading{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px;font-size:13px;color:var(--green)}
+.letter-keyboard-close{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid #c9dbcf;border-radius:7px;background:#fff;color:var(--green);font-size:20px;line-height:1;cursor:pointer;pointer-events:auto}
+.letter-keyboard-rows{display:grid;gap:6px}
+.letter-keyboard-row{display:flex;justify-content:center;gap:5px}
+.letter-keyboard-row button,.letter-keyboard-actions button{min-width:40px;min-height:40px;padding:7px 8px;border:1px solid #c6d9cd;border-radius:8px;background:#fff;color:var(--ink);font-family:inherit;font-size:15px;font-weight:600;line-height:1;cursor:pointer;touch-action:manipulation;pointer-events:auto}
+.letter-keyboard-row button:active,.letter-keyboard-row button:focus-visible,.letter-keyboard-actions button:active,.letter-keyboard-actions button:focus-visible{background:#e5f1e9;border-color:var(--green);outline:2px solid var(--green);outline-offset:1px}
+.letter-keyboard-actions{display:grid;grid-template-columns:1fr 2.8fr 1fr 1.3fr;gap:5px}
+.letter-keyboard-actions button{width:100%}
+.letter-keyboard-actions .letter-keyboard-enter{background:var(--green);border-color:var(--green);color:#fff;font-size:13px}
+.letter-keyboard-shift-active{background:#dceee3!important;border-color:var(--green)!important;color:var(--green)!important}
+body.letter-keyboard-open .letter-keyboard-overlay{display:block}
+@media(max-width:700px){.letter-keyboard-overlay{width:calc(100vw - 16px);padding:8px}.letter-keyboard-row{gap:2px}.letter-keyboard-row button,.letter-keyboard-actions button{min-width:0;min-height:38px;padding:6px 3px;font-size:13px}.letter-keyboard-actions{gap:3px}}
 .account-logout-card{padding:22px;border:1px solid #ead5d0;border-radius:12px;background:#fff9f7;max-width:580px}
 .account-logout-card h3{font-size:18px;margin:0 0 10px}.account-logout-card p{font-size:13px;line-height:1.7;color:#7e706c;margin:0 0 20px}
 .account-logout-button{min-height:44px;padding:11px 18px;border:1px solid #a3433c;border-radius:8px;background:#a3433c;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
@@ -2010,16 +2120,32 @@ body.user-reduce-motion *,body.user-reduce-motion *::before,body.user-reduce-mot
 #arbeitsspeicher .storage-status-badge.open{background:#fff4c2;color:#705b16}
 #arbeitsspeicher .storage-status-badge.planned{background:#dcecf1;color:#286277}
 .task-overview-actions{display:flex;gap:8px;align-items:center}
-.task-edit-panel{padding:16px;margin-bottom:12px;border-top:3px solid var(--area-fill)}
+#aufgabendetail .task-overview-actions>#task-overview-edit,#aufgabendetail .task-overview-actions>#task-overview-assign{width:88px;min-width:88px;min-height:44px;padding:8px 7px;line-height:1.15;white-space:pre-line;text-align:center}
+.task-edit-panel{padding:16px;margin-bottom:12px;border-top:3px solid var(--area-fill);flex:0 0 auto;min-height:max-content;overflow:visible}
 .task-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .task-edit-heading h2{margin:0;font-size:16px}
 .task-edit-cancel{min-height:40px;padding:8px 11px;border:1px solid var(--dispatch-line);border-radius:7px;background:#fff;color:var(--dispatch-color);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .task-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 .task-edit-grid .task-assignment-label{margin-bottom:10px}
 .task-edit-panel input,.task-edit-panel select{width:100%;min-height:44px;padding:9px;border:1px solid var(--dispatch-line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:12px;box-sizing:border-box}
+.task-edit-panel input[type="checkbox"]{width:auto;min-height:0;padding:0;flex:0 0 auto;accent-color:var(--green)}
+.task-edit-panel .seed-mode{display:flex;align-items:center;justify-content:flex-start;gap:8px}
 .task-edit-seed-fields{padding-top:4px;border-top:1px solid var(--line)}
 .task-edit-seed-fields[hidden]{display:none}
 .task-edit-panel .primary{width:100%;min-height:44px;margin:0}
+#aufgabendetail #task-overview-edit,#aufgabendetail .task-edit-panel .primary{background:var(--fields-soft);border-color:var(--fields-line);color:#493806}
+#aufgabendetail #task-overview-edit:hover,#aufgabendetail #task-overview-edit:focus-visible,#aufgabendetail .task-edit-panel .primary:hover,#aufgabendetail .task-edit-panel .primary:focus-visible{background:var(--fields-fill);border-color:var(--fields-line);color:#493806;filter:brightness(.96)}
+#aufgabendetail .task-map-switch button{background:var(--dispatch-soft);border-color:var(--dispatch-line);color:var(--dispatch-color)}
+#aufgabendetail .task-map-switch button:hover,#aufgabendetail .task-map-switch button:focus-visible{background:var(--dispatch-fill);border-color:var(--dispatch-fill);color:#fff}
+#aufgabendetail .task-map-switch button.active{background:var(--dispatch-color);border-color:var(--dispatch-color);color:#fff;font-weight:700;box-shadow:none}
+.task-operation-change-dialog{border:0;border-radius:14px;padding:0;max-width:500px;width:calc(100% - 32px)}
+.task-operation-change-dialog::backdrop{background:#17395188}
+.task-operation-change-content{padding:22px}
+.task-operation-change-content h2{margin:0 0 12px;color:var(--ink)}
+.task-operation-change-content p{line-height:1.55;color:var(--muted)}
+.task-operation-change-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
+.task-operation-change-actions button{min-height:44px;padding:10px 14px;border:1px solid var(--dispatch-color);border-radius:8px;background:var(--dispatch-color);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.task-operation-change-actions button:hover,.task-operation-change-actions button:focus-visible{background:var(--dispatch-fill);border-color:var(--dispatch-fill)}
 @media(max-width:600px){.task-overview-actions{flex-wrap:wrap}.task-edit-grid{grid-template-columns:1fr}}
 .task-assignment-status{margin:0;font-size:12px;line-height:1.5;color:var(--dispatch-color);padding:10px 12px;border:1px solid var(--dispatch-line);border-radius:8px;background:var(--dispatch-soft);flex-shrink:0}
 .task-assignment-status:empty{display:none}
@@ -2028,7 +2154,7 @@ body.user-reduce-motion *,body.user-reduce-motion *::before,body.user-reduce-mot
 .task-assignment-panel h2{font-size:16px;margin:0 0 10px}
 .task-assignment-note{font-size:11px;line-height:1.6;color:var(--muted);margin:0 0 14px}
 .task-assignment-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
-.task-assignment-modes button{min-height:44px;padding:9px 7px;border:1px solid var(--dispatch-line);border-radius:8px;background:#fff;color:var(--dispatch-color);font-size:11px;font-weight:600;cursor:pointer;line-height:1.4}
+.task-assignment-modes button{min-height:44px;padding:9px 7px;border:1px solid var(--dispatch-line);border-radius:8px;background:#fff;color:var(--dispatch-color);font-size:14px;font-weight:600;cursor:pointer;line-height:1.4}
 .task-assignment-modes button[aria-pressed="true"]{background:var(--dispatch-fill);border-color:var(--dispatch-fill);color:#fff}
 .task-assignment-label{display:grid;gap:7px;margin-bottom:14px;font-size:12px;font-weight:550}
 .task-assignment-label select{width:100%;min-width:0;min-height:44px;padding:9px;border:1px solid var(--dispatch-line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
@@ -2056,11 +2182,11 @@ body>main{min-width:0}
 /* Fahrzeugzuweisung: kleinere Karte links, Arbeitsdaten direkt darunter. */
 #aufgabendetail .task-overview-layout{grid-template-columns:minmax(270px,.9fr) minmax(0,1.1fr);gap:16px;min-width:0}
 .task-overview-left{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding-right:4px}
-#aufgabendetail .task-overview-map-panel{height:250px;min-height:0;flex:none;padding:12px;gap:8px}
+#aufgabendetail .task-overview-map-panel{height:360px;min-height:0;flex:none;padding:12px;gap:8px}
 .task-overview-work-data{display:flex;flex-direction:column;gap:12px;min-width:0;flex-shrink:0}
 #aufgabendetail .task-overview-information{min-width:0;overscroll-behavior:contain}
-@media(max-width:900px){#aufgabendetail .task-overview-layout{grid-template-columns:minmax(250px,.9fr) minmax(0,1.1fr);gap:12px}#aufgabendetail .task-overview-map-panel{height:230px}}
-@media(max-width:600px){#aufgabendetail .task-overview-layout{display:flex;flex-direction:column;flex:none}.task-overview-left{overflow:visible;padding-right:0;flex-shrink:0}#aufgabendetail .task-overview-map-panel{height:240px}#aufgabendetail .task-overview-information{overflow:visible}}
+@media(max-width:900px){#aufgabendetail .task-overview-layout{grid-template-columns:minmax(250px,.9fr) minmax(0,1.1fr);gap:12px}#aufgabendetail .task-overview-map-panel{height:320px}}
+@media(max-width:600px){#aufgabendetail .task-overview-layout{display:flex;flex-direction:column;flex:none}.task-overview-left{overflow:visible;padding-right:0;flex-shrink:0}#aufgabendetail .task-overview-map-panel{height:300px}#aufgabendetail .task-overview-information{overflow:visible}}
 
 /* Kompakte Aufgaben-Kopfzeile: Zurück, Titel und Gespannauswahl in einer Zeile. */
 #aufgabendetail{gap:10px}
@@ -3002,6 +3128,7 @@ html.study-role-pending #verwaltung{display:none!important}
 .planner-more-task-button{border:1px solid #d5b84f;background:#fff5bf;color:#5f5120}
 .planner-more-task-button:hover{background:#ffef9a}
 #planner-save-button:disabled{background:#fff5bf;border-color:#d5b84f;color:#5f5120;opacity:1}
+#planner-save-button{position:relative;z-index:40;pointer-events:auto;touch-action:manipulation}
 @media(max-width:760px){
   #field-selector{overflow:auto}
   #task-field-selector-map{min-height:330px}
@@ -5153,7 +5280,7 @@ body.user-robot-images .pin .robot-vehicle-icon{width:64px;height:42px}
 .robot-maintenance-dialog .robot-maintenance-detail-grid div{padding:7px 0;border-bottom:1px solid #edf1ed}.robot-maintenance-dialog .robot-maintenance-detail-grid dt{font-size:10px;color:var(--muted)}.robot-maintenance-dialog .robot-maintenance-detail-grid dd{margin:2px 0 0;font-size:12px;font-weight:600}
 .robot-maintenance-dialog .robot-maintenance-detail-section{padding:12px 18px}.robot-maintenance-dialog .robot-maintenance-detail-section h3{font-size:13px;margin:0 0 5px}.robot-maintenance-dialog .robot-maintenance-detail-section p{font-size:12px;line-height:1.55;margin:0 0 10px;color:var(--muted)}
 .robot-maintenance-dialog .robot-detail-actions{display:flex;flex-wrap:wrap;gap:8px}.robot-maintenance-dialog .robot-detail-actions button{min-height:42px;padding:8px 13px;border-radius:6px;font:inherit;font-size:12px;font-weight:650;cursor:pointer}.robot-maintenance-dialog .robot-detail-actions .primary{border:1px solid var(--area-fill);background:var(--area-fill);color:#fff}.robot-maintenance-dialog .robot-detail-actions .robot-detail-ack{border:1px solid var(--area-fill);background:var(--area-fill);color:#fff}
-.robot-issue-feedback-blocked{background:#fff1df!important;color:#9a5d19!important}
+.robot-issue-feedback-blocked{background:#fff1df!important;color:#9a5d19!important;font-size:10px!important;line-height:1.35}
 .robot-orders-dispatch-button{margin-top:12px;min-height:44px;padding:9px 14px;border:1px solid #1f5d8d;border-radius:8px;background:#1f5d8d;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .robot-orders-dispatch-button:hover,.robot-orders-dispatch-button:focus-visible{background:#174a72;border-color:#174a72;outline:none}
 #roboterdetail .robot-control-panel:not(.is-expanded) #robot-fault-memory .fault-memory-title{display:block;padding:0 0 5px;color:var(--muted);font-size:11px}

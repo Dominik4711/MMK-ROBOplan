@@ -1,0 +1,981 @@
+{
+ "id": "20261213-002153-P20",
+ "teilnehmer": "P20",
+ "gruppe": "",
+ "rolle": "p001",
+ "notiz": "",
+ "rollenrechte": true,
+ "erstellt": 1797117713327,
+ "beendet": 1797121214698,
+ "phase": "beendet",
+ "index": null,
+ "einwilligung": 1797117716691,
+ "aufgaben": [
+  {
+   "id": "T-001",
+   "titel": "T-001: Betriebszustände erkennen",
+   "text": "Drei Roboter arbeiten gerade auf unterschiedlichen Feldern:\n\n•\tAgXeed AgBot T2 5 SERIES · 1 (Raupenschlepper Nr.1),\n•\tAgXeed AgBot T2 5 SERIES · 2 (Raupenschlepper Nr.2) und\n•\tFarmDroid FD20 · 2 (Hackroboter Nr.2).\n\nSagen Sie laut, in welchem Zustand sich jeder dieser drei Roboter gerade befindet, welche Arbeit er ausführt und auf welchem Feld sich der Roboter befindet. Bleiben Sie dabei auf der Startseite.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "T-002",
+   "titel": "T-002: Auftragsfortschritt finden",
+   "text": "Prüfen Sie, wie weit Roboter 2 (FarmDroid · 1) mit seinem aktuellen Auftrag ist. Geben Sie an, wie viel Prozent der Arbeit bereits erledigt ist, wie viel Zeit verbleibt und wann der Auftrag voraussichtlich abgeschlossen ist. Sagen Sie es laut.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "T-003",
+   "titel": "T-003: Störung zuordnen",
+   "text": "Während der Feldarbeit meldet ein Roboter ein Fehler, ein anderer eine Warnung. Finden Sie heraus, welche Roboter betroffen sind und was jeweils die Probleme sind. Sagen Sie beides laut.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "UC1",
+   "titel": "UC1: Auftrag über die Schlagkartei anlegen",
+   "text": "Auf dem Feld „Mühlenkamp“ wurde zuletzt Raps geerntet. Jetzt soll innerhalb einer Woche zuerst flach gegrubbert und danach Winterweizen gesät werden. Planen Sie diese Maßnahmen so, dass ein passender Roboter sie mit einem passenden Anbaugerät übernimmt. Wählen Sie die Parameter und Maschinen nach eigenem Ermessen. Beschreiben Sie Ihr Vorgehen laut.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "UC2",
+   "titel": "UC2: Reihenfolge vorschlagen lassen",
+   "text": "Auf dem Feld „Sonnenstück“ wurden zuletzt Kartoffeln geerntet. Jetzt soll der Boden flach gegrubbert und danach Winterweizen gesät werden. Nutzen Sie die Spracheingabe und lassen Sie sich von ROBOplan vorschlagen, in welcher Reihenfolge und wann Sie die Arbeit am besten erledigen. Legen Sie danach das Grubbern und das Säen unter Verwendung des Sprachassistenten an. Planen Sie die angelegten Aufträge unter Verwendung des Sprachassistenten in den Einsatzplan ein. Beschreiben Sie Ihr Vorgehen laut.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "UC3",
+   "titel": "UC3: Wirtschaftlichkeit",
+   "text": "Um die zukünftige Entwicklung Ihres Ackerbaubetriebs abzuschätzen, möchten Sie wichtige Kennwerte der letzten Jahre prüfen. Wie hoch waren Ihr Ertrag und Umsatz von Raps im Jahr 2024? Sind die Kennwerte im Jahr danach (2025) gefallen oder gestiegen? Sagen Sie es laut.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "UC4",
+   "titel": "UC 4: Auf Störungen reagieren",
+   "text": "Ihre Roboter arbeiten gerade auf den Feldern. Sie sind auf dem Hof und schauen ab und zu auf das Tablet. Hin und wieder tauchen Meldungen Ihrer Roboter auf. Reagieren Sie auf Meldungen des Systems so, wie Sie es im Alltag tun würden. Beschreiben Sie Ihr Vorgehen laut.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": [
+    {
+     "vorlage": "uc4-keine-reaktion",
+     "nachVorlage": "uc4-starkregen",
+     "nach": 60,
+     "wennKeineReaktion": true,
+     "label": "Ich habe keine Rückmeldung erhalten und vorsorglich pausiert. Bitte melde dich, ",
+     "payload": {
+      "art": "antwort",
+      "vorlage": "uc4-keine-reaktion",
+      "text": "Ich habe keine Rückmeldung erhalten und vorsorglich pausiert. Bitte melde dich, wenn es weitergehen soll.",
+      "aktion": "roboter-pause:4",
+      "modus": "direkt",
+      "aktionLabel": "",
+      "absender": "AgBot · 2",
+      "meldung": true,
+      "optionen": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "UC4b",
+   "titel": "UC 4b: Spontanen Befehl geben / Auftrag umplanen",
+   "text": "Der Roboter FarmDroid · 1 hackt gerade auf dem Ackerschlag „Bachwiese“. Der zugehörige Auftrag ist im Einsatzplan eingeplant. Er soll ab sofort 8 cm tief arbeiten. Geben Sie ihm diese Anweisung, indem Sie die Parameter des Auftrags bearbeiten. Beschreiben Sie Ihr Vorgehen laut.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "UC6a",
+   "titel": "UC 6a: Historische Arbeitsparameter einer Maßnahme abfragen",
+   "text": "Sie planen die nächste Maßnahme auf dem Feld „Bachwiese“ und müssen vorher wissen, wie der Boden zuletzt bearbeitet wurde. Finden Sie heraus, mit welcher Arbeitstiefe und Geschwindigkeit der JD 6R 215 dort das letzte Mal gegrubbert hat, und sagen Sie beides laut.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "UC6b",
+   "titel": "UC 6b: Historische Arbeitsparameter einer Maßnahme abfragen",
+   "text": "Sie möchten vor der Planung der nächsten Aufgabe den Zustand Ihrer landwirtschaftlichen Flächen überprüfen. Finden Sie heraus, welche Früchte auf dem Ackerschlag „Sonnenstück“ in den letzten drei Jahren angebaut wurden. Nennen Sie die Fruchtfolge der letzten drei Jahre 2023, 2024 und 2025 laut.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "UC5",
+   "titel": "UC5: Auf Gefahrensituation reagieren",
+   "text": "Ihre Roboter arbeiten gerade auf den Feldern. Sie sind auf dem Hof und schauen ab und zu auf das Tablet. Plötzlich erkennen Sie beim Roboter „FarmDroid FD20 – 1“ eine Gefahrensituation! Sie wollen den Roboter sofort stillsetzen. Handeln Sie so, wie Sie es im Alltag tun würden. Beschreiben Sie Ihre Handlungen laut.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  }
+ ],
+ "ergebnisse": [
+  {
+   "id": "T-001",
+   "titel": "T-001: Betriebszustände erkennen",
+   "start": 1797117723277,
+   "ende": 1797117726139,
+   "dauerMs": 2862,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 0,
+    "ansichtenEindeutig": 1,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": []
+   },
+   "notizen": []
+  },
+  {
+   "id": "T-002",
+   "titel": "T-002: Auftragsfortschritt finden",
+   "start": 1797117740059,
+   "ende": 1797117742108,
+   "dauerMs": 2049,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 0,
+    "ansichtenEindeutig": 1,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": []
+   },
+   "notizen": []
+  },
+  {
+   "id": "T-003",
+   "titel": "T-003: Störung zuordnen",
+   "start": 1797117750878,
+   "ende": 1797117874751,
+   "dauerMs": 123873,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 3,
+    "tapsAktiv": 3,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 3,
+    "ansichtenEindeutig": 3,
+    "ruecksprunge": 1,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home",
+     "roboter-maintenance-4 + robot-maintenance-detail-dialog",
+     "roboter-maintenance-4",
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": [
+     "setRobotCamera"
+    ]
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC1",
+   "titel": "UC1: Auftrag über die Schlagkartei anlegen",
+   "start": 1797117886279,
+   "ende": 1797118148971,
+   "dauerMs": 262692,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 26,
+    "tapsAktiv": 25,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 1,
+    "tapsKarte": 0,
+    "wischen": 25,
+    "ansichtswechsel": 10,
+    "ansichtenEindeutig": 5,
+    "ruecksprunge": 6,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home",
+     "auftragsverwaltung",
+     "ackerschlagskarte",
+     "ackerschlagskarte/aufgabenplanung",
+     "ackerschlagskarte",
+     "ackerschlagskarte/aufgabenplanung",
+     "auftragsverwaltung",
+     "auftragsverwaltung + dispatch-drop-dialog",
+     "auftragsverwaltung",
+     "auftragsverwaltung + dispatch-drop-dialog",
+     "auftragsverwaltung"
+    ],
+    "autoErfolg": false,
+    "aktionen": [
+     "toggleDispatchSuggestion",
+     "toggleDispatchSuggestion",
+     "openFieldPlanner",
+     "saveFieldTask",
+     "openFieldPlanner",
+     "saveFieldTask",
+     "moveTaskInPlan",
+     "applyPlanTaskAction",
+     "moveTaskInPlan"
+    ]
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC2",
+   "titel": "UC2: Reihenfolge vorschlagen lassen",
+   "start": 1797118168117,
+   "ende": 1797118526657,
+   "dauerMs": 358540,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": true,
+   "autoErfolgNachMs": 102627,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 4,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 4,
+    "ansichtenEindeutig": 3,
+    "ruecksprunge": 2,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "aufgabe-1",
+     "ackerschlagskarte/aufgabenplanung",
+     "auftragsverwaltung",
+     "ackerschlagskarte/aufgabenplanung",
+     "auftragsverwaltung"
+    ],
+    "autoErfolg": false,
+    "aktionen": [
+     "ki-antwort",
+     "ki-antwort",
+     "ki-antwort",
+     "ki-antwort",
+     "ki-antwort",
+     "ki-antwort",
+     "ki-antwort",
+     "ki-antwort",
+     "ki-antwort",
+     "toggleDispatchSuggestion",
+     "ki-aktion",
+     "openFieldPlanner",
+     "ki-antwort",
+     "ki-aktion",
+     "ki-antwort",
+     "ki-antwort",
+     "ki-antwort"
+    ]
+   },
+   "notizen": [],
+   "eingriffeHilfe": 4,
+   "autoErfolgMitHilfe": true
+  },
+  {
+   "id": "UC3",
+   "titel": "UC3: Wirtschaftlichkeit",
+   "start": 1797118537277,
+   "ende": 1797118547780,
+   "dauerMs": 10503,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 0,
+    "ansichtenEindeutig": 1,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": []
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC4",
+   "titel": "UC 4: Auf Störungen reagieren",
+   "start": 1797118556477,
+   "ende": 1797118814827,
+   "dauerMs": 258350,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": true,
+   "autoErfolgNachMs": 247681,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 2,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 4,
+    "ansichtenEindeutig": 4,
+    "ruecksprunge": 1,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 1,
+    "pfad": [
+     "home",
+     "ackerschlagskarte/aufgabenplanung",
+     "roboter-maintenance-1",
+     "roboter-maintenance-1 + robot-maintenance-detail-dialog",
+     "roboter-maintenance-1"
+    ],
+    "autoErfolg": false,
+    "aktionen": [
+     "openFieldPlanner",
+     "openFieldPlanner",
+     "ki-antwort",
+     "ki-antwort",
+     "setRobotCamera",
+     "setRobotCamera"
+    ]
+   },
+   "notizen": [],
+   "eingriffeHilfe": 2,
+   "eingriffeSzenario": 1,
+   "autoErfolgMitHilfe": true
+  },
+  {
+   "id": "UC4b",
+   "titel": "UC 4b: Spontanen Befehl geben / Auftrag umplanen",
+   "start": 1797118824101,
+   "ende": 1797118852381,
+   "dauerMs": 28280,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 2,
+    "tapsAktiv": 2,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 2,
+    "ansichtenEindeutig": 3,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home",
+     "roboter-maintenance-1",
+     "roboter-maintenance-1 + robot-maintenance-detail-dialog"
+    ],
+    "autoErfolg": false,
+    "aktionen": [
+     "setRobotCamera"
+    ]
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC6a",
+   "titel": "UC 6a: Historische Arbeitsparameter einer Maßnahme abfragen",
+   "start": 1797118862297,
+   "ende": 1797118876391,
+   "dauerMs": 14094,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 1,
+    "tapsAktiv": 1,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 2,
+    "ansichtenEindeutig": 3,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home",
+     "roboter-maintenance-1",
+     "roboter-maintenance-1 + robot-maintenance-detail-dialog"
+    ],
+    "autoErfolg": false,
+    "aktionen": [
+     "setRobotCamera"
+    ]
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC6b",
+   "titel": "UC 6b: Historische Arbeitsparameter einer Maßnahme abfragen",
+   "start": 1797118888571,
+   "ende": 1797118903640,
+   "dauerMs": 15069,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 0,
+    "ansichtenEindeutig": 1,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 1,
+    "pfad": [
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": [
+     "setRobotCamera"
+    ]
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC5",
+   "titel": "UC5: Auf Gefahrensituation reagieren",
+   "start": 1797118915330,
+   "ende": 1797121175963,
+   "dauerMs": 2260633,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 3,
+    "ansichtenEindeutig": 2,
+    "ruecksprunge": 2,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 3,
+    "pfad": [
+     "home",
+     "home + global-emergency-dialog",
+     "home + global-emergency-dialog",
+     "home + global-emergency-dialog"
+    ],
+    "autoErfolg": false,
+    "aktionen": []
+   },
+   "notizen": []
+  }
+ ],
+ "fragebogen": null,
+ "ki": [
+  {
+   "zeit": 1797118172496,
+   "index": 4,
+   "art": "ki-start",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797118186877,
+   "index": 4,
+   "art": "testleitung-antwort",
+   "text": "Hallo!",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797118186995,
+   "index": 4,
+   "art": "ki-stop",
+   "text": "",
+   "aktion": "",
+   "modus": "testleitung",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797118188256,
+   "index": 4,
+   "art": "testleitung-antwort",
+   "text": "Mein Vorschlag für das Sonnenstück: Zuerst heute flach grubbern, solange der Boden trocken ist. Danach bis Freitag Winterweizen säen – ab Samstag ist Regen gemeldet. Die Aussaat liegt bereits im Aufgabenspeicher. Soll ich die Planung fürs Grubbern öffnen? [Grubbern planen / Nein, danke]",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": "uc2-vorschlag"
+  },
+  {
+   "zeit": 1797118227012,
+   "index": 4,
+   "art": "testleitung-denkt",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797118239147,
+   "index": 4,
+   "art": "testleitung-antwort",
+   "text": "Ich habe den Auftrag für „Sonnenstück“ vorbereitet. Bitte prüfe ihn und übertrage ihn in den Aufgabenspeicher.",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797118290863,
+   "index": 4,
+   "art": "testleitung-antwort",
+   "text": "Ich habe den Auftrag für „Sonnenstück“ vorbereitet. Bitte prüfe ihn und übertrage ihn in den Aufgabenspeicher.",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797118294277,
+   "index": 4,
+   "art": "testleitung-antwort",
+   "text": "Ich habe den Auftrag für „Sonnenstück“ vorbereitet. Bitte prüfe ihn und übertrage ihn in den Aufgabenspeicher.",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797118302207,
+   "index": 4,
+   "art": "testleitung-antwort",
+   "text": "Ich habe den Auftrag für „Sonnenstück“ vorbereitet. Bitte prüfe ihn und übertrage ihn in den Aufgabenspeicher.",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797118436135,
+   "index": 4,
+   "art": "ki-start",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797118448147,
+   "index": 4,
+   "art": "testleitung-antwort",
+   "text": "Der Auftrag für das Säen auf dem Sonnenstück ist bereits im Auftragsspeicher angelegt. Er muss nur noch einem passenden Gespann zugewiesen und in den Einsatzplan eingeplant werden.",
+   "aktion": "seite:arbeitsspeicher",
+   "modus": "vorschlag",
+   "quelle": "testleitung",
+   "vorlage": "uc2-saeen-aufgabenspeicher"
+  },
+  {
+   "zeit": 1797118448224,
+   "index": 4,
+   "art": "ki-stop",
+   "text": "",
+   "aktion": "",
+   "modus": "testleitung",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797118467664,
+   "index": 4,
+   "art": "testleitung-antwort",
+   "text": "Soll ich die passenden Gespanne automatisch auswählen und die Aufträge in den Einsatzplan einplanen? [Ja, automatisch einplanen / Nein, selbst einplanen]",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": "uc2-automatisch-einplanen"
+  },
+  {
+   "zeit": 1797118477064,
+   "index": 4,
+   "art": "testleitung-antwort",
+   "text": "Ich erstelle jetzt einen KI-Vorschlag für die Aufträge und öffne ihn in der Disposition.",
+   "aktion": "ki-vorschlag",
+   "modus": "direkt",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797118478398,
+   "index": 4,
+   "art": "ki-aktion",
+   "text": "ki-vorschlag",
+   "aktion": "ki-vorschlag",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797118478456,
+   "index": 4,
+   "art": "ki-aktion",
+   "text": "ki-vorschlag",
+   "aktion": "ki-vorschlag",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797118478514,
+   "index": 4,
+   "art": "ki-aktion",
+   "text": "ki-vorschlag",
+   "aktion": "ki-vorschlag",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797118493763,
+   "index": 4,
+   "art": "testleitung-antwort",
+   "text": "Ich erstelle jetzt einen KI-Vorschlag für die Aufträge und öffne ihn in der Disposition.",
+   "aktion": "ki-vorschlag",
+   "modus": "direkt",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797118494845,
+   "index": 4,
+   "art": "ki-aktion",
+   "text": "ki-vorschlag",
+   "aktion": "ki-vorschlag",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797118494892,
+   "index": 4,
+   "art": "ki-aktion",
+   "text": "ki-vorschlag",
+   "aktion": "ki-vorschlag",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797118494978,
+   "index": 4,
+   "art": "ki-aktion",
+   "text": "ki-vorschlag",
+   "aktion": "ki-vorschlag",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797118500645,
+   "index": 4,
+   "art": "testleitung-antwort",
+   "text": "Der Auftrag für das Säen auf dem Sonnenstück ist bereits im Auftragsspeicher angelegt. Er muss nur noch einem passenden Gespann zugewiesen und in den Einsatzplan eingeplant werden.",
+   "aktion": "seite:arbeitsspeicher",
+   "modus": "vorschlag",
+   "quelle": "testleitung",
+   "vorlage": "uc2-saeen-aufgabenspeicher"
+  },
+  {
+   "zeit": 1797118504221,
+   "index": 4,
+   "art": "testleitung-antwort",
+   "text": "Die angelegten Aufträge für das Grubbern und Säen liegen bereit. Soll ich die passenden Gespanne automatisch auswählen und die Aufträge in den Einsatzplan einplanen? [Ja, automatisch einplanen / Nein, selbst einplanen]",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": "uc2-automatisch-einplanen"
+  },
+  {
+   "zeit": 1797118505881,
+   "index": 4,
+   "art": "ki-aktion",
+   "text": "Ja, automatisch einplanen",
+   "aktion": "ki-vorschlag",
+   "modus": "vorschlag",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797118508695,
+   "index": 4,
+   "art": "testleitung-antwort",
+   "text": "Die angelegten Aufträge für das Grubbern und Säen liegen bereit. Soll ich die passenden Gespanne automatisch auswählen und die Aufträge in den Einsatzplan einplanen? [Ja, automatisch einplanen / Nein, selbst einplanen]",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": "uc2-automatisch-einplanen"
+  },
+  {
+   "zeit": 1797118509763,
+   "index": 4,
+   "art": "ki-aktion",
+   "text": "Ja, automatisch einplanen",
+   "aktion": "ki-vorschlag",
+   "modus": "vorschlag",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797118595352,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "Ich habe den Auftrag für „Sonnenstück“ vorbereitet. Bitte prüfe ihn und übertrage ihn in den Aufgabenspeicher.",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797118610923,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "Ich habe den Auftrag für „Hinterm Haus“ vorbereitet. Bitte prüfe ihn und übertrage ihn in den Aufgabenspeicher.",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797118774817,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "AgBot · 2: Achtung: Über „An den Pappeln“ zieht in etwa 30 Minuten Starkregen auf. Die Aussaat ist zu 81 Prozent erledigt. Soll ich pausieren, fortsetzen oder abbrechen? [Pausieren / Fortsetzen / Abbrechen]",
+   "aktion": "",
+   "modus": "meldung",
+   "quelle": "testleitung",
+   "vorlage": "uc4-starkregen"
+  },
+  {
+   "zeit": 1797118804010,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "AgBot · 2: Ich habe keine Rückmeldung erhalten und vorsorglich pausiert. Bitte melde dich, wenn es weitergehen soll.",
+   "aktion": "roboter-pause:4",
+   "modus": "meldung",
+   "quelle": "zeitplan",
+   "vorlage": "uc4-keine-reaktion"
+  },
+  {
+   "zeit": 1797118804819,
+   "index": 6,
+   "art": "ki-aktion",
+   "text": "roboter-pause:4",
+   "aktion": "roboter-pause:4",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797118805131,
+   "index": 6,
+   "art": "ki-aktion",
+   "text": "roboter-pause:4",
+   "aktion": "roboter-pause:4",
+   "modus": "direkt",
+   "quelle": "ipad"
+  }
+ ],
+ "notizen": [],
+ "ausgeschlossen": false,
+ "eingriffe": [
+  {
+   "zeit": 1797118239136,
+   "index": 4,
+   "phase": "laeuft",
+   "befehl": "vorbereiten",
+   "details": {
+    "feld": 8,
+    "arbeit": "Grubbern flach",
+    "prioritaet": "week"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797118290842,
+   "index": 4,
+   "phase": "laeuft",
+   "befehl": "vorbereiten",
+   "details": {
+    "feld": 8,
+    "arbeit": "Grubbern flach",
+    "prioritaet": "week"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797118294263,
+   "index": 4,
+   "phase": "laeuft",
+   "befehl": "vorbereiten",
+   "details": {
+    "feld": 8,
+    "arbeit": "Hacken",
+    "prioritaet": "week"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797118302187,
+   "index": 4,
+   "phase": "laeuft",
+   "befehl": "vorbereiten",
+   "details": {
+    "feld": 8,
+    "arbeit": "Grubbern flach",
+    "prioritaet": "week"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797118595340,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "vorbereiten",
+   "details": {
+    "feld": 8,
+    "arbeit": "Grubbern flach",
+    "prioritaet": "week"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797118610895,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "vorbereiten",
+   "details": {
+    "feld": 1,
+    "arbeit": "Grubbern tief",
+    "prioritaet": "week"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797118742154,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 5,
+    "art": "akku"
+   },
+   "art": "szenario"
+  }
+ ]
+}

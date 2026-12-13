@@ -17,6 +17,12 @@
   const basisOps = JSON.parse(JSON.stringify(fleetOperatingStates));
   const basisGeraete = {...fleetMountedImplements};
   const basisAlarm = new Map(data.map(r => [r.id, r.alert ? {...r.alert} : null]));
+  // Das aktuelle Frontend speichert die Ausgangswerte direkt im Roboterobjekt.
+  // Ältere Wizard-Versionen erwarteten dafür noch eine verschachtelte `basis`-Struktur.
+  const basisRoboter = new Map(data.map(r => [r.id, {
+    status: r.status, time: r.time, b: r.b, p: r.p, x: r.x, y: r.y,
+    area: r.area, atFarm: r.atFarm, hofOrt: r.hofOrt || ''
+  }]));
   function restMin(text) {
     const h = /(\d+)\s*h/.exec(text || ''), m = /(\d+)\s*min/.exec(text || '');
     return h || m ? (h ? Number(h[1]) * 60 : 0) + (m ? Number(m[1]) : 0) : null;
@@ -29,11 +35,11 @@
   }
 
   const STOERUNGEN = {
-    festgefahren: () => ({code: 'F-204', severity: 'error', message: 'Festgefahren', bereich: 'Fahrantrieb', details: 'Kein Vortrieb. Roboter benötigt Unterstützung.', op: 'Festgefahren · Eingriff nötig'}),
-    hindernis: () => ({code: 'F-311', severity: 'error', message: 'Hindernis erkannt', bereich: 'Umfeldsensorik', details: 'Hindernis im Fahrweg. Der Roboter hat sicher angehalten.', op: 'Hindernis erkannt · angehalten'}),
-    verbindung: () => ({code: 'F-402', severity: 'error', message: 'Keine Verbindung', bereich: 'Funkverbindung', details: 'Seit einigen Minuten keine Daten. Angezeigt wird die letzte bekannte Position.', op: 'Verbindung verloren · letzte Position'}),
-    akku: v => ({code: 'W-118', severity: 'warning', message: v.fixed ? 'Akku fast leer' : 'Tank fast leer', bereich: v.fixed ? 'Energieversorgung · Akku' : 'Kraftstoffversorgung', details: v.fixed ? 'Akkustand 9 % · Rückkehr zur Ladestation empfohlen.' : 'Tankfüllstand 9 % · Tanken empfohlen.', energie: 9}),
-    saatgut: () => ({code: 'W-302', severity: 'warning', message: 'Saatgut fast leer', bereich: 'Sämaschine · Saatgutbehälter', details: 'Saatgutfüllstand 8 % · 48 kg verbleibend.'})
+    festgefahren: () => ({code: 'F-204', severity: 'error', message: 'Festgefahren', bereich: 'Fahrantrieb', details: 'Kein Vortrieb. Roboter benötigt Unterstützung.', op: 'Festgefahren · Eingriff nötig', action: 'Abschleppdienst anrufen'}),
+    hindernis: () => ({code: 'F-311', severity: 'error', message: 'Hindernis erkannt', bereich: 'Umfeldsensorik', details: 'Hindernis im Fahrweg. Der Roboter hat sicher angehalten.', op: 'Hindernis erkannt · angehalten', action: 'Hindernis prüfen und Fahrweg freigeben'}),
+    verbindung: () => ({code: 'F-402', severity: 'error', message: 'Keine Verbindung', bereich: 'Funkverbindung', details: 'Seit einigen Minuten keine Daten. Angezeigt wird die letzte bekannte Position.', op: 'Verbindung verloren · letzte Position', action: 'Funkverbindung und Antenne prüfen'}),
+    akku: v => ({code: 'W-118', severity: 'warning', message: v.fixed ? 'Akku fast leer' : 'Tank fast leer', bereich: v.fixed ? 'Energieversorgung · Akku' : 'Kraftstoffversorgung', details: v.fixed ? 'Akkustand 9 % · Rückkehr zur Ladestation empfohlen.' : 'Tankfüllstand 9 % · Tanken empfohlen.', energie: 9, action: v.fixed ? 'Roboter zur Ladestation fahren und Akku laden' : 'Tank auffüllen'}),
+    saatgut: () => ({code: 'W-302', severity: 'warning', message: 'Saatgut fast leer', bereich: 'Sämaschine · Saatgutbehälter', details: 'Saatgutfüllstand 8 % · 48 kg verbleibend.', action: 'Saatgut vor der nächsten Aufgabe nachfüllen'})
   };
   // Positionen auf dem Hof (Koordinaten der Hofkarte, 1040 × 900).
   const ORTE = {
@@ -63,7 +69,7 @@
     } else if (STOERUNGEN[art]) {
       const m = STOERUNGEN[art](v);
       rec.issues.unshift({id: `${r.id}-wizard-${Date.now()}`, name: m.message, severity: m.severity, code: m.code, component: m.bereich, occurred: jetztIso(),
-        resolved: '', acknowledgedAt: '', description: m.details, status: 'active', current: true, wizard: true});
+        resolved: '', acknowledgedAt: '', description: m.details, action: m.action || m.op || 'Meldung prüfen', status: 'active', current: true, wizard: true});
     }
     if (typeof robotMaintenanceState !== 'undefined' && robotMaintenanceState.robotId === r.id) robotMaintenanceState.issues = rec.issues;
     angewendet[r.id] = art || '';
@@ -72,14 +78,28 @@
   let welt = {wetter: 'normal', roboter: {}};
   function anwenden(neu) {
     welt = neu && typeof neu === 'object' ? neu : {wetter: 'normal', roboter: {}};
+    const szenarioReset = welt.wetter === 'normal' && !Object.keys(welt.roboter || {}).length;
+    if (szenarioReset) {
+      Object.keys(angewendet).forEach(id => delete angewendet[id]);
+      if (typeof globalEmergencyActive !== 'undefined') globalEmergencyActive = false;
+      emergencyPreviousActions.clear();
+      emergencyPreviousAlerts.clear();
+      emergencyReleaseChoices.clear();
+      emergencyBlockedRobots.clear();
+      robotEmergencyPreviousAlerts.clear();
+    }
     Object.keys(fleetOperatingStates).forEach(k => delete fleetOperatingStates[k]);
     Object.assign(fleetOperatingStates, JSON.parse(JSON.stringify(basisOps)));
     Object.keys(fleetMountedImplements).forEach(k => delete fleetMountedImplements[k]);
     Object.assign(fleetMountedImplements, basisGeraete);
     data.forEach(r => {
-      const b = r.basis, o = welt.roboter?.[r.id] || {}, v = fleetVehicles.find(x => x.id === r.id);
-      Object.assign(r, {status: b.status, time: b.time, b: b.b, p: b.p, x: b.x, y: b.y, hofOrt: ''});
+      const b = basisRoboter.get(r.id) || {}, o = welt.roboter?.[r.id] || {}, v = fleetVehicles.find(x => x.id === r.id);
+      Object.assign(r, {status: b.status, time: b.time, b: b.b, p: b.p, x: b.x, y: b.y, area: b.area, atFarm: b.atFarm, hofOrt: b.hofOrt});
       r.alert = basisAlarm.get(r.id) ? {...basisAlarm.get(r.id)} : null;
+      if (mitFehlerspeicher && szenarioReset && robotMaintenanceRecords[r.id]) {
+        const history = robotMaintenanceRecords[r.id].history || [];
+        robotMaintenanceRecords[r.id] = {issues: robotIssueSeed(r.id), history};
+      }
       if (mitFehlerspeicher) {
         stoerungAnwenden(r, o.stoerung, v);
         r.alert = robotSystemAlert(r.id);
@@ -108,7 +128,7 @@
       }
     });
     wetterAnwenden(welt.wetter);
-    try { window.roboplanAktualisieren?.(); } catch (err) { console.warn(err); }
+    try { roboterkartenAktualisieren(); } catch (err) { console.warn(err); }
   }
 
   // ------------------------------------------------------------ Wetter
@@ -139,6 +159,74 @@
     if (current && original.current) current.innerHTML = unwetter ? UNWETTER.current : original.current;
     if ($('weather-view-hours') && original.hours) $('weather-view-hours').innerHTML = unwetter ? UNWETTER.hours.map(([t, i, g, d]) => `<div><span>${t}</span><b>${i}</b><strong>${g}</strong><small>${d}</small></div>`).join('') : original.hours;
     if (!$('wetter').hidden) renderOverviewWeather();
+  }
+
+  // Die Haupt-App rendert die Übersichts- und Flottenkarten beim Start einmalig.
+  // Wizard-Befehle ändern die zugrunde liegenden Daten jedoch später. Deshalb
+  // werden die sichtbaren Statuswerte hier gezielt nachgezogen.
+  function roboterkartenAktualisieren() {
+    data.forEach(r => {
+      const position = r.atFarm && r.hofOrt ? {x: r.x, y: r.y} : overviewRobotMapPosition(r);
+      const pin = document.querySelector(`[data-map-robot="${r.id}"]`);
+      if (pin) {
+        pin.style.left = position.x + '%';
+        pin.style.top = position.y + '%';
+        pin.style.setProperty('--pin', robotStatusColor(r.id));
+        pin.setAttribute('aria-label', `Wetter bei ${robotDisplayName(r.id)} anzeigen · ${fleetVehicles.find(v => v.id === r.id)?.type || 'Roboter'} · ${robotStatusLabel(r.id)}`);
+      }
+      const card = document.querySelector(`[data-overview-robot="${r.id}"]`);
+      if (!card) return;
+      const severity = r.alert?.severity || 'ok';
+      card.classList.remove('robot-alert-error', 'robot-alert-warning');
+      if (r.alert) card.classList.add('robot-alert-' + severity);
+      const badge = card.querySelector('.statusline .badge');
+      if (badge) {
+        badge.classList.toggle('robot-status-badge-clickable', Boolean(r.alert));
+        if (r.alert) {
+          badge.setAttribute('role', 'button');
+          badge.setAttribute('tabindex', '0');
+          badge.setAttribute('title', r.alert.message + ' öffnen');
+          badge.onclick = event => { event.preventDefault(); event.stopPropagation(); openRobotIssueFromFleet(r.id); };
+          badge.onkeydown = event => { if (['Enter', ' '].includes(event.key)) { event.preventDefault(); event.stopPropagation(); openRobotIssueFromFleet(r.id); } };
+        } else {
+          badge.removeAttribute('role');
+          badge.removeAttribute('tabindex');
+          badge.removeAttribute('title');
+          badge.onclick = null;
+          badge.onkeydown = null;
+        }
+      }
+      if (badge) badge.textContent = `${severity === 'error' ? '⛔' : r.alert ? '⚠' : '●'}  ${r.alert ? r.alert.message : robotOperationalLabel(r)}`;
+      const area = card.querySelector('.statusline .area');
+      if (area) area.textContent = 'Einsatzort: ' + r.area;
+      const ring = card.querySelector('.ring');
+      if (ring) {
+        ring.style.setProperty('--p', r.p);
+        ring.setAttribute('aria-label', r.p + ' Prozent erledigt');
+        const value = ring.querySelector('strong');
+        if (value) value.innerHTML = `${r.p}<small>%</small>`;
+      }
+      const remaining = card.querySelector('.remaining strong');
+      if (remaining) remaining.textContent = r.atFarm || window.studieWelt.restMin(r.time) === null ? r.time : r.time + ' verbleibend';
+      const tool = card.querySelector(`[data-robot-tool="${r.id}"]`);
+      if (tool) tool.textContent = 'Anbaugerät: ' + fleetMountedToolName(fleetVehicles.find(v => v.id === r.id));
+      const miniMap = card.querySelector('.robot-static-map');
+      if (miniMap) miniMap.innerHTML = robotOverviewMap(r);
+    });
+    const counts = data.reduce((result, robot) => {
+      const alert = robotSystemAlert(robot.id) || robot.alert;
+      if (alert?.severity === 'error') result.error++;
+      else if (alert?.severity === 'warning') result.warning++;
+      else result.ok++;
+      return result;
+    }, {error: 0, warning: 0, ok: 0});
+    const zaehler = [['error', 'Fehler'], ['warning', 'Warnung'], ['ok', 'OK']];
+    const header = document.getElementById('header-alerts');
+    if (header) header.innerHTML = zaehler.map(([kind, label]) => `<span class="fleet-alert-${kind}" title="${counts[kind]} ${label}${kind === 'warning' && counts[kind] !== 1 ? 'en' : ''}" aria-label="${counts[kind]} ${label}${kind === 'warning' && counts[kind] !== 1 ? 'en' : ''}"><i aria-hidden="true"></i><b aria-hidden="true">${counts[kind]}</b><span class="header-alert-label" aria-hidden="true">${label}${kind === 'warning' && counts[kind] !== 1 ? 'en' : ''}</span></span>`).join('');
+    const overviewAlerts = document.getElementById('overview-alerts');
+    if (overviewAlerts) overviewAlerts.innerHTML = `<button type="button" class="fleet-alert-error" data-robot-filter="error" aria-pressed="false" onclick="filterOverviewRobots('error')"><i aria-hidden="true"></i>${counts.error} Fehler</button><button type="button" class="fleet-alert-warning" data-robot-filter="warning" aria-pressed="false" onclick="filterOverviewRobots('warning')"><i aria-hidden="true"></i>${counts.warning} Warnung${counts.warning === 1 ? '' : 'en'}</button><button type="button" class="fleet-alert-ok" data-robot-filter="ok" aria-pressed="false" onclick="filterOverviewRobots('ok')"><i aria-hidden="true"></i>${counts.ok} OK</button>`;
+    if (!document.getElementById('fehler')?.hidden) renderFaultOverview();
+    if (!document.getElementById('roboterdetail')?.hidden && robotProfileId) renderRobotProfile(robotProfileId);
   }
   // Tagesvorschau und Regenradar werden beim Öffnen der Wetterseite neu erzeugt.
   const origWetterSeite = window.renderOverviewWeather;
@@ -236,5 +324,6 @@
     else if (cmd.befehl === 'vorbereiten') vorbereiten(cmd);
   }
 
+  window.roboplanAktualisieren = roboterkartenAktualisieren;
   window.studieWelt = {anwenden, steuerung, restMin, aktuell: () => welt};
 })();

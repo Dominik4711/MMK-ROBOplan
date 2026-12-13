@@ -1,0 +1,107 @@
+{
+ "id": "20261212-215450-P16",
+ "teilnehmer": "P16",
+ "gruppe": "",
+ "rolle": "p002",
+ "notiz": "",
+ "rollenrechte": true,
+ "erstellt": 1797108890422,
+ "beendet": 1797113087393,
+ "phase": "beendet",
+ "index": 1,
+ "einwilligung": 1797108893053,
+ "aufgaben": [
+  {
+   "id": "UC4b",
+   "titel": "UC 4 Spontanen Befehl geben",
+   "text": "Der FarmDroid · 2 hackt gerade auf der „Bachwiese“. Er soll ab sofort 8 cm tief arbeiten. Geben Sie ihm diese Anweisung.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "UC5",
+   "titel": "UC 5 Historische Arbeitsparameter einer Maßnahme abfragen",
+   "text": "Sie planen die nächste Maßnahme auf dem Feld „Bachwiese“ und müssen vorher wissen, wie der Boden zuletzt bearbeitet wurde. Finden Sie heraus, mit welcher Arbeitstiefe und Geschwindigkeit der JD 6R 215 dort das letzte Mal gegrubbert hat, und sagen Sie beides laut.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  }
+ ],
+ "ergebnisse": [
+  {
+   "id": "UC4b",
+   "titel": "UC 4 Spontanen Befehl geben",
+   "start": 1797108895115,
+   "ende": 1797112853383,
+   "dauerMs": 3958268,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 0,
+    "ansichtenEindeutig": 1,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": []
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC5",
+   "titel": "UC 5 Historische Arbeitsparameter einer Maßnahme abfragen",
+   "start": 1797112880786,
+   "ende": 1797113087393,
+   "dauerMs": 206607,
+   "ergebnis": "durch Testleitung beendet",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "seqSkala": null,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 0,
+    "ansichtenEindeutig": 1,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": []
+   },
+   "notizen": []
+  }
+ ],
+ "fragebogen": null,
+ "ki": [],
+ "notizen": [],
+ "ausgeschlossen": false
+}

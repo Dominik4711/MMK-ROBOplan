@@ -1,0 +1,161 @@
+{
+ "id": "20261212-212216-P14",
+ "teilnehmer": "P14",
+ "gruppe": "",
+ "rolle": "p002",
+ "notiz": "",
+ "rollenrechte": true,
+ "erstellt": 1797106936454,
+ "beendet": 1797108866813,
+ "phase": "beendet",
+ "index": 1,
+ "einwilligung": 1797106941521,
+ "aufgaben": [
+  {
+   "id": "UC4b",
+   "titel": "UC 4 Spontanen Befehl geben",
+   "text": "Der FarmDroid · 2 hackt gerade auf der „Bachwiese“. Er soll ab sofort 8 cm tief arbeiten. Geben Sie ihm diese Anweisung.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  },
+  {
+   "id": "UC5",
+   "titel": "UC 5 Historische Arbeitsparameter einer Maßnahme abfragen",
+   "text": "Sie planen die nächste Maßnahme auf dem Feld „Bachwiese“ und müssen vorher wissen, wie der Boden zuletzt bearbeitet wurde. Finden Sie heraus, mit welcher Arbeitstiefe und Geschwindigkeit der JD 6R 215 dort das letzte Mal gegrubbert hat, und sagen Sie beides laut.",
+   "start": "#home",
+   "zuruecksetzen": true,
+   "zeitplan": []
+  }
+ ],
+ "ergebnisse": [
+  {
+   "id": "UC4b",
+   "titel": "UC 4 Spontanen Befehl geben",
+   "start": 1797107012586,
+   "ende": 1797107713574,
+   "dauerMs": 700988,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 58,
+    "tapsAktiv": 57,
+    "tapsOhneWirkung": 1,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 28,
+    "ansichtswechsel": 9,
+    "ansichtenEindeutig": 7,
+    "ruecksprunge": 3,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home",
+     "konto-einstellungen",
+     "auftragsverwaltung",
+     "aufgabe-6",
+     "auftragsverwaltung",
+     "aufgabe-5",
+     "auftragsverwaltung",
+     "aufgabe-3",
+     "ackerschlagskarte",
+     "auftragsverwaltung"
+    ],
+    "autoErfolg": false,
+    "aktionen": [
+     "openTaskOverview",
+     "openTaskOverview",
+     "openTaskOverview",
+     "toggleDispatchSuggestion",
+     "toggleDispatchSuggestion"
+    ]
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC5",
+   "titel": "UC 5 Historische Arbeitsparameter einer Maßnahme abfragen",
+   "start": 1797107730960,
+   "ende": 1797108866813,
+   "dauerMs": 1135853,
+   "ergebnis": "durch Testleitung beendet",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": null,
+   "seqSkala": null,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 21,
+    "tapsAktiv": 21,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 14,
+    "ansichtswechsel": 14,
+    "ansichtenEindeutig": 7,
+    "ruecksprunge": 8,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home",
+     "home + global-emergency-dialog",
+     "home",
+     "roboter-maintenance-3 + robot-maintenance-detail-dialog",
+     "roboter-maintenance-3",
+     "roboter-3",
+     "roboter-3 + robot-maintenance-detail-dialog",
+     "roboter-3",
+     "home",
+     "home + global-emergency-dialog",
+     "home",
+     "home + global-emergency-dialog",
+     "home",
+     "roboter-1",
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": [
+     "setRobotCamera",
+     "setRobotCamera",
+     "setRobotDemoAction",
+     "setRobotCamera",
+     "setRobotCamera"
+    ]
+   },
+   "notizen": [],
+   "eingriffeSzenario": 2
+  }
+ ],
+ "fragebogen": null,
+ "ki": [],
+ "notizen": [],
+ "ausgeschlossen": false,
+ "eingriffe": [
+  {
+   "zeit": 1797108845953,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "welt-zuruecksetzen",
+   "details": {},
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797108858953,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "welt-zuruecksetzen",
+   "details": {},
+   "art": "szenario"
+  }
+ ]
+}

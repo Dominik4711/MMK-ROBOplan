@@ -1,0 +1,1560 @@
+{
+ "id": "20261212-151906-P11",
+ "teilnehmer": "P11",
+ "gruppe": "",
+ "rolle": "p001",
+ "notiz": "",
+ "rollenrechte": true,
+ "erstellt": 1797085146365,
+ "beendet": 1797102114821,
+ "phase": "beendet",
+ "index": 6,
+ "einwilligung": 1797085158121,
+ "aufgaben": [
+  {
+   "id": "T-001",
+   "titel": "T-001 Betriebszustände erkennen",
+   "text": "Drei Roboter arbeiten gerade auf unterschiedlichen Feldern: AgBot · 1, FarmDroid · 2 und AgBot · 2. Sag laut, in welchem Zustand jeder dieser drei Roboter gerade ist. Bleib dabei auf der Startseite.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "T-002",
+   "titel": "T-002 Auftragsfortschritt finden",
+   "text": "Finde heraus, wie weit Roboter 2 (FarmDroid · 1) mit seinem aktuellen Auftrag ist. Sag es laut.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "T-003",
+   "titel": "T-003 Störung zuordnen",
+   "text": "Während der Feldarbeit meldet ein Roboter eine Störung. Finde heraus, welcher Roboter betroffen ist und was das Problem ist. Sag beides laut.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "UC1",
+   "titel": "UC 1 Auftrag über die Schlagkartei anlegen",
+   "text": "Auf dem Feld „Mühlenkamp“ soll nach dem Grubbern Winterweizen gesät werden – innerhalb dieser Woche. Plane diese Maßnahme so, dass ein passendes Fahrzeug sie übernimmt.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "UC2",
+   "titel": "UC 2 Reihenfolge vorschlagen lassen",
+   "text": "Auf dem Feld „Sonnenstück“ wurden Kartoffeln geerntet. Jetzt soll der Boden gegrubbert und Winterweizen gesät werden. Lass dir von ROBOplan vorschlagen, in welcher Reihenfolge und wann du das am besten machst, und plane danach den ersten Arbeitsschritt ein.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "UC3",
+   "titel": "UC 3 Mehrere Schläge planen und Maschinen zuordnen",
+   "text": "Mehrere Felder müssen in den nächsten Tagen bearbeitet werden, zwei Aufträge sind noch keinem Fahrzeug zugeteilt. Lass dir eine Einsatzplanung vorschlagen, prüfe sie, passe sie bei Bedarf an und gib den Plan an die Roboter frei.",
+   "start": "#home",
+   "zuruecksetzen": true
+  },
+  {
+   "id": "UC4a",
+   "titel": "UC 4 Auf Wetterwarnung reagieren",
+   "text": "Deine Roboter arbeiten gerade auf den Feldern. Du bist auf dem Hof und schaust ab und zu auf das Tablet. Reagiere auf Meldungen deiner Roboter so, wie du es im Alltag tun würdest.",
+   "start": "#home",
+   "zuruecksetzen": true
+  }
+ ],
+ "ergebnisse": [
+  {
+   "id": "T-001",
+   "titel": "T-001 Betriebszustände erkennen",
+   "start": 1797085167781,
+   "ende": 1797085179934,
+   "dauerMs": 12153,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 2,
+    "ansichtswechsel": 0,
+    "ansichtenEindeutig": 1,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": []
+   },
+   "notizen": []
+  },
+  {
+   "id": "T-002",
+   "titel": "T-002 Auftragsfortschritt finden",
+   "start": 1797085195197,
+   "ende": 1797086353602,
+   "dauerMs": 1158405,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 4,
+   "metriken": {
+    "taps": 36,
+    "tapsAktiv": 24,
+    "tapsOhneWirkung": 12,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 23,
+    "ansichtswechsel": 15,
+    "ansichtenEindeutig": 8,
+    "ruecksprunge": 8,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home",
+     "ackerschlagskarte",
+     "ackerschlagskarte/aufgabenplanung",
+     "auftragsverwaltung",
+     "home",
+     "roboter-maintenance-1 + robot-maintenance-detail-dialog",
+     "roboter-maintenance-1",
+     "roboter-maintenance-1 + robot-maintenance-detail-dialog",
+     "roboter-maintenance-1",
+     "home",
+     "roboter-maintenance-1 + robot-maintenance-detail-dialog",
+     "roboter-maintenance-1",
+     "home",
+     "roboter-maintenance-4 + robot-maintenance-detail-dialog",
+     "roboter-maintenance-4",
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": [
+     "openFieldPlanner",
+     "saveFieldTask",
+     "setRobotCamera",
+     "focusOverviewRobot",
+     "focusOverviewRobot",
+     "focusOverviewRobot",
+     "focusOverviewRobot",
+     "setRobotCamera",
+     "focusOverviewRobot",
+     "focusOverviewRobot",
+     "setRobotCamera",
+     "ki-antwort",
+     "ki-antwort"
+    ]
+   },
+   "notizen": [],
+   "eingriffeSzenario": 41,
+   "eingriffeHilfe": 4
+  },
+  {
+   "id": "T-003",
+   "titel": "T-003 Störung zuordnen",
+   "start": 1797086357106,
+   "ende": 1797086358861,
+   "dauerMs": 1755,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 0,
+    "ansichtenEindeutig": 1,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": []
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC1",
+   "titel": "UC 1 Auftrag über die Schlagkartei anlegen",
+   "start": 1797086361875,
+   "ende": 1797086364311,
+   "dauerMs": 2436,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 0,
+    "ansichtenEindeutig": 1,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": []
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC2",
+   "titel": "UC 2 Reihenfolge vorschlagen lassen",
+   "start": 1797086367517,
+   "ende": 1797086369478,
+   "dauerMs": 1961,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 0,
+    "ansichtenEindeutig": 1,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": []
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC3",
+   "titel": "UC 3 Mehrere Schläge planen und Maschinen zuordnen",
+   "start": 1797086373404,
+   "ende": 1797086375318,
+   "dauerMs": 1914,
+   "ergebnis": "fertig",
+   "bewertung": null,
+   "autoErfolg": false,
+   "autoErfolgNachMs": null,
+   "seq": 5,
+   "seqSkala": 5,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 0,
+    "ansichtenEindeutig": 1,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": []
+   },
+   "notizen": []
+  },
+  {
+   "id": "UC4a",
+   "titel": "UC 4 Auf Wetterwarnung reagieren",
+   "start": 1797086384487,
+   "ende": 1797102114821,
+   "dauerMs": 15730334,
+   "ergebnis": "durch Testleitung beendet",
+   "bewertung": null,
+   "autoErfolg": true,
+   "autoErfolgNachMs": 62699,
+   "seq": null,
+   "seqSkala": null,
+   "seqKommentar": "",
+   "hinweise": 0,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 0,
+    "ansichtenEindeutig": 1,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": []
+   },
+   "notizen": [],
+   "eingriffeSzenario": 23,
+   "autoErfolgMitHilfe": false
+  }
+ ],
+ "fragebogen": null,
+ "ki": [
+  {
+   "zeit": 1797086258942,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "Hallo",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797086286073,
+   "index": 1,
+   "art": "testleitung-ausblenden",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797086289755,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "dfhknkfsngnösdngvfl",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797086431207,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "AgBot · 2: Achtung: Über „An den Pappeln“ zieht in etwa 30 Minuten Starkregen auf. Die Aussaat ist zu 81 Prozent erledigt. Soll ich pausieren, fortsetzen oder abbrechen? [Pausieren / Fortsetzen / Abbrechen]",
+   "aktion": "",
+   "modus": "meldung",
+   "quelle": "testleitung",
+   "vorlage": "uc4-starkregen"
+  },
+  {
+   "zeit": 1797086446949,
+   "index": 6,
+   "art": "ki-aktion",
+   "text": "Fortsetzen",
+   "aktion": "roboter-weiter:4",
+   "modus": "meldung",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797086448483,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "AgBot · 2: Verstanden. Ich setze die Aussaat fort und melde mich, wenn es kritisch wird.",
+   "aktion": "roboter-weiter:4",
+   "modus": "direkt",
+   "quelle": "folge",
+   "vorlage": "uc4-fortgesetzt"
+  },
+  {
+   "zeit": 1797086449503,
+   "index": 6,
+   "art": "ki-aktion",
+   "text": "roboter-weiter:4",
+   "aktion": "roboter-weiter:4",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797086449549,
+   "index": 6,
+   "art": "ki-aktion",
+   "text": "roboter-weiter:4",
+   "aktion": "roboter-weiter:4",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797086449665,
+   "index": 6,
+   "art": "ki-aktion",
+   "text": "roboter-weiter:4",
+   "aktion": "roboter-weiter:4",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797086465885,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "Heute bleibt es trocken. Die Regenwahrscheinlichkeit liegt bei höchstens 30 Prozent, gegen 18 Uhr zieht es sich etwas zu. Regnerisch wird es erst am Samstag.",
+   "aktion": "seite:wetter",
+   "modus": "vorschlag",
+   "quelle": "testleitung",
+   "vorlage": "wetter-heute"
+  },
+  {
+   "zeit": 1797086480163,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "AgBot · 2: Achtung: Über „An den Pappeln“ zieht in etwa 30 Minuten Starkregen auf. Die Aussaat ist zu 81 Prozent erledigt. Soll ich pausieren, fortsetzen oder abbrechen? [Pausieren / Fortsetzen / Abbrechen]",
+   "aktion": "",
+   "modus": "meldung",
+   "quelle": "testleitung",
+   "vorlage": "uc4-starkregen"
+  },
+  {
+   "zeit": 1797086500888,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "AgBot · 2: Ich habe keine Rückmeldung erhalten und vorsorglich pausiert. Bitte melde dich, wenn es weitergehen soll.",
+   "aktion": "roboter-pause:4",
+   "modus": "meldung",
+   "quelle": "testleitung",
+   "vorlage": "uc4-keine-reaktion"
+  },
+  {
+   "zeit": 1797086502070,
+   "index": 6,
+   "art": "ki-aktion",
+   "text": "roboter-pause:4",
+   "aktion": "roboter-pause:4",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797086502255,
+   "index": 6,
+   "art": "ki-aktion",
+   "text": "roboter-pause:4",
+   "aktion": "roboter-pause:4",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797086502915,
+   "index": 6,
+   "art": "ki-aktion",
+   "text": "roboter-pause:4",
+   "aktion": "roboter-pause:4",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797086509648,
+   "index": 6,
+   "art": "ki-start",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797086523108,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "AgBot · 2: Verstanden. Ich setze die Aussaat fort und melde mich, wenn es kritisch wird.",
+   "aktion": "roboter-weiter:4",
+   "modus": "direkt",
+   "quelle": "testleitung",
+   "vorlage": "uc4-fortgesetzt"
+  },
+  {
+   "zeit": 1797086523175,
+   "index": 6,
+   "art": "ki-stop",
+   "text": "",
+   "aktion": "",
+   "modus": "testleitung",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797086523259,
+   "index": 6,
+   "art": "ki-aktion",
+   "text": "roboter-weiter:4",
+   "aktion": "roboter-weiter:4",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797086524121,
+   "index": 6,
+   "art": "ki-aktion",
+   "text": "roboter-weiter:4",
+   "aktion": "roboter-weiter:4",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797086524595,
+   "index": 6,
+   "art": "ki-aktion",
+   "text": "roboter-weiter:4",
+   "aktion": "roboter-weiter:4",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797086543711,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "Einen Moment, ich schaue nach.",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": "moment"
+  },
+  {
+   "zeit": 1797086549177,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "Hallo!",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797086557893,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "Was geht du krasser dude!",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797086576196,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "Hier. Ich gib dir Button bidde.",
+   "aktion": "seite:ackerschlagskarte",
+   "modus": "vorschlag",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797086831057,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "Der AgBot · 1 steckt auf dem Feld „Hinterm Haus“ fest und braucht einen Eingriff. Soll ich das Problem behenen indem ich den Roboter freischaufeln lasse?",
+   "aktion": "roboter:1",
+   "modus": "vorschlag",
+   "quelle": "testleitung",
+   "vorlage": "stoerung-r1"
+  },
+  {
+   "zeit": 1797086853820,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "Wird erledigt Chef!",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797086856318,
+   "index": 6,
+   "art": "testleitung-denkt",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797086868847,
+   "index": 6,
+   "art": "testleitung-antwort",
+   "text": "Wird erledigt Chef!\nKuss!",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797086873919,
+   "index": 6,
+   "art": "testleitung-ausblenden",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797096095128,
+   "index": 6,
+   "art": "ki-start",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797096098088,
+   "index": 6,
+   "art": "ki-stop",
+   "text": "",
+   "aktion": "",
+   "modus": "geschlossen",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797096203249,
+   "index": 6,
+   "art": "ki-start",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797096211064,
+   "index": 6,
+   "art": "ki-stop",
+   "text": "",
+   "aktion": "",
+   "modus": "geschlossen",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797096336527,
+   "index": 6,
+   "art": "ki-start",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797096338627,
+   "index": 6,
+   "art": "ki-stop",
+   "text": "",
+   "aktion": "",
+   "modus": "geschlossen",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797101445762,
+   "index": 6,
+   "art": "ki-start",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797101450870,
+   "index": 6,
+   "art": "ki-stop",
+   "text": "",
+   "aktion": "",
+   "modus": "teilnehmer",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797101452167,
+   "index": 6,
+   "art": "ki-start",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797101452597,
+   "index": 6,
+   "art": "ki-stop",
+   "text": "",
+   "aktion": "",
+   "modus": "teilnehmer",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797101453620,
+   "index": 6,
+   "art": "ki-start",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797101454047,
+   "index": 6,
+   "art": "ki-stop",
+   "text": "",
+   "aktion": "",
+   "modus": "teilnehmer",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797101454446,
+   "index": 6,
+   "art": "ki-start",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797101454918,
+   "index": 6,
+   "art": "ki-stop",
+   "text": "",
+   "aktion": "",
+   "modus": "teilnehmer",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797101460154,
+   "index": 6,
+   "art": "ki-start",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797101462564,
+   "index": 6,
+   "art": "ki-stop",
+   "text": "",
+   "aktion": "",
+   "modus": "geschlossen",
+   "quelle": "ipad"
+  }
+ ],
+ "notizen": [],
+ "ausgeschlossen": false,
+ "eingriffe": [
+  {
+   "zeit": 1797085664502,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085671115,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085673747,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "festgefahren"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085676656,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 4,
+    "art": "festgefahren"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085680640,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 2,
+    "art": "festgefahren"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085687071,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": 15,
+    "roboter": [
+     "3"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085688149,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085690106,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": 15,
+    "roboter": [
+     "3"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085691242,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": 60,
+    "roboter": [
+     "3"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085695271,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": 60,
+    "roboter": [
+     "3"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085718641,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085724311,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "welt-zuruecksetzen",
+   "details": {},
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085742472,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "position",
+   "details": {
+    "roboter": 6,
+    "ort": "maschinenhalle"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085746844,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "position",
+   "details": {
+    "roboter": 6,
+    "ort": "werkstatt"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085750176,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "position",
+   "details": {
+    "roboter": 6,
+    "ort": "hofausfahrt"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085753096,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "position",
+   "details": {
+    "roboter": 6,
+    "ort": "hofplatz"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085762134,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "geraet",
+   "details": {
+    "roboter": 1,
+    "geraet": "abgebaut"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085770657,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "hervorheben",
+   "details": {
+    "ziel": "nav-home"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797085778919,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "hervorheben",
+   "details": {
+    "ziel": "feld-sonnenstueck"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797085788678,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "hervorheben",
+   "details": {
+    "ziel": "mehr-r1"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797085796474,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "hervorheben",
+   "details": {
+    "ziel": "fortschritt-r2"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797085916536,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085941027,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 2,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085970397,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 2,
+    "art": "akku"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085978770,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 2,
+    "art": "keine"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085981781,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 2,
+    "art": "standard"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085997907,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": 15,
+    "roboter": [
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086000092,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": 15,
+    "roboter": [
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086002390,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": 15,
+    "roboter": [
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086003407,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": 15,
+    "roboter": [
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086005345,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": 15,
+    "roboter": [
+     "2",
+     "3"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086006209,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": 15,
+    "roboter": [
+     "2",
+     "3"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086007118,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": 15,
+    "roboter": [
+     "2",
+     "3"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086007851,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": 15,
+    "roboter": [
+     "2",
+     "3"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086016164,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": "fertig",
+    "roboter": [
+     "2"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086025315,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": "fertig",
+    "roboter": [
+     "3"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086125378,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "welt-zuruecksetzen",
+   "details": {},
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086132092,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": 15,
+    "roboter": [
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086133739,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": 15,
+    "roboter": [
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086140430,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "fortschritt",
+   "details": {
+    "minuten": 15,
+    "roboter": [
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086176780,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "position",
+   "details": {
+    "roboter": 6,
+    "ort": "hofplatz"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086182804,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "position",
+   "details": {
+    "roboter": 6,
+    "ort": "maschinenhalle"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086189038,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "position",
+   "details": {
+    "roboter": 6,
+    "ort": "hofausfahrt"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086194771,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "position",
+   "details": {
+    "roboter": 5,
+    "ort": "hofausfahrt"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086194814,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "position",
+   "details": {
+    "roboter": 5,
+    "ort": "hofausfahrt"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086410718,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086418758,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086473314,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086474766,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086478555,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086588260,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "position",
+   "details": {
+    "roboter": 5,
+    "ort": "hofausfahrt"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086622712,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 2,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086762545,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "saatgut"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086768480,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "saatgut"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086771023,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "verbindung"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086788287,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 4,
+    "art": "verbindung"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086878250,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "standard"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086882037,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "keine"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797086921612,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797087111089,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797087120519,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 2,
+    "art": "akku"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797087132718,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 3,
+    "art": "saatgut"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797087141616,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 6,
+    "art": "verbindung"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797087145308,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 5,
+    "art": "festgefahren"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797087237198,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 5,
+    "art": "festgefahren"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797087248226,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 6,
+    "art": "festgefahren"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797087505577,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 6,
+    "art": "keine"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797101112713,
+   "index": 6,
+   "phase": "laeuft",
+   "befehl": "welt-zuruecksetzen",
+   "details": {},
+   "art": "szenario"
+  }
+ ]
+}

@@ -6,9 +6,9 @@
  "notiz": "",
  "rollenrechte": true,
  "erstellt": 1797005444146,
- "beendet": null,
- "phase": "laeuft",
- "index": 0,
+ "beendet": 1797085141658,
+ "phase": "beendet",
+ "index": 1,
  "einwilligung": 1797005448006,
  "aufgaben": [
   {
@@ -216,31 +216,80 @@
    "id": "T-001",
    "titel": "T-001 Betriebszustände erkennen",
    "start": 1797005449716,
-   "ende": null,
-   "dauerMs": null,
-   "ergebnis": null,
+   "ende": 1797077554399,
+   "dauerMs": 72104683,
+   "ergebnis": "fertig",
    "bewertung": null,
    "autoErfolg": false,
    "autoErfolgNachMs": null,
-   "seq": null,
+   "seq": 7,
    "hinweise": 0,
-   "metriken": null,
+   "metriken": {
+    "taps": 8,
+    "tapsAktiv": 7,
+    "tapsOhneWirkung": 1,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 3,
+    "ansichtswechsel": 7,
+    "ansichtenEindeutig": 5,
+    "ruecksprunge": 3,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home",
+     "auftragsverwaltung",
+     "aufgabe-1",
+     "auftragsverwaltung",
+     "aufgabe-6",
+     "auftragsverwaltung",
+     "aufgabe-3",
+     "auftragsverwaltung"
+    ],
+    "autoErfolg": false,
+    "aktionen": [
+     "openTaskOverview",
+     "openTaskOverview",
+     "openTaskOverview"
+    ]
+   },
    "notizen": []
   },
   {
    "id": "T-002",
    "titel": "T-002 Auftragsfortschritt finden",
-   "start": null,
-   "ende": null,
-   "dauerMs": null,
-   "ergebnis": null,
+   "start": 1797077565689,
+   "ende": 1797085141658,
+   "dauerMs": 7575969,
+   "ergebnis": "durch Testleitung beendet",
    "bewertung": null,
    "autoErfolg": false,
    "autoErfolgNachMs": null,
    "seq": null,
-   "hinweise": 0,
-   "metriken": null,
-   "notizen": []
+   "hinweise": 9,
+   "metriken": {
+    "taps": 0,
+    "tapsAktiv": 0,
+    "tapsOhneWirkung": 0,
+    "tapsDeaktiviert": 0,
+    "tapsKarte": 0,
+    "wischen": 0,
+    "ansichtswechsel": 0,
+    "ansichtenEindeutig": 1,
+    "ruecksprunge": 0,
+    "kiAnfragen": 0,
+    "zugriffVerweigert": 0,
+    "neuGeladen": 0,
+    "pfad": [
+     "home"
+    ],
+    "autoErfolg": false,
+    "aktionen": []
+   },
+   "notizen": [],
+   "eingriffeSzenario": 58,
+   "eingriffeHilfe": 9
   },
   {
    "id": "T-003",
@@ -319,7 +368,929 @@
   }
  ],
  "fragebogen": null,
- "ki": [],
+ "ki": [
+  {
+   "zeit": 1797084471591,
+   "index": 1,
+   "art": "ki-start",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797084474359,
+   "index": 1,
+   "art": "ki-stop",
+   "text": "",
+   "aktion": "",
+   "modus": "geschlossen",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797084515198,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "Ich habe den Auftrag für „Hinterm Haus“ vorbereitet. Bitte prüfe ihn und übertrage ihn in den Aufgabenspeicher.",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797084556207,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "hallo",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797084562055,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "",
+   "aktion": "seite:auftragsverwaltung",
+   "modus": "vorschlag",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797084692446,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "Ich habe den Auftrag für „Hinterm Haus“ vorbereitet. Bitte prüfe ihn und übertrage ihn in den Aufgabenspeicher.",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797084711534,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "hallo",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797084718829,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "hallo",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797084723423,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "Roboter 2, der FarmDroid · 1, hackt auf „Hinterm Haus“. Der Auftrag ist zu 32 Prozent erledigt, er braucht noch etwa 2 Stunden und 10 Minuten.",
+   "aktion": "roboter:2",
+   "modus": "vorschlag",
+   "quelle": "testleitung",
+   "vorlage": "fortschritt-r2"
+  },
+  {
+   "zeit": 1797084726436,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "Das habe ich leider nicht verstanden. Kannst du das bitte wiederholen?",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": "nicht-verstanden"
+  },
+  {
+   "zeit": 1797084731401,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "Heute bleibt es trocken. Die Regenwahrscheinlichkeit liegt bei höchstens 30 Prozent, gegen 18 Uhr zieht es sich etwas zu. Regnerisch wird es erst am Samstag.",
+   "aktion": "seite:wetter",
+   "modus": "vorschlag",
+   "quelle": "testleitung",
+   "vorlage": "wetter-heute"
+  },
+  {
+   "zeit": 1797084767968,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "Für die Aussaat auf dem Mühlenkamp passt der AgBot · 2 mit der LEMKEN Saphir. Er ist ab morgen früh frei.",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": "uc1-maschinen"
+  },
+  {
+   "zeit": 1797084769510,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "AgBot · 2: Verstanden. Ich setze die Aussaat fort und melde mich, wenn es kritisch wird.",
+   "aktion": "roboter-weiter:4",
+   "modus": "direkt",
+   "quelle": "testleitung",
+   "vorlage": "uc4-fortgesetzt"
+  },
+  {
+   "zeit": 1797084770216,
+   "index": 1,
+   "art": "ki-aktion",
+   "text": "roboter-weiter:4",
+   "aktion": "roboter-weiter:4",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797084770637,
+   "index": 1,
+   "art": "ki-aktion",
+   "text": "roboter-weiter:4",
+   "aktion": "roboter-weiter:4",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797084770724,
+   "index": 1,
+   "art": "ki-aktion",
+   "text": "roboter-weiter:4",
+   "aktion": "roboter-weiter:4",
+   "modus": "direkt",
+   "quelle": "ipad"
+  },
+  {
+   "zeit": 1797084785466,
+   "index": 1,
+   "art": "testleitung-denkt",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797084786819,
+   "index": 1,
+   "art": "testleitung-ausblenden",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797084788449,
+   "index": 1,
+   "art": "testleitung-denkt",
+   "text": "",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797084795777,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "",
+   "aktion": "roboter-weiter:3",
+   "modus": "vorschlag",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797084801861,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "",
+   "aktion": "roboter:5",
+   "modus": "vorschlag",
+   "quelle": "testleitung",
+   "vorlage": ""
+  },
+  {
+   "zeit": 1797085058220,
+   "index": 1,
+   "art": "testleitung-antwort",
+   "text": "Ich habe den Auftrag für „Hinterm Haus“ vorbereitet. Bitte prüfe ihn und übertrage ihn in den Aufgabenspeicher.",
+   "aktion": "",
+   "modus": "",
+   "quelle": "testleitung",
+   "vorlage": ""
+  }
+ ],
  "notizen": [],
- "ausgeschlossen": false
+ "ausgeschlossen": false,
+ "eingriffe": [
+  {
+   "zeit": 1797084504872,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084509323,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084509995,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084515164,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "vorbereiten",
+   "details": {
+    "feld": 1,
+    "arbeit": "Säen",
+    "prioritaet": "week"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797084530960,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084532171,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084541006,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "welt-zuruecksetzen",
+   "details": {},
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084545922,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "hervorheben",
+   "details": {
+    "ziel": "nav-home"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797084547489,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "hervorheben",
+   "details": {
+    "ziel": "nav-home"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797084549667,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "hervorheben",
+   "details": {
+    "ziel": "planen-muehlenkamp"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797084564500,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084606691,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084610340,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "festgefahren"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084613303,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 3,
+    "art": "festgefahren"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084615516,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 2,
+    "art": "festgefahren"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084619388,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 4,
+    "art": "festgefahren"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084624580,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 6,
+    "art": "festgefahren"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084626268,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 5,
+    "art": "festgefahren"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084689872,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "hervorheben",
+   "details": {
+    "ziel": "nav-home"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797084690926,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "hervorheben",
+   "details": {
+    "ziel": "nav-home"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797084691713,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "hervorheben",
+   "details": {
+    "ziel": "nav-home"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797084692428,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "vorbereiten",
+   "details": {
+    "feld": 1,
+    "arbeit": "Säen",
+    "prioritaet": "week"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797084823698,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084824360,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084825355,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084836846,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084837759,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084841301,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "festgefahren"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084842470,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "festgefahren"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084843399,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "position",
+   "details": {
+    "roboter": 5,
+    "ort": "maschinenhalle"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084844370,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "geraet",
+   "details": {
+    "roboter": 1,
+    "geraet": "abgebaut"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084844945,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "position",
+   "details": {
+    "roboter": 5,
+    "ort": "maschinenhalle"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084847684,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "position",
+   "details": {
+    "roboter": 5,
+    "ort": "maschinenhalle"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084868456,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084875851,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084876496,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084877062,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084878074,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084878422,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797084883171,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 4,
+    "art": "festgefahren"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085036525,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085038269,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085038984,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085041866,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085049258,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085049937,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085050172,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085050377,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085050562,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085050748,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085050924,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085051112,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085051275,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085051473,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085051644,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085051847,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085052023,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085052206,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085052421,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085052596,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085052787,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "stoerung",
+   "details": {
+    "roboter": 1,
+    "art": "hindernis"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085058210,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "vorbereiten",
+   "details": {
+    "feld": 1,
+    "arbeit": "Säen",
+    "prioritaet": "week"
+   },
+   "art": "hilfe"
+  },
+  {
+   "zeit": 1797085119486,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085120866,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085120914,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085121536,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "unwetter"
+   },
+   "art": "szenario"
+  },
+  {
+   "zeit": 1797085122496,
+   "index": 1,
+   "phase": "laeuft",
+   "befehl": "wetter",
+   "details": {
+    "art": "normal"
+   },
+   "art": "szenario"
+  }
+ ]
 }

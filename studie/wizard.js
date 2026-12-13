@@ -247,7 +247,14 @@ document.querySelectorAll('[data-vorspulen]').forEach(b => { b.onclick = () => v
 $('st-fertig').onclick = () => { const id = $('st-fertig-roboter').value; if (id) steuern('fortschritt', {werte: {[id]: {fortschritt: 100, restMin: 0}}, minuten: 'fertig'}); };
 $('st-fahren').onclick = () => { if ($('st-hof-roboter').value) steuern('position', {roboter: Number($('st-hof-roboter').value), ort: $('st-ort').value}); };
 $('st-anbauen').onclick = () => steuern('geraet', {roboter: Number($('st-geraet-roboter').value), geraet: $('st-geraet').value});
-$('st-zuruecksetzen').onclick = () => { if (confirm('Szenario auf den Ausgangszustand zurücksetzen?')) steuern('welt-zuruecksetzen'); };
+$('st-zuruecksetzen').onclick = async () => {
+  if (!confirm('Szenario auf den Ausgangszustand zurücksetzen?')) return;
+  const ok = await steuern('welt-zuruecksetzen');
+  if (ok) {
+    $('st-welt').textContent = 'Ausgangszustand';
+    $('hilfe-status').textContent = 'Szenario wurde auf den Ausgangszustand zurückgesetzt.';
+  }
+};
 $('hv-zeigen').onclick = () => {
   if (sitzung?.phase !== 'laeuft') { $('hilfe-status').textContent = 'Hilfen wirken nur während einer laufenden Aufgabe.'; return; }
   steuern('hervorheben', {ziel: $('hv-ziel').value, text: $('hv-text').value.trim(), navigieren: $('hv-navigieren').checked}).then(ok => { if (ok) $('hilfe-status').textContent = 'Hervorhebung gesendet …'; });
@@ -258,6 +265,17 @@ $('vb-los').onclick = async () => {
   const ok = await steuern('vorbereiten', {feld, arbeit: $('vb-arbeit').value, prioritaet: $('vb-prio').value});
   if (ok && $('vb-ansage').checked) post('/api/ki', {art: 'antwort', text: `Ich habe den Auftrag für „${K.felder[feld]}“ vorbereitet. Bitte prüfe ihn und übertrage ihn in den Aufgabenspeicher.`});
   if (ok) $('hilfe-status').textContent = 'Planung für ' + K.felder[feld] + ' vorausgefüllt.';
+};
+$('hilfe-ki-vorschlag').onclick = async () => {
+  if (sitzung?.phase !== 'laeuft') { $('hilfe-status').textContent = 'Hilfen wirken nur während einer laufenden Aufgabe.'; return; }
+  const ok = await post('/api/ki', {
+    art: 'antwort',
+    text: 'Ich erstelle jetzt einen KI-Vorschlag für die Aufträge und öffne ihn in der Disposition.',
+    aktion: 'ki-vorschlag',
+    modus: 'direkt',
+    aktionLabel: 'KI-Vorschlag in Disposition ausführen'
+  });
+  if (ok) $('hilfe-status').textContent = 'KI-Vorschlag in der Disposition ausgeführt.';
 };
 // Rückmeldung des iPads zu Hilfen
 function hilfeRueckmeldung(e) {

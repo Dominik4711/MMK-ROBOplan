@@ -1,0 +1,11 @@
+{"t": 1797113314254, "typ": "aufgabe-start", "aufgabe": 0, "phase": "laeuft", "ansicht": "home", "ziel": "T-001", "sitzung": "20261212-230656-P18", "ts": 1797113314283}
+{"t": 1797113314237, "typ": "aufgabe-start", "aufgabe": 0, "phase": "laeuft", "ansicht": "home", "ziel": "T-001", "sitzung": "20261212-230656-P18", "ts": 1797113315203}
+{"t": 1797113314132, "typ": "aufgabe-start", "aufgabe": 0, "phase": "laeuft", "ansicht": "home", "ziel": "T-001", "sitzung": "20261212-230656-P18", "ts": 1797113315337}
+{"t": 1797113314248, "typ": "aufgabe-start", "aufgabe": 0, "phase": "laeuft", "ansicht": "home", "ziel": "T-001", "sitzung": "20261212-230656-P18", "ts": 1797113316282}
+{"t": 1797113314260, "typ": "aufgabe-start", "aufgabe": 0, "phase": "laeuft", "ansicht": "home", "ziel": "T-001", "sitzung": "20261212-230656-P18", "ts": 1797113316291}
+{"t": 1797113316392, "typ": "aufgabe-eingeblendet", "aufgabe": 0, "phase": "laeuft", "ansicht": "home", "sitzung": "20261212-230656-P18", "ts": 1797113316849}
+{"t": 1797113323897, "typ": "js-fehler", "aufgabe": null, "phase": "intro", "ansicht": "home", "ziel": "ReferenceError: Can't find variable: aktuelleAufgabe", "sitzung": "20261212-230656-P18", "ts": 1797113325499}
+{"t": 1797113323981, "typ": "js-fehler", "aufgabe": null, "phase": "intro", "ansicht": "home", "ziel": "ReferenceError: aktuelleAufgabe is not defined", "sitzung": "20261212-230656-P18", "ts": 1797113325986}
+{"t": 1797113324021, "typ": "js-fehler", "aufgabe": null, "phase": "intro", "ansicht": "home", "ziel": "ReferenceError: aktuelleAufgabe is not defined", "sitzung": "20261212-230656-P18", "ts": 1797113326029}
+{"t": 1797113324033, "typ": "js-fehler", "aufgabe": null, "phase": "intro", "ansicht": "home", "ziel": "ReferenceError: aktuelleAufgabe is not defined", "sitzung": "20261212-230656-P18", "ts": 1797113326038}
+{"t": 1797113328272, "typ": "js-fehler", "aufgabe": null, "phase": "intro", "ansicht": "home", "ziel": "Uncaught ReferenceError: aktuelleAufgabe is not defined", "sitzung": "20261212-230656-P18", "ts": 1797113330052}

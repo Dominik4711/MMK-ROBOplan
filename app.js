@@ -1,13 +1,250 @@
 // Lokale Benutzereinstellungen; das Demo-Konto hat keine Server-Anmeldung.
 const userAccountStorageKey='roboplan-user-settings-v1';
-const userAccountDefaults={name:'Hans Admin',business:'Hof Grünpark',email:'',startPage:'home',reduceMotion:false,robotDisplay:'images'};
+const inputKeyboardSettingsStorageKey='roboplan-input-keyboard-settings-v1';
+const userAccountDefaults={name:'Hans Admin',business:'Hof Grünpark',email:'',startPage:'home',reduceMotion:false,robotDisplay:'images',numpadOverlay:false,letterKeyboardOverlay:false,soundFeedback:true};
 function readUserAccount(){
   try{
     const saved=JSON.parse(localStorage.getItem(userAccountStorageKey)||'{}')||{};
-    return {name:typeof saved.name==='string'&&saved.name.trim()?saved.name.trim().slice(0,80):userAccountDefaults.name,business:typeof saved.business==='string'?saved.business.slice(0,120):userAccountDefaults.business,email:typeof saved.email==='string'?saved.email.slice(0,160):'',startPage:['home','ackerschlagskarte','roboterverwaltung','auftragsverwaltung'].includes(saved.startPage)?saved.startPage:'home',reduceMotion:saved.reduceMotion===true,robotDisplay:['icons','images'].includes(saved.robotDisplay)?saved.robotDisplay:userAccountDefaults.robotDisplay};
+    const keyboard=JSON.parse(localStorage.getItem(inputKeyboardSettingsStorageKey)||'{}')||{};
+    const merged={...saved,...keyboard};
+    return {name:typeof saved.name==='string'&&saved.name.trim()?saved.name.trim().slice(0,80):userAccountDefaults.name,business:typeof saved.business==='string'?saved.business.slice(0,120):userAccountDefaults.business,email:typeof saved.email==='string'?saved.email.slice(0,160):'',startPage:['home','ackerschlagskarte','roboterverwaltung','auftragsverwaltung'].includes(saved.startPage)?saved.startPage:'home',reduceMotion:saved.reduceMotion===true,robotDisplay:['icons','images'].includes(saved.robotDisplay)?saved.robotDisplay:userAccountDefaults.robotDisplay,numpadOverlay:merged.numpadOverlay===true,letterKeyboardOverlay:merged.letterKeyboardOverlay===true,soundFeedback:saved.soundFeedback!==false};
   }catch{return {...userAccountDefaults};}
 }
 let userAccount=readUserAccount(),userDemoSignedOut=false;
+
+// Kurze Bedien- und Fehlersignale. Der Sprachassistent verwendet weiterhin
+// ausschließlich seine eigene Sprachwiedergabe und wird hier nicht verändert.
+let roboplanAudioContext=null;
+function playRoboplanTone(kind='confirm'){
+  if(userAccount.soundFeedback===false)return;
+  try{
+    const AudioContext=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContext)return;
+    roboplanAudioContext??=new AudioContext();
+    const emit=()=>{
+      const now=roboplanAudioContext.currentTime,osc=roboplanAudioContext.createOscillator(),gain=roboplanAudioContext.createGain();
+      const alert=kind==='alert';
+      osc.type=alert?'square':'sine';osc.frequency.setValueAtTime(alert?520:660,now);if(alert)osc.frequency.setValueAtTime(420,now+.09);
+      gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(alert?.13:.09,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+(alert?.18:.11));
+      osc.connect(gain);gain.connect(roboplanAudioContext.destination);osc.start(now);osc.stop(now+(alert?.2:.13));
+    };
+    if(roboplanAudioContext.state==='suspended'){
+      const resume=roboplanAudioContext.resume();
+      if(resume?.catch)resume.catch(()=>{});
+      emit();
+    }else emit();
+  }catch{}
+}
+function unlockRoboplanAudio(){
+  if(userAccount.soundFeedback===false)return;
+  try{
+    const AudioContext=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContext)return;
+    roboplanAudioContext??=new AudioContext();
+    if(roboplanAudioContext.state==='suspended')roboplanAudioContext.resume().catch(()=>{});
+  }catch{}
+}
+document.addEventListener('pointerdown',unlockRoboplanAudio,{capture:true,passive:true});
+window.roboplanPlayTone=playRoboplanTone;
+const roboplanAlertSignatures=new Map();
+let roboplanLastAlertTone=0;
+function announceRobotAlertChange(id,alert){
+  const signature=alert?`${alert.severity}:${alert.message}`:'ok',previous=roboplanAlertSignatures.get(id);
+  roboplanAlertSignatures.set(id,signature);
+  if(previous!==undefined&&previous!==signature&&alert&&(alert.severity==='error'||alert.severity==='warning')){
+    const now=performance.now();
+    if(now-roboplanLastAlertTone>300){roboplanLastAlertTone=now;playRoboplanTone('alert');}
+  }
+}
+document.addEventListener('click',event=>{
+  const control=event.target.closest?.('button,[role="button"]');
+  if(!control||control.disabled||control.id==='voice-assistant')return;
+  const label=(control.innerText||control.getAttribute('aria-label')||control.title||'').trim();
+  if(/bestätig|speicher|anwenden|fertig|übernehmen|quittier|anlegen|zuweisen|auswählen|neu starten|wieder anmelden/i.test(label))playRoboplanTone('confirm');
+},true);
+
+// iPadOS kann beim Öffnen der Bildschirmtastatur den Visual-Viewport scrollen,
+// obwohl die App selbst einen festen Layout-Viewport mit internen Scrollflächen
+// verwendet. Dadurch würden sichtbare Buttons und ihre Hitboxen auseinanderlaufen.
+(function stabilizeAppleVisualViewport(){
+  const visual=window.visualViewport;
+  let baseHeight=Math.max(window.innerHeight||0,visual?.height||0);
+  let keyboardOpen=false;
+  function update(){
+    requestAnimationFrame(()=>{
+      const height=Math.round(visual?.height||window.innerHeight||0);
+      if(!height)return;
+      const wasOpen=keyboardOpen;
+      keyboardOpen=height<baseHeight-100;
+      if(!keyboardOpen)baseHeight=Math.max(baseHeight,height);
+      document.documentElement.style.setProperty('--roboplan-viewport-height',`${height}px`);
+      document.body.classList.toggle('keyboard-viewport-open',keyboardOpen);
+      document.documentElement.classList.toggle('keyboard-viewport-open',keyboardOpen);
+      // Während die Tastatur sichtbar ist, darf iPadOS die Seite verschieben,
+      // damit das fokussierte Feld erreichbar bleibt. Erst beim Schließen
+      // wird der äußere Scroll wieder auf den festen App-Ursprung gesetzt.
+      if(wasOpen&&!keyboardOpen&&(window.scrollX||window.scrollY||document.documentElement.scrollTop||document.body.scrollTop)){
+        window.scrollTo(0,0);
+        document.documentElement.scrollTop=0;
+        document.body.scrollTop=0;
+      }
+      if(wasOpen&&!keyboardOpen){
+        const appMain=document.querySelector('body>main');
+        if(appMain){appMain.scrollTop=0;appMain.scrollLeft=0;}
+      }
+      window.dispatchEvent(new Event('roboplan-viewport-resize'));
+    });
+  }
+  ['resize','orientationchange'].forEach(type=>window.addEventListener(type,update,{passive:true}));
+  visual?.addEventListener('resize',update,{passive:true});
+  visual?.addEventListener('scroll',update,{passive:true});
+  document.addEventListener('focusin',()=>setTimeout(update,0),true);
+  update();
+})();
+
+// Eingabefelder bekommen explizite Hinweise für iPadOS. Bei numerischen
+// Feldern öffnet iOS damit die Zifferntastatur statt der normalen Tastatur.
+// Die Größe der iPad-Tastatur selbst kann eine Web-App nicht vorgeben.
+(function setupInputKeyboardHints(){
+  function applyHints(root=document){
+    root.querySelectorAll?.('input, textarea, select').forEach(element=>{
+      if(element.matches('input[type="number"], input[data-input-mode="numeric"]')){
+        const decimal=element.matches('[step]:not([step="1"])') || String(element.step||'')==='any';
+        element.setAttribute('inputmode',decimal?'decimal':'numeric');
+        element.setAttribute('enterkeyhint','done');
+      }else if(element.matches('input[type="search"]')){
+        element.setAttribute('enterkeyhint','search');
+      }else if(element.matches('input:not([type]), input[type="text"], input[type="email"], input[type="tel"], input[type="url"]')){
+        element.setAttribute('enterkeyhint',element.dataset.enterkeyhint||'done');
+      }
+    });
+  }
+  applyHints();
+  new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
+    if(node.nodeType===Node.ELEMENT_NODE)applyHints(node);
+  }))).observe(document.body,{subtree:true,childList:true});
+})();
+
+function restoreNumpadInput(input){
+  if(!input?.dataset.numpadOriginalType)return;
+  const draft=String(input.value||'').trim().replace(',','.');
+  const normalized=draft.endsWith('.')?draft.slice(0,-1):draft;
+  input.type=input.dataset.numpadOriginalType;
+  input.value=normalized;
+  delete input.dataset.numpadOriginalType;
+}
+function confirmTaskWorkflowInput(input){
+  const planner=input.closest?.('.planner-settings');
+  if(planner){document.getElementById('planner-save-button')?.click();return true;}
+  const edit=input.closest?.('#task-edit-panel');
+  if(edit){edit.querySelector('button.primary')?.click();return true;}
+  const assignment=input.closest?.('#task-assignment-panel');
+  if(assignment){document.getElementById('task-assignment-save')?.click();return true;}
+  return false;
+}
+function confirmKeyboardInput(input){
+  if(!input)return;
+  restoreNumpadInput(input);
+  if(confirmTaskWorkflowInput(input))return;
+  const form=input.form;
+  if(form){
+    if(typeof form.requestSubmit==='function'){form.requestSubmit();return;}
+    const submitter=form.querySelector('button[type="submit"], input[type="submit"]');
+    if(submitter){submitter.click();return;}
+  }
+  input.dispatchEvent(new Event('change',{bubbles:true}));
+  input.blur();
+}
+
+// Enter bestätigt einzeilige Eingaben. Textareas bleiben mehrzeilig nutzbar.
+// Optionales eigenes Numpad für iPadOS mit verbundenem Hardware-Handheld.
+(function setupNumpadOverlay(){
+  let activeInput=null;
+  const overlay=document.createElement('section');
+  overlay.id='numpad-overlay';
+  overlay.className='numpad-overlay';
+  overlay.hidden=true;
+  overlay.setAttribute('aria-label','Ziffernblock');
+  overlay.innerHTML='<div class="numpad-heading"><strong>Ziffernblock</strong><button type="button" class="numpad-close" aria-label="Ziffernblock schließen">×</button></div><div class="numpad-grid"><button type="button" data-numpad-key="7">7</button><button type="button" data-numpad-key="8">8</button><button type="button" data-numpad-key="9">9</button><button type="button" data-numpad-key="4">4</button><button type="button" data-numpad-key="5">5</button><button type="button" data-numpad-key="6">6</button><button type="button" data-numpad-key="1">1</button><button type="button" data-numpad-key="2">2</button><button type="button" data-numpad-key="3">3</button><button type="button" data-numpad-key="clear">C</button><button type="button" data-numpad-key="0">0</button><button type="button" data-numpad-key="decimal">,</button><button type="button" class="numpad-wide" data-numpad-key="backspace">⌫</button><button type="button" class="numpad-wide numpad-confirm" data-numpad-key="enter">Enter</button></div>';
+  document.body.append(overlay);
+  const isNumericInput=element=>element?.matches?.('input[type="number"], input[data-input-mode="numeric"]');
+  function isEnabled(){
+    if(userAccount.numpadOverlay)return true;
+    try{return JSON.parse(localStorage.getItem(userAccountStorageKey)||'{}').numpadOverlay===true;}catch{return false;}
+  }
+  function show(input){
+    if(!isEnabled()||!isNumericInput(input))return;
+    activeInput=input;
+    if(!input.dataset.numpadOriginalType){input.dataset.numpadOriginalType=input.type;input.type='text';}
+    overlay.hidden=false;document.body.classList.add('numpad-open');
+  }
+  function hide(){const input=activeInput;restoreNumpadInput(input);activeInput=null;overlay.hidden=true;document.body.classList.remove('numpad-open');}
+  function update(value){
+    const input=activeInput;if(!input)return;
+    input.value=value;
+    if(!/[.,]/.test(value))input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.focus({preventScroll:true});
+  }
+  function press(key){
+    const input=activeInput;if(!input)return;const value=String(input.value||'');
+    if(key==='clear')return update('');
+    if(key==='backspace')return update(value.slice(0,-1));
+    if(key==='decimal'){if(!/[.,]/.test(value))update(value?`${value},`:',');return;}
+    if(key==='enter'){confirmKeyboardInput(input);hide();return;}
+    update(value==='0'?key:value+key);
+  }
+  overlay.addEventListener('pointerdown',event=>event.preventDefault());
+  overlay.addEventListener('click',event=>{const key=event.target.closest('[data-numpad-key]')?.dataset.numpadKey;if(key)press(key);if(event.target.closest('.numpad-close'))hide();});
+  document.addEventListener('focusin',event=>{if(isNumericInput(event.target))show(event.target);},true);
+  document.addEventListener('focusout',event=>{if(event.target===activeInput)setTimeout(()=>{if(!overlay.matches(':hover')&&document.activeElement!==activeInput)hide();},0);},true);
+  window.addEventListener('roboplan-numpad-preference-changed',()=>{if(!userAccount.numpadOverlay)hide();});
+})();
+
+// Optionale ROBOplan-QWERTZ-Tastatur für einzeilige Textfelder.
+(function setupLetterKeyboardOverlay(){
+  let activeInput=null,shift=false;
+  const overlay=document.createElement('section');
+  overlay.id='letter-keyboard-overlay';
+  overlay.className='letter-keyboard-overlay';
+  overlay.hidden=true;
+  overlay.setAttribute('aria-label','ROBOplan-Tastatur');
+  overlay.innerHTML='<div class="letter-keyboard-heading"><strong>ROBOplan-Tastatur</strong><button type="button" class="letter-keyboard-close" aria-label="Tastatur schließen">×</button></div><div class="letter-keyboard-rows"><div class="letter-keyboard-row"><button type="button" data-letter-key="q">q</button><button type="button" data-letter-key="w">w</button><button type="button" data-letter-key="e">e</button><button type="button" data-letter-key="r">r</button><button type="button" data-letter-key="t">t</button><button type="button" data-letter-key="z">z</button><button type="button" data-letter-key="u">u</button><button type="button" data-letter-key="i">i</button><button type="button" data-letter-key="o">o</button><button type="button" data-letter-key="p">p</button><button type="button" data-letter-key="ü">ü</button></div><div class="letter-keyboard-row"><button type="button" data-letter-key="a">a</button><button type="button" data-letter-key="s">s</button><button type="button" data-letter-key="d">d</button><button type="button" data-letter-key="f">f</button><button type="button" data-letter-key="g">g</button><button type="button" data-letter-key="h">h</button><button type="button" data-letter-key="j">j</button><button type="button" data-letter-key="k">k</button><button type="button" data-letter-key="l">l</button><button type="button" data-letter-key="ö">ö</button><button type="button" data-letter-key="ä">ä</button></div><div class="letter-keyboard-row"><button type="button" data-letter-key="y">y</button><button type="button" data-letter-key="x">x</button><button type="button" data-letter-key="c">c</button><button type="button" data-letter-key="v">v</button><button type="button" data-letter-key="b">b</button><button type="button" data-letter-key="n">n</button><button type="button" data-letter-key="m">m</button><button type="button" data-letter-key="ß">ß</button><button type="button" data-letter-key="-">-</button><button type="button" data-letter-key=".">.</button><button type="button" data-letter-key=",">,</button></div><div class="letter-keyboard-actions"><button type="button" class="letter-keyboard-shift" data-letter-key="shift">⇧</button><button type="button" class="letter-keyboard-space" data-letter-key="space">Leertaste</button><button type="button" data-letter-key="backspace">⌫</button><button type="button" class="letter-keyboard-enter" data-letter-key="enter">Enter</button></div></div>';
+  document.body.append(overlay);
+  const isTextInput=element=>element?.matches?.('input:not([type="number"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="date"]):not([type="time"]):not([type="file"]):not([type="button"]), textarea');
+  function isEnabled(){
+    if(userAccount.letterKeyboardOverlay)return true;
+    try{return JSON.parse(localStorage.getItem(userAccountStorageKey)||'{}').letterKeyboardOverlay===true;}catch{return false;}
+  }
+  function show(input){if(!isEnabled()||!isTextInput(input))return;activeInput=input;overlay.hidden=false;document.body.classList.add('letter-keyboard-open');}
+  function hide(){activeInput=null;overlay.hidden=true;document.body.classList.remove('letter-keyboard-open');shift=false;}
+  function insert(text){
+    const input=activeInput;if(!input)return;
+    const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;
+    input.setRangeText(text,start,end,'end');
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.focus({preventScroll:true});
+  }
+  function press(key){
+    if(key==='shift'){shift=!shift;overlay.classList.toggle('letter-keyboard-shift-active',shift);return;}
+    if(key==='backspace'){const input=activeInput;if(!input)return;const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;if(start===end&&start>0)input.setSelectionRange(start-1,start);insert('');return;}
+    if(key==='space')return insert(' ');
+    if(key==='enter'){if(activeInput)confirmKeyboardInput(activeInput);hide();return;}
+    insert(shift?key.toLocaleUpperCase('de-DE'):key);if(shift){shift=false;overlay.classList.remove('letter-keyboard-shift-active');}
+  }
+  overlay.addEventListener('pointerdown',event=>event.preventDefault());
+  overlay.addEventListener('click',event=>{const key=event.target.closest('[data-letter-key]')?.dataset.letterKey;if(key)press(key);if(event.target.closest('.letter-keyboard-close'))hide();});
+  document.addEventListener('focusin',event=>{if(isTextInput(event.target))show(event.target);},true);
+  document.addEventListener('focusout',event=>{if(event.target===activeInput)setTimeout(()=>{if(!overlay.matches(':hover')&&document.activeElement!==activeInput)hide();},0);},true);
+  window.addEventListener('roboplan-letter-keyboard-preference-changed',()=>{if(!userAccount.letterKeyboardOverlay)hide();});
+})();
+
+document.addEventListener('keydown',event=>{
+  const input=event.target?.matches?.('input:not([type="number"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), select')?event.target:null;
+  if(!input||event.key!=='Enter'||event.isComposing)return;
+  if(input.matches('select'))return; // Selects behalten ihre eigene Auswahl-Ebene.
+  event.preventDefault();
+  confirmKeyboardInput(input);
+},true);
 // Rollen und weitere Profile sind lokale Demo-Daten; aktuell ist Hans Admin angemeldet.
 const managedUsersStorageKey='roboplan-managed-users-v1';
 const currentManagedUserId='hans-admin';
@@ -226,12 +463,19 @@ data.forEach(r=> {
 );
 // Beispielmeldungen: Saatgutwarnung und ein festgefahrener Roboter.
 const robotAlerts={1:{severity:'error',message:'Festgefahren'},4:{severity:'warning',message:'Saatgut fast leer'}};
+let globalEmergencyActive=false;
+const emergencyPreviousActions=new Map();
+const emergencyPreviousAlerts=new Map();
+const emergencyReleaseChoices=new Map();
+const emergencyBlockedRobots=new Set();
+const robotEmergencyPreviousAlerts=new Map();
 data.forEach(robot=>{
   robot.alert=robotAlerts[robot.id]||null;
   if(robot.alert?.severity==='error'){robot.status='Festgefahren';robot.time='Eingriff nötig';}
 });
 function robotSystemAlert(id){
   const robot=data.find(item=>item.id===id);
+  if(globalEmergencyActive)return {severity:'error',message:'Nothalt aktiv',emergency:true};
   const record=typeof robotMaintenanceRecords!=='undefined'?robotMaintenanceRecords[id]:null;
   if(record){
     const active=(record.issues||[]).filter(issue=>issue.status==='active');
@@ -567,13 +811,16 @@ document.getElementById('robots').addEventListener('keydown',event=>{
   }
 });
 function openRobot(id) {
+  robotMaintenanceReturnHash='roboterverwaltung';
   location.hash='roboter-'+id;
 }
 let pendingRobotIssueOpen=null;
+let robotMaintenanceReturnHash='roboterverwaltung';
 function openRobotIssueFromFleet(id){
   const alert=robotSystemAlert(id);
   if(!alert){openRobot(id);return;}
   pendingRobotIssueOpen={robotId:id,name:alert.message};
+  robotMaintenanceReturnHash=document.body.dataset.area==='home'?'home':'roboterverwaltung';
   location.hash='roboter-maintenance-'+id;
 }
 
@@ -715,6 +962,7 @@ function highlightField(id) {
   );
   document.querySelectorAll('.field-card').forEach(el=>el.classList.toggle('selected',el.id==='field-card-'+id));
  }
+let lastMapFieldId=null;
 function selectField(id) {
   if(document.getElementById('field-card-'+id).hidden){document.getElementById('field-search').value='';filterFieldList();}
   highlightField(id);
@@ -723,6 +971,15 @@ function selectField(id) {
     block:'nearest',behavior:'smooth'
   }
   )
+}
+function handleFieldMapClick(id){
+  if(lastMapFieldId===id){
+    lastMapFieldId=null;
+    openFieldRecord(id);
+    return;
+  }
+  lastMapFieldId=id;
+  selectField(id);
 }
 function showField(id) {
   selectField(id);
@@ -737,7 +994,7 @@ function showField(id) {
 }
 document.querySelectorAll('#fields .field-shape').forEach(el=> {
   el.setAttribute('aria-pressed',String(el.dataset.field==='1'));
-  el.addEventListener('click',()=>selectField(Number(el.dataset.field)));
+  el.addEventListener('click',()=>handleFieldMapClick(Number(el.dataset.field)));
   el.addEventListener('keydown',e=> {
     if(e.key==='Enter'||e.key===' ') {
       e.preventDefault();
@@ -1389,6 +1646,9 @@ function enableMap(container) {
     if(container.clientWidth&&container.clientHeight)render()
   }
   ).observe(container);
+  window.addEventListener('roboplan-viewport-resize',()=>requestAnimationFrame(()=>{
+    if(container.clientWidth&&container.clientHeight)render();
+  }),{passive:true});
   render();
 }
 document.querySelectorAll('#overview,.field-map').forEach(enableMap);
@@ -2098,7 +2358,23 @@ function updatePlannerOperation(){
   document.getElementById('depth-label').hidden=!op.startsWith('Grubbern');
   document.getElementById('seed-settings').hidden=op!=='Säen';
 }
-document.getElementById('planner-operation').onchange=()=>{updatePlannerOperation();if(plannedFieldId){updateSuggestedTaskName(document.getElementById('planner-task-name'),plannedFieldId,document.getElementById('planner-operation').value);drawFieldRoutes(fields.find(f=>f.id===plannedFieldId));}};
+function normalizePlannerOperationSettings(){
+  const operation=document.getElementById('planner-operation')?.value,applicationMap=document.getElementById('seed-application-map');
+  if(applicationMap&&typeof isSeedOperation==='function'&&!isSeedOperation(operation))applicationMap.checked=false;
+}
+document.getElementById('planner-operation').onchange=()=>{normalizePlannerOperationSettings();updatePlannerOperation();if(plannedFieldId){updateSuggestedTaskName(document.getElementById('planner-task-name'),plannedFieldId,document.getElementById('planner-operation').value);drawFieldRoutes(fields.find(f=>f.id===plannedFieldId));}};
+window.prepareWizardFieldPlan=function(fieldId,operation='Grubbern flach'){
+  openFieldPlanner(Number(fieldId));
+  const select=document.getElementById('planner-operation'),field=fields.find(item=>item.id===Number(fieldId)),name=document.getElementById('planner-task-name');
+  if(!select||!field||!name)return;
+  select.value=operation;
+  updatePlannerOperation();
+  name.value=`${field.name} - ${operation}`;
+  name.dataset.suggestedName=name.value;
+  const applicationMap=document.getElementById('seed-application-map');
+  if(operation!=='SÃ¤en'&&applicationMap)applicationMap.checked=false;
+  drawFieldRoutes(field);
+};
 document.getElementById('planner-priority').onchange=()=>syncTaskDueDate('planner-priority','planner-due-date');
 ['seed-rate','seed-application-map','tramline-spacing','headland-count'].forEach(id=>document.getElementById(id).onchange=()=>{if(plannedFieldId)drawFieldRoutes(fields.find(f=>f.id===plannedFieldId));});
 document.getElementById('planner-angle').oninput=()=>{if(plannedFieldId&&document.getElementById('planner-angle').validity.valid)drawFieldRoutes(fields.find(f=>f.id===plannedFieldId));};
@@ -2165,6 +2441,17 @@ function drawFieldRoutes(f){
   document.getElementById('planner-track-count').textContent=lines.length+' Bahnen · '+angle+'°';
   enableMap(document.getElementById('task-route-map'));
 }
+// iPadOS kann bei geöffneter Bildschirmtastatur den Touch-Zielknoten vom
+// sichtbaren Button entkoppeln. Die sichtbaren Touch-Koordinaten werden deshalb
+// für den Planungsbutton zusätzlich direkt gegen dessen aktuelle Fläche geprüft.
+document.addEventListener('touchend',event=>{
+  const button=document.getElementById('planner-save-button'),touch=event.changedTouches?.[0];
+  if(!button||button.disabled||!touch||event.target?.closest?.('#planner-save-button'))return;
+  const rect=button.getBoundingClientRect(),viewport=window.visualViewport;
+  const x=touch.clientX+(viewport?.offsetLeft||0),y=touch.clientY+(viewport?.offsetTop||0);
+  if(x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom){event.preventDefault();button.click();}
+},{passive:false});
+
 function saveFieldTask(){
   const operation=document.getElementById('planner-operation').value;
   if(!document.getElementById('planner-angle').reportValidity()||!document.getElementById('planner-speed').reportValidity())return;
@@ -2259,7 +2546,7 @@ function openFieldRecord(id){
  const record=document.getElementById('field-record');record.hidden=false;
  record.innerHTML=`<div class="planner-heading record-heading"><button class="planner-back" onclick="closeFieldRecord()">← Zurück zu den Ackerschlägen</button><div class="planner-breadcrumb"><span>Schlagkartei</span><span>/</span><div class="record-title-group"><h1>${escapeHtml(field.name)}</h1><span class="sub" id="record-subtitle"></span></div></div><button class="record-analysis-trigger" type="button" onclick="openFieldAnalysis()">✧ KI-Analyse</button><label class="record-season-picker"><span>Erntejahr / Nutzung</span><select id="record-year" onchange="updateFieldRecord()">${recordYears.map(year=>`<option value="${year}">Erntejahr ${year}</option>`).join('')}</select></label></div>
  <div class="record-layout"><div class="panel record-map-panel"><div class="record-map-toolbar"><h2 class="record-map-heading">Karten-Layer</h2><label aria-label="Karten-Layer"><select id="record-layer" onchange="updateFieldRecord()"><option value="standard">Standard-Ansicht</option><option value="soil">Bodentyp</option><option value="application">Applikationskarte</option><option value="yield">Ertragskarte</option><option value="bbch">BBCH-Stadium und Pflanzenhöhe</option><option value="health">Pflanzengesundheit und Unkraut</option><option value="moisture">Bodenfeuchte und Befahrbarkeit</option></select></label></div><div id="record-map-slot"></div><div id="record-map-key"></div></div>
- <section class="panel record-section record-info-panel"><h2>Schlagsinformationen und Erträge</h2><dl class="record-facts"><div><dt>Feldgröße</dt><dd>${field.area}</dd></div><div><dt>Frucht im Erntejahr</dt><dd id="record-crop"></dd></div><div><dt>Bodentyp</dt><dd id="record-soil"></dd></div><div><dt>Mittlerer Ertrag</dt><dd id="record-yield"></dd></div></dl><label class="record-metric-picker">Kennwert im Jahresverlauf<select id="record-metric" onchange="updateFieldMetrics()">${recordMetricOptions.map(([value,label])=>`<option value="${value}">${escapeHtml(label)}</option>`).join('')}</select></label><div id="record-metric-chart"></div><p class="record-chart-note">2017–2026 · Schematische Demo-Jahreswerte, keine gemessenen Betriebsdaten.</p></section>
+ <section class="panel record-section record-info-panel"><h2>Schlagsinformationen und Erträge</h2><dl class="record-facts"><div><dt>Feldgröße</dt><dd>${field.area}</dd></div><div><dt>Frucht im Erntejahr</dt><dd id="record-crop"></dd></div><div><dt>Bodentyp</dt><dd id="record-soil"></dd></div><div><dt>Mittlerer Ertrag</dt><dd id="record-yield"></dd></div></dl><label class="record-metric-picker">Kennwert im Jahresverlauf<select id="record-metric" onchange="updateFieldMetrics()">${recordMetricOptions.map(([value,label])=>`<option value="${value}"${value==='crop'?' selected':''}>${escapeHtml(label)}</option>`).join('')}</select></label><div id="record-metric-chart"></div><p class="record-chart-note">2017–2026 · Schematische Demo-Jahreswerte, keine gemessenen Betriebsdaten.</p></section>
  <section class="panel record-section record-history-panel"><h2>Letzte Arbeiten <span class="tiny" id="record-history-year"></span></h2><div id="record-history"></div><button class="record-dispatch-link" type="button" onclick="openFieldTaskArchive(${field.id},Number(document.getElementById('record-year').value))">Alle Arbeiten auf diesem Schlag anzeigen</button></section>
  <div class="record-support-stack"><div class="panel record-weather"><h2>Wetter am Feld</h2><p class="record-weather-summary">☀ 14 °C · Leicht bewölkt</p><div class="weather-values"><span>Wind <b>8 km/h · W</b></span><span>Niederschlag <b>0,2 mm</b></span><span>Bodenfeuchte <b>24 %</b></span></div><p>Heute trocken · Morgen 2 mm Regen</p></div><section class="panel record-section record-suggestions"><h2>Nächste Arbeiten</h2><p id="record-next"></p><button class="primary" onclick="document.getElementById('field-record').hidden=true;openFieldPlanner(${field.id})">Aufgabe planen ↗</button></section></div></div>`;
  updateFieldRecord();
@@ -2319,33 +2606,45 @@ function openFieldTaskArchive(fieldId,harvestYear){
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.map-expanded .map-expand').forEach(button=>button.click());});
 
 // Zahlenfelder haben eine eigene Bearbeitungsebene.
-// Erst Enter aktiviert das Verstellen; danach entspricht Tab/Shift+Tab
+// Sobald ein Zahlenfeld fokussiert ist, entsprechen Tab/Shift+Tab
 // dem Drehen des Knopfes und Pfeil hoch/runter dem Joystick.
 (function setupNumericKeyboardControls(){
   let editingInput=null;
+  const isNumericInput=element=>element?.matches?.('input[type="number"],input[data-input-mode="numeric"],input[data-numpad-original-type="number"]');
+  function changeByKeyboard(input,increasing){
+    const originalType=input.dataset.numpadOriginalType||input.type;
+    if(originalType==='number'&&input.type!=='number'){
+      const current=Number(String(input.value||'').replace(',','.'))||0,step=Number(input.step)||1,min=input.min===''?-Infinity:Number(input.min),max=input.max===''?Infinity:Number(input.max);
+      const next=Math.min(max,Math.max(min,current+(increasing?step:-step)));
+      input.value=String(Number.isInteger(next)?next:next.toFixed(4)).replace('.',',');
+    }else{
+      try{if(increasing)input.stepUp();else input.stepDown();}
+      catch{input.value=String(Number(input.value||0)+(increasing?1:-1));}
+    }
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  }
   document.addEventListener('keydown',event=>{
-    const input=event.target?.matches?.('input[type="number"]')?event.target:null;
+    const input=isNumericInput(event.target)?event.target:null;
     if(!input)return;
     if(event.key==='Enter'){
       event.preventDefault();
       event.stopImmediatePropagation();
-      editingInput=editingInput===input?null:input;
+      editingInput=null;
+      confirmKeyboardInput(input);
       return;
     }
     if(event.key==='Backspace'&&editingInput===input){
       editingInput=null;
       return;
     }
-    if(editingInput!==input)return;
     const increasing=event.key==='ArrowUp'||(event.key==='Tab'&&!event.shiftKey);
     const decreasing=event.key==='ArrowDown'||(event.key==='Tab'&&event.shiftKey);
     if(!increasing&&!decreasing)return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    try{if(increasing)input.stepUp();else input.stepDown();}
-    catch{input.value=String(Number(input.value||0)+(increasing?1:-1));}
-    input.dispatchEvent(new Event('input',{bubbles:true}));
-    input.dispatchEvent(new Event('change',{bubbles:true}));
+    editingInput=input;
+    changeByKeyboard(input,increasing);
   },true);
   let touchState=null;
   function changeByTouch(input,increasing){
@@ -2379,11 +2678,51 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   bindTouchInputs();
   new MutationObserver(()=>bindTouchInputs()).observe(document.body,{subtree:true,childList:true});
   document.addEventListener('focusin',event=>{
-    if(event.target!==editingInput)editingInput=null;
+    if(isNumericInput(event.target))editingInput=event.target;
+    else editingInput=null;
+  });
+  document.addEventListener('focusout',event=>{
+    if(event.target===editingInput&&event.relatedTarget!==editingInput)editingInput=null;
   });
 })();
 
 // Tastatur-/Drehknopf-Navigation für die Übersicht.
+// Backspace im Touch-Modus folgt den sichtbaren Zurück-Schaltflächen.
+// Sobald Tab/Pfeile/Enter vom Handheld verwendet werden, bleibt die
+// bestehende Ebenennavigation aktiv. Eine Berührung wechselt wieder in den
+// normalen Touch-Modus.
+(function setupTouchBackspaceNavigation(){
+  let handheldMode=false;
+  const editable=target=>Boolean(target?.matches?.('input,textarea,select,[contenteditable="true"]'));
+  const visible=element=>Boolean(element&&!element.hidden&&(element.offsetParent!==null||element.getClientRects().length));
+  const touchBackButton=()=>{
+    const dialog=document.querySelector('dialog[open]');
+    if(dialog){
+      const dialogBack=dialog.querySelector('.drawer-close,.dispatch-confirm-back,[aria-label*="Schließen"],[aria-label*="Schliessen"],[aria-label*="schließen"],[aria-label*="schliessen"]');
+      if(visible(dialogBack))return dialogBack;
+      return null;
+    }
+    return [...document.querySelectorAll('.planner-back,.robot-back,.account-back')].find(visible)||null;
+  };
+  document.addEventListener('pointerdown',()=>{
+    handheldMode=false;
+    document.body.classList.remove('keyboard-navigation-active');
+  },true);
+  document.addEventListener('keydown',event=>{
+    const key=event.key;
+    if(!editable(event.target)&&['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'].includes(key)){
+      handheldMode=true;
+      return;
+    }
+    if(key!=='Backspace'||handheldMode||document.body.classList.contains('keyboard-navigation-active')||editable(event.target))return;
+    const back=touchBackButton();
+    if(!back)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    back.click();
+  },true);
+})();
+
 // Die Navigation arbeitet mit drei Ebenen und einem roving tabindex:
 // 1 = Hauptmenü, 2 = große Bereiche, 3 = Einträge/Bedienelemente im Bereich.
 // Select-Felder besitzen eine eigene Auswahl-Ebene. Dadurch werden Pfeile
@@ -2421,7 +2760,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   function isOverview(){return document.body.dataset.area==='home'&&!document.querySelector('dialog[open]');}
   function visible(element){return Boolean(element&&!element.hidden&&(element.offsetParent!==null||element.getClientRects().length||element.ownerSVGElement));}
   function setManagedTabIndex(items,selected){
-    items.forEach((item,i)=>item.tabIndex=i===selected?0:-1);
+    document.querySelectorAll('[data-keyboard-focus="true"]').forEach(item=>item.removeAttribute('data-keyboard-focus'));
+    items.forEach((item,i)=>{
+      item.tabIndex=i===selected?0:-1;
+      if(i===selected)item.setAttribute('data-keyboard-focus','true');
+    });
   }
   function updateIndicator(){
     if(!indicator)return;
@@ -2553,9 +2896,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
             focusItem(overviewAreas(),0);
           }else{
             enterHomeAfterRoute=true;
-            navItem.click();
+            location.hash=navItem.getAttribute('href').slice(1);
           }
-        }else navItem.click();
+        }else{document.body.dataset.keyboardRoute=navItem.dataset.page;location.hash=navItem.getAttribute('href').slice(1);}
         return;
       }
       if(level===2){activate(currentItems[index]);return;}
@@ -2579,8 +2922,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
     });
     window.addEventListener('hashchange',()=>{
       if(document.body.dataset.area==='home'){
-        if(enterHomeAfterRoute){
-          enterHomeAfterRoute=false;
+        if(enterHomeAfterRoute||document.body.dataset.keyboardRoute==='home'){
+          enterHomeAfterRoute=false;delete document.body.dataset.keyboardRoute;
           level=2;
           focusItem(overviewAreas(),0);
         }else{
@@ -2603,7 +2946,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   function isFieldsPage(){return document.body.dataset.area==='ackerschlagskarte'&&!document.querySelector('dialog[open]');}
   function visible(element){return Boolean(element&&!element.hidden&&(element.offsetParent!==null||element.getClientRects().length||element.ownerSVGElement));}
   function navItems(){return [...document.querySelectorAll('header nav a[data-page]')].filter(visible);}
-  function setTabIndex(items,selected){items.forEach((item,itemIndex)=>item.tabIndex=itemIndex===selected?0:-1);}
+  function setTabIndex(items,selected){
+    document.querySelectorAll('[data-keyboard-focus="true"]').forEach(item=>item.removeAttribute('data-keyboard-focus'));
+    items.forEach((item,itemIndex)=>{
+      item.tabIndex=itemIndex===selected?0:-1;
+      if(itemIndex===selected)item.setAttribute('data-keyboard-focus','true');
+    });
+  }
   function mode(){
     if(!document.getElementById('field-record')?.hidden)return 'record';
     if(!document.getElementById('field-selector')?.hidden)return 'selector';
@@ -2705,8 +3054,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
         const navItem=currentItems[index];
         if(navItem.dataset.page==='ackerschlagskarte'){
           if(document.body.dataset.area==='ackerschlagskarte'){level=2;focusItems(areas(),0);}
-          else{enterFieldsAfterRoute=true;navItem.click();}
-        }else navItem.click();
+          else{enterFieldsAfterRoute=true;location.hash=navItem.getAttribute('href').slice(1);}
+        }else{document.body.dataset.keyboardRoute=navItem.dataset.page;location.hash=navItem.getAttribute('href').slice(1);}
         return;
       }
       if(level===2){enter(3,areaItems(currentItems[index]),index);return;}
@@ -2716,7 +3065,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   document.addEventListener('keydown',onKeydown,true);
   window.addEventListener('hashchange',()=>{
     if(document.body.dataset.area==='ackerschlagskarte'){
-      if(enterFieldsAfterRoute){enterFieldsAfterRoute=false;level=2;focusItems(areas(),0);}
+      if(enterFieldsAfterRoute||document.body.dataset.keyboardRoute==='ackerschlagskarte'){enterFieldsAfterRoute=false;delete document.body.dataset.keyboardRoute;level=2;focusItems(areas(),0);}
       else{level=1;currentItems=navItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));}
     }
     else document.body.classList.remove('keyboard-navigation-active');
@@ -2730,8 +3079,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   function isFleetPage(){return document.body.dataset.area==='roboterverwaltung'&&!document.querySelector('dialog[open]');}
   function visible(element){return Boolean(element&&!element.hidden&&(element.offsetParent!==null||element.getClientRects().length||element.ownerSVGElement));}
   function navItems(){return [...document.querySelectorAll('header nav a[data-page]')].filter(visible);}
-  function setTabIndex(items,selected){items.forEach((item,itemIndex)=>item.tabIndex=itemIndex===selected?0:-1);}
+  function setTabIndex(items,selected){
+    document.querySelectorAll('[data-keyboard-focus="true"]').forEach(item=>item.removeAttribute('data-keyboard-focus'));
+    items.forEach((item,itemIndex)=>{
+      item.tabIndex=itemIndex===selected?0:-1;
+      if(itemIndex===selected)item.setAttribute('data-keyboard-focus','true');
+    });
+  }
   function currentPage(){return [...document.querySelectorAll('#roboterverwaltung,#roboterdetail,#robotereinsatz,#fehler,.robot-orders-workspace')].find(visible)?.id||'roboterverwaltung';}
+  function fleetMainItems(){return [...document.querySelectorAll('#fleet-robots > .fleet-machine-item > summary,#fleet-implements > .fleet-device-group > summary')].filter(visible);}
   function focusItems(items,next){
     currentItems=items.filter(visible);if(!currentItems.length)return false;
     index=(next+currentItems.length)%currentItems.length;setTabIndex(currentItems,index);currentItems[index].focus({preventScroll:false});
@@ -2744,7 +3100,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   }
   function areas(){
     const page=currentPage();let items;
-    if(page==='roboterverwaltung')items=[document.querySelector('#roboterverwaltung .fleet-page-header'),document.querySelector('#roboterverwaltung .fleet-section-nav'),document.getElementById('fleet-robot-section'),document.getElementById('fleet-implement-section')];
+    // Im Hauptbereich werden Kopfzeile und linke Filter-/Bereichsleiste
+    // bewusst übersprungen. Die Navigation läuft direkt von den Robotern
+    // zu den Anbaugeräten.
+    if(page==='roboterverwaltung')items=[document.getElementById('fleet-robot-section')];
     else if(page==='roboterdetail')items=[document.querySelector('#roboterdetail .robot-header-row'),document.querySelector('#roboterdetail .robot-dashboard-grid'),document.querySelector('#roboterdetail .robot-orders-workspace')];
     else if(page==='robotereinsatz')items=[document.querySelector('#robotereinsatz .robot-plan-heading'),document.querySelector('#robotereinsatz .robot-plan-timeline-panel'),document.querySelector('#robotereinsatz .robot-plan-map-panel')];
     else if(page==='fehler')items=[document.querySelector('#fehler .fault-page-heading'),document.getElementById('fault-list')];
@@ -2754,8 +3113,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   function itemsFor(area){
     if(area.matches('.fleet-page-header'))return [...area.querySelectorAll('button,.inline-search-toggle')].filter(visible);
     if(area.matches('.fleet-section-nav'))return [...area.querySelectorAll('.fleet-section-button')].filter(visible);
-    if(area.id==='fleet-robot-section')return [...area.querySelectorAll(':scope > .fleet-machine-items > .fleet-machine-item > summary')].filter(visible);
-    if(area.id==='fleet-implement-section')return [...area.querySelectorAll(':scope > .fleet-equipment-groups > .fleet-device-group > summary')].filter(visible);
+    if(false && area.id==='fleet-robot-section'){
+      // Für die lineare Bedienung sind alle Anbaugeräte direkt erreichbar;
+      // ihre optischen Gruppierungen bleiben erhalten, werden dafür aber
+      // beim Einstieg in die Tastatur-/Joystick-Ebene aufgeklappt.
+      document.querySelectorAll('#fleet-implements .fleet-device-group').forEach(group=>{group.removeAttribute('name');group.open=true;});
+      return [...document.querySelectorAll('#fleet-robots > .fleet-machine-item > summary,#fleet-implements .fleet-machine-item > summary')].filter(visible);
+    }
     if(area.matches('.robot-header-row'))return [...area.querySelectorAll('button,.robot-summary-panel')].filter(visible);
     if(area.matches('.robot-dashboard-grid'))return [...area.querySelectorAll('button,select,input,[role="button"],.robot-tile')].filter(visible);
     if(area.matches('.robot-orders-workspace'))return [...area.querySelectorAll('button,input,.robot-orders-list,.robot-orders-map-panel')].filter(visible);
@@ -2774,18 +3138,23 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   function leave(){
     if(level===1)return;
     if(level===5){level=4;const machine=currentItems[index]?.closest('.fleet-machine-item');focusItems([machine?.querySelector(':scope > summary')].filter(Boolean),0);parentIndex=0;return;}
+    if(level===3){
+      const active=currentItems[index],machine=active?.closest('.fleet-machine-item'),group=active?.closest('.fleet-device-group');
+      if(machine)machine.open=false;
+      if(group)group.open=false;
+      level=2;focusItems(fleetMainItems(),parentIndex);parentIndex=0;return;
+    }
     if(level===4){
-      const active=currentItems[index],machine=active?.closest('.fleet-machine-item'),group=machine?.closest('.fleet-device-group');
-      level=3;
-      if(group)focusItems([group.querySelector(':scope > summary')].filter(Boolean),0);
-      else focusItems([machine?.querySelector(':scope > summary')].filter(Boolean),0);
-      parentIndex=0;return;
+      const active=currentItems[index],machine=active?.closest('.fleet-machine-item'),group=active?.closest('.fleet-device-group');
+      if(machine)machine.open=false;
+      if(group)group.open=false;
+      level=2;focusItems(fleetMainItems(),parentIndex);parentIndex=0;return;
     }
     level--;focusItems(level===1?navItems():areas(),parentIndex);parentIndex=0;
   }
   function activate(item){
-    if(item.matches('.fleet-machine-item>summary')){item.click();const detail=item.closest('.fleet-machine-item'),controls=[...detail.querySelectorAll('button,a,select,input,[role="button"]')].filter(visible);enter(item.closest('.fleet-device-group')&&level===4?5:4,controls,index);return;}
-    if(item.matches('.fleet-device-group>summary')){item.click();const controls=[...item.parentElement.querySelectorAll(':scope > .fleet-machine-items > .fleet-machine-item > summary')].filter(visible);enter(4,controls,index);return;}
+    if(item.matches('.fleet-machine-item>summary')){item.click();const detail=item.closest('.fleet-machine-item'),controls=[...detail.querySelectorAll('button,a,select,input,[role="button"]')].filter(visible);enter(3,controls,index);return;}
+    if(item.matches('.fleet-device-group>summary')){item.click();const controls=[...item.parentElement.querySelectorAll(':scope > .fleet-machine-items > .fleet-machine-item > summary')].filter(visible);enter(3,controls,index);return;}
     item.click();
   }
   function onKeydown(event){
@@ -2799,17 +3168,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
       if(level===1){
         const navItem=currentItems[index];
         if(navItem.dataset.page==='roboterverwaltung'){
-          if(document.body.dataset.area==='roboterverwaltung'){level=2;focusItems(areas(),0);}
-          else{enterFleetAfterRoute=true;navItem.click();}
-        }else navItem.click();
+          if(document.body.dataset.area==='roboterverwaltung'){level=2;focusItems(fleetMainItems(),0);}
+          else{enterFleetAfterRoute=true;location.hash=navItem.getAttribute('href').slice(1);}
+        }else{document.body.dataset.keyboardRoute=navItem.dataset.page;location.hash=navItem.getAttribute('href').slice(1);}
         return;
       }
-      if(level===2){enter(3,itemsFor(currentItems[index]),index);return;}
+      if(level===2){activate(currentItems[index]);return;}
       activate(currentItems[index]);
     }
   }
   document.addEventListener('keydown',onKeydown,true);
-  window.addEventListener('hashchange',()=>{if(document.body.dataset.area==='roboterverwaltung'){if(enterFleetAfterRoute){enterFleetAfterRoute=false;level=2;focusItems(areas(),0);}else{level=1;currentItems=navItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));}}else document.body.classList.remove('keyboard-navigation-active');});
+  window.addEventListener('hashchange',()=>{if(document.body.dataset.area==='roboterverwaltung'){if(enterFleetAfterRoute||document.body.dataset.keyboardRoute==='roboterverwaltung'){enterFleetAfterRoute=false;delete document.body.dataset.keyboardRoute;level=2;focusItems(fleetMainItems(),0);}else{level=1;currentItems=navItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));}}else document.body.classList.remove('keyboard-navigation-active');});
 })();
 
 // Gemeinsame Detailansicht für gespeicherte und bereits disponierte Aufgaben.
@@ -2821,7 +3190,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   function isPage(){return document.body.dataset.area==='verwaltung';}
   function visible(element){return Boolean(element&&!element.hidden&&(element.offsetParent!==null||element.getClientRects().length));}
   function navItems(){return [...document.querySelectorAll('header nav a[data-page]')].filter(visible);}
-  function setTabIndex(items,selected){items.forEach((item,itemIndex)=>item.tabIndex=itemIndex===selected?0:-1);}
+  function setTabIndex(items,selected){
+    document.querySelectorAll('[data-keyboard-focus="true"]').forEach(item=>item.removeAttribute('data-keyboard-focus'));
+    items.forEach((item,itemIndex)=>{
+      item.tabIndex=itemIndex===selected?0:-1;
+      if(itemIndex===selected)item.setAttribute('data-keyboard-focus','true');
+    });
+  }
   function openDialog(){return document.querySelector('#verwaltung dialog[open]');}
   function focusItems(items,next){
     currentItems=items.filter(visible);if(!currentItems.length)return false;
@@ -2842,28 +3217,29 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
     return candidate?focusItems(currentItems,candidate.itemIndex):false;
   }
   function areas(){
-    const items=[document.querySelector('#verwaltung .management-page-header'),document.querySelector('#verwaltung .management-section-nav'),document.getElementById('management-farm-results'),document.getElementById('management-machine-results')].filter(visible);
-    items.forEach(item=>{item.tabIndex=-1;item.setAttribute('role','region');});
-    return items;
+    return [document.getElementById('management-farm-results'),document.getElementById('management-machine-results')].filter(visible);
   }
+  function managementItems(){return [...document.querySelectorAll('#management-results .management-kpi,#management-results .management-yield-panel,#management-results .management-utilization-panel')].filter(visible);}
   function areaItems(area){
-    if(area.matches('.management-page-header'))return [...area.querySelectorAll('select,button')].filter(visible);
-    if(area.matches('.management-section-nav'))return [...area.querySelectorAll('.management-section-button')].filter(visible);
-    if(area.id==='management-farm-results')return [...area.querySelectorAll('[data-management-detail-key],#management-crop-select,#management-chart-measure,.management-navigation a')].filter(visible);
-    if(area.id==='management-machine-results')return [...area.querySelectorAll('[data-management-detail-key],.management-navigation a')].filter(visible);
-    return [];
+    return managementItems();
   }
   function dialogItems(dialog){return [...dialog.querySelectorAll('button,a,select,input,[role="button"]')].filter(visible);}
   function leave(){
     if(level===1)return;
-    if(level===4){const dialog=openDialog();if(dialog)dialog.close();level=3;focusItems(dialogParentItems,dialogParentIndex);return;}
-    level--;focusItems(level===1?navItems():areas(),parentIndex);parentIndex=0;
+    if(level===4){const dialog=openDialog();if(dialog)dialog.close();level=2;focusItems(dialogParentItems,dialogParentIndex);return;}
+    if(level===3){level=2;focusItems(managementItems(),parentIndex);parentIndex=0;return;}
+    level=1;focusItems(navItems(),parentIndex);parentIndex=0;
   }
   function activate(item){
     if(item.matches('[data-management-detail-key],#management-ai-button')){
       dialogParentItems=currentItems;dialogParentIndex=index;
       if(item.id==='management-ai-button')openManagementAnalysis();else openManagementMetric(item.dataset.managementDetailKey);
       const dialog=openDialog();if(dialog){level=4;focusItems(dialogItems(dialog),0);}return;
+    }
+    if(item.matches('.management-panel')){
+      const controls=[...item.querySelectorAll('select,button,a,[role="button"]')].filter(visible);
+      if(controls.length){parentIndex=index;level=3;focusItems(controls,0);}
+      return;
     }
     item.click();
   }
@@ -2877,15 +3253,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
     if(key==='Enter'&&managed){
       event.preventDefault();
       if(level===1){const navItem=currentItems[index];if(navItem.dataset.page==='verwaltung'){
-        if(document.body.dataset.area==='verwaltung'){level=2;focusItems(areas(),0);}else{enterManagementAfterRoute=true;navItem.click();}
-      }else navItem.click();return;}
-      if(level===2){parentIndex=index;level=3;focusItems(areaItems(currentItems[index]),0);return;}
+        if(document.body.dataset.area==='verwaltung'){level=2;focusItems(managementItems(),0);}else{enterManagementAfterRoute=true;location.hash=navItem.getAttribute('href').slice(1);}
+      }else{document.body.dataset.keyboardRoute=navItem.dataset.page;location.hash=navItem.getAttribute('href').slice(1);}return;}
+      if(level===2){activate(currentItems[index]);return;}
       activate(currentItems[index]);
     }
   }
   document.addEventListener('keydown',onKeydown,true);
   window.addEventListener('hashchange',()=>{if(document.body.dataset.area==='verwaltung'){
-    if(enterManagementAfterRoute){enterManagementAfterRoute=false;level=2;focusItems(areas(),0);}
+    if(enterManagementAfterRoute||document.body.dataset.keyboardRoute==='verwaltung'){enterManagementAfterRoute=false;delete document.body.dataset.keyboardRoute;level=2;focusItems(managementItems(),0);}
     else{level=1;currentItems=navItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));}
   }else document.body.classList.remove('keyboard-navigation-active');});
 })();
@@ -2898,7 +3274,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   function isPage(){return document.body.dataset.area==='auftragsverwaltung';}
   function visible(element){return Boolean(element&&!element.hidden&&(element.offsetParent!==null||element.getClientRects().length));}
   function navItems(){return [...document.querySelectorAll('header nav a[data-page]')].filter(visible);}
-  function setTabIndex(items,selected){items.forEach((item,itemIndex)=>item.tabIndex=itemIndex===selected?0:-1);}
+  function setTabIndex(items,selected){
+    document.querySelectorAll('[data-keyboard-focus="true"]').forEach(item=>item.removeAttribute('data-keyboard-focus'));
+    items.forEach((item,itemIndex)=>{
+      item.tabIndex=itemIndex===selected?0:-1;
+      if(itemIndex===selected)item.setAttribute('data-keyboard-focus','true');
+    });
+  }
   function openDialog(){return document.querySelector('dialog[open]');}
   function currentView(){return visible(document.getElementById('arbeitsspeicher'))?'storage':'dispatch';}
   function focusItems(items,next){
@@ -2958,8 +3340,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
     if(key==='Enter'&&managed){
       event.preventDefault();
       if(level===1){const navItem=currentItems[index];if(navItem.dataset.page==='auftragsverwaltung'){
-        if(document.body.dataset.area==='auftragsverwaltung'){level=2;focusItems(areas(),0);}else{enterDispatchAfterRoute=true;navItem.click();}
-      }else navItem.click();return;}
+        if(document.body.dataset.area==='auftragsverwaltung'){level=2;focusItems(areas(),0);}else{enterDispatchAfterRoute=true;document.body.dataset.keyboardRoute=navItem.dataset.page;location.hash=navItem.getAttribute('href').slice(1);}
+      }else{document.body.dataset.keyboardRoute=navItem.dataset.page;location.hash=navItem.getAttribute('href').slice(1);}return;}
       if(level===2){parentIndex=index;level=3;focusItems(areaItems(currentItems[index]),0);return;}
       activate(currentItems[index]);
     }
@@ -2973,15 +3355,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
     if(nav.includes(event.target)){level=1;currentItems=nav;index=nav.indexOf(event.target);setTabIndex(nav,index);}
   });
   window.addEventListener('hashchange',()=>{if(document.body.dataset.area==='auftragsverwaltung'){
-    if(enterDispatchAfterRoute){enterDispatchAfterRoute=false;level=2;focusItems(areas(),0);}
+    if(enterDispatchAfterRoute||document.body.dataset.keyboardRoute==='auftragsverwaltung'){enterDispatchAfterRoute=false;delete document.body.dataset.keyboardRoute;level=2;focusItems(areas(),0);}
     else{level=1;currentItems=navItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));}
   }else document.body.classList.remove('keyboard-navigation-active');});
 })();
 
-let taskOverviewId=null,taskOverviewMode='field',taskOverviewReturn={hash:'#auftragsverwaltung',inspector:false};
+let taskOverviewId=null,taskOverviewMode='field',taskOverviewReturn={hash:'#auftragsverwaltung',inspector:false},taskEditOpen=false,pendingTaskEdit=null;
 let taskAssignment={taskId:null,mode:'existing',robotId:null,implementId:null,expanded:false};
 function openTaskOverview(id,chooseUnit=false){
   const task=allStorageTasks().find(item=>item.id===id);if(!task)return;
+  taskEditOpen=false;
+  if(!isPastStorageTask(task)&&!task.robot)taskAssignment.expanded=true;
   if(!/^#aufgabe-/.test(location.hash))taskOverviewReturn={hash:location.hash||'#auftragsverwaltung',inspector:document.getElementById('dispatch-inspector').open};
   const dialog=document.getElementById('dispatch-inspector');if(dialog.open)dialog.close();
   if(!isPastStorageTask(task)&&task.robot){selectedDispatchRobot=task.robot;selectedDispatchTask=id;renderSchedule();renderDispatchRobot();}
@@ -2994,6 +3378,7 @@ function closeTaskOverview(){
   if(taskOverviewReturn.inspector)requestAnimationFrame(()=>{const dialog=document.getElementById('dispatch-inspector');if(!dialog.open)dialog.showModal();});
 }
 function taskInfoGroup(title,rows){return `<section class="panel task-info-group"><h2>${title}</h2><dl>${rows.filter(r=>r[1]!==null&&r[1]!==undefined).map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl></section>`;}
+function isSeedOperation(operation){return typeof operation==='string'&&operation.startsWith('S')&&operation.endsWith('en');}
 function renderTaskOverview(id){
   document.getElementById('task-assignment-status').textContent='';
   const task=allStorageTasks().find(t=>t.id===id);
@@ -3006,27 +3391,42 @@ function renderTaskOverview(id){
   const work=schedule?.segments.find(s=>s.kind==='work'&&s.task.id===id),drives=schedule?schedule.segments.filter(s=>s.kind==='drive'&&s.task.id===id):[],setups=schedule?schedule.segments.filter(s=>s.kind==='setup'&&s.task.id===id):[];
   const priority=taskPriorities[task.priority]||taskPriorities.flexible,due=taskDeadline(task),dateLabel=date=>new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(date+'T12:00:00'));
   const defaultAngles={1:0,2:90,3:0,4:0,5:90,6:90,7:90,8:0};
+  const isSeed=isSeedOperation(task.operation);
   document.getElementById('task-overview-id').textContent='AUFGABE '+String(id).padStart(3,'0');
   document.getElementById('task-overview-title').textContent=taskDisplayName(task);
-  document.getElementById('task-overview-subtitle').textContent=f.area+' · '+(task.crop||f.crop);
+  document.getElementById('task-overview-subtitle').textContent=f.area+(isSeed?' · '+(task.crop||f.crop):'');
   document.getElementById('task-overview-status').textContent=historical?'Vergangen · Abgeschlossen':robot?'Eingeplant · '+robotShortName(robot.id):'Offen · Im Arbeitsspeicher';
-  document.getElementById('task-overview-assign').hidden=historical||!robot;
-  document.getElementById('task-overview-assign').textContent=robot?'Planung bearbeiten':'Gespann zuweisen und Auftrag in Einsatzplan eintragen';
-  document.getElementById('task-overview-edit')?.remove();
+  document.getElementById('task-overview-assign').hidden=historical;
+  const taskEditButton=document.getElementById('task-overview-edit');
+  taskEditButton.hidden=historical;
+  taskEditButton.textContent=taskEditOpen?'Bearbeitung\nabbrechen':'Auftrag\nbearbeiten';
+  taskEditButton.setAttribute('aria-expanded',String(taskEditOpen));
+  taskEditButton.onclick=taskEditOpen?closeTaskEdit:openTaskEdit;
+  updateTaskAssignmentButton();
   let deleteButton=document.getElementById('task-overview-delete');
   if(!deleteButton){deleteButton=document.createElement('button');deleteButton.id='task-overview-delete';deleteButton.className='task-delete-button';deleteButton.type='button';deleteButton.textContent='Auftrag l'+String.fromCharCode(246)+'schen';deleteButton.onclick=openTaskDeleteDialog;document.querySelector('.task-overview-actions')?.prepend(deleteButton);}
   deleteButton.hidden=false;
   let removeButton=document.getElementById('task-overview-remove');
   if(!removeButton){removeButton=document.createElement('button');removeButton.id='task-overview-remove';removeButton.className='task-delete-button';removeButton.type='button';removeButton.textContent='Aus Einsatzplan entfernen';removeButton.onclick=removeTaskFromPlan;deleteButton.parentElement.insertBefore(removeButton,deleteButton);}
   removeButton.hidden=!robot||historical;
-  queueMicrotask(()=>{const assign=document.getElementById('task-overview-assign');if(assign)assign.textContent=robot?'Planung bearbeiten':'Gespann zuweisen und Auftrag in Einsatzplan eintragen';});
-  document.getElementById('task-overview-assign').textContent=robot?'Gespann ändern':'Gespann wählen';
-  let workDetails=taskInfoGroup('Aufgabe & Fläche', [['Auftrag',escapeHtml(taskDisplayName(task))],['Betrieb / Kunde',task.customer?escapeHtml(task.customer):null],['Fläche',f.name],['Flächengröße',f.area],['Arbeit',task.operation],['Frucht',task.crop||f.crop],['Angelegt am',dateLabel(task.createdOn||dispatchDate)],['Priorität',priority.label],['Zeitrahmen',priority.time],['Fällig am',due?dateLabel(due):'Ohne Fälligkeitsdatum']]);
+  let workDetails=taskInfoGroup('Aufgabe & Fläche', [['Auftrag',escapeHtml(taskDisplayName(task))],['Betrieb / Kunde',task.customer?escapeHtml(task.customer):null],['Fläche',f.name],['Flächengröße',f.area],['Arbeit',task.operation],['Frucht',isSeed?(task.crop||f.crop):null],['Angelegt am',dateLabel(task.createdOn||dispatchDate)],['Priorität',priority.label],['Zeitrahmen',priority.time],['Fällig am',due?dateLabel(due):'Ohne Fälligkeitsdatum']]);
   let details=historical?'':`<section id="task-assignment-panel" class="panel task-assignment-panel"${taskAssignment.expanded?'':' hidden'}>${taskAssignmentContents(task)}</section>`;
-  workDetails+=taskInfoGroup('Arbeitsdaten', [['Arbeitstiefe',task.depth?task.depth+' cm':null],['Geschwindigkeit',task.speed?task.speed+' km/h':'Nicht festgelegt'],['Arbeitsbreite',task.workingWidth?task.workingWidth.toLocaleString('de-DE')+' m':'Noch nicht festgelegt'],['Bearbeitungsrichtung',(task.bearingDegrees??defaultAngles[f.id])+'°'],['Vorgewendebahnen',task.headlandPasses??2],['Saatkultur',task.operation==='Säen'?(task.crop||f.crop):null],['Saatstärke',task.operation==='Säen'?(task.seedRate?task.seedRate.toLocaleString('de-DE')+' Körner/ha':'Nicht festgelegt'):null],['Applikationskarte',task.operation==='Säen'?(task.applicationMap?'Teilflächenspezifisch':'Keine hinterlegt'):null],['Fahrgassenabstand',task.operation==='Säen'?(task.tramlineSpacing?task.tramlineSpacing+' m':'Keine Fahrgassen'):null]]);
+  workDetails+=taskInfoGroup('Arbeitsdaten', [['Arbeitstiefe',`${task.depth??15} cm`],['Geschwindigkeit',task.speed?task.speed+' km/h':'Nicht festgelegt'],['Bearbeitungsrichtung',(task.bearingDegrees??task.direction??defaultAngles[f.id])+'°'],['Vorgewendebahnen',task.headlandPasses??2],['Saatstärke',isSeed?(task.seedRate?task.seedRate.toLocaleString('de-DE')+' Körner/ha':'Nicht festgelegt'):null],['Applikationskarte',isSeed?(task.applicationMap?'Teilflächenspezifisch':'Keine hinterlegt'):null],['Fahrgassenabstand',isSeed?(task.tramlineSpacing?task.tramlineSpacing+' m':'Keine Fahrgassen'):null]]);
   details+=taskInfoGroup('Einsatz & Anfahrt', [['Roboter',robot?robot.name+' · '+robot.type:'Noch nicht zugewiesen'],['Anbaugerät',robot?dispatchTaskToolName(task):historical?null:'Gespann für diese Aufgabe wählen'],['Geschätzte Arbeitsdauer',durationLabel(dispatchDuration(task))],['Geplanter Beginn',historical?null:work?datedTime(work.start):'Noch nicht eingeplant'],['Geplantes Ende',historical&&task.plannedEndDate?dateLabel(task.plannedEndDate):work?datedTime(work.start+work.duration):'Noch nicht eingeplant'],['Rüstzeit',schedule?durationLabel(setups.reduce((sum,s)=>sum+s.duration,0)):null],['Straßenfahrt',schedule?durationLabel(drives.reduce((sum,s)=>sum+s.duration,0)):null],['Fahrtstrecke',schedule?drives.reduce((sum,s)=>sum+s.route.km,0).toFixed(1).replace('.',',')+' km':null],['Anfahrt',historical?null:robot?'Autonom über das Straßennetz':'Noch nicht disponiert']]);
   document.getElementById('task-overview-work-data').innerHTML=workDetails;
   document.getElementById('task-overview-information').innerHTML=details;
+  const information=document.getElementById('task-overview-information');
+  const workDataGroup=document.getElementById('task-overview-work-data').lastElementChild;
+  if(workDataGroup)information.append(workDataGroup);
+  if(taskEditOpen&&!historical){
+    const editPanel=document.createRange().createContextualFragment(taskEditContents(task)).firstElementChild;
+    const nameField=document.createElement('label');
+    nameField.className='task-assignment-label task-edit-name-field';
+    nameField.innerHTML=`Auftragsname<input id="task-edit-name" type="text" maxlength="120" required value="${escapeHtml(task.name||taskDisplayName(task))}">`;
+    editPanel.querySelector('.task-edit-heading').after(nameField);
+    editPanel.querySelector('.primary').textContent='Arbeitsdaten bestätigen';
+    information.insertBefore(editPanel,workDataGroup||null);
+  }
   if(!historical)updateTaskAssignmentSummary();
   setTaskOverviewMap(taskOverviewMode);
 }
@@ -3067,15 +3467,37 @@ function taskEditContents(task){
   const priority=task.priority||'flexible';
   return `<section id="task-edit-panel" class="panel task-edit-panel"><div class="task-edit-heading"><h2>Auftrag bearbeiten</h2><button type="button" class="task-edit-cancel" onclick="closeTaskEdit()">Abbrechen</button></div><p class="task-assignment-note">Ändere die bei der Auftragserstellung festgelegten Werte. Die Zuweisung zum Gespann bleibt erhalten.</p><label class="task-assignment-label">Arbeit<select id="task-edit-operation" onchange="updateTaskEditOperation()">${operations.map(value=>`<option${value===task.operation?' selected':''}>${value}</option>`).join('')}</select></label><div class="task-edit-grid"><label class="task-assignment-label">Arbeitstiefe (cm)<input id="task-edit-depth" type="number" min="3" max="35" step="1" value="${task.depth??15}"></label><label class="task-assignment-label">Geschwindigkeit (km/h)<input id="task-edit-speed" type="number" min="1" max="30" step="0.5" value="${task.speed??12}"></label><label class="task-assignment-label">Bearbeitungsrichtung (°)<input id="task-edit-angle" type="number" min="0" max="359" step="1" value="${task.bearingDegrees??task.direction??0}"></label><label class="task-assignment-label">Vorgewendebahnen<select id="task-edit-headlands">${[0,1,2,3,4].map(value=>`<option value="${value}"${Number(task.headlandPasses??2)===value?' selected':''}>${value}</option>`).join('')}</select></label></div><label class="task-assignment-label">Priorität & Zeitrahmen<select id="task-edit-priority">${[['immediate','Sofort · So bald wie möglich'],['week','Zeitnah · Innerhalb einer Woche'],['month','Geplant · Innerhalb von vier Wochen'],['flexible','Flexibel · Ohne Zeitvorgabe']].map(([value,label])=>`<option value="${value}"${priority===value?' selected':''}>${label}</option>`).join('')}</select></label><div id="task-edit-seed-fields" class="task-edit-seed-fields"${task.operation==='Säen'?'':' hidden'}><label class="task-assignment-label">Saatkultur<select id="task-edit-crop">${[...new Set(crops)].map(value=>`<option${value===(task.crop||crops[0])?' selected':''}>${value}</option>`).join('')}</select></label><label class="task-assignment-label">Saatstärke (Körner/ha)<input id="task-edit-seed-rate" type="number" min="1" step="10000" value="${task.seedRate??3200000}"></label><label class="seed-mode"><input type="checkbox" id="task-edit-application-map"${task.applicationMap?' checked':''}>Teilflächenspezifische Applikationskarte</label><label class="task-assignment-label">Fahrgassenabstand (m)<input id="task-edit-tramline" type="number" min="0" step="1" value="${task.tramlineSpacing??0}"></label></div><p id="task-edit-status" class="task-assignment-validation" role="status"></p><button type="button" class="primary" onclick="saveTaskEdit()">Änderungen speichern</button></section>`;
 }
-function updateTaskEditOperation(){const operation=document.getElementById('task-edit-operation')?.value;const seedFields=document.getElementById('task-edit-seed-fields');if(seedFields)seedFields.hidden=operation!=='Säen';}
+function updateTaskEditOperation(){const operation=document.getElementById('task-edit-operation')?.value;const seedFields=document.getElementById('task-edit-seed-fields');if(seedFields)seedFields.hidden=!isSeedOperation(operation);}
 function openTaskEdit(){if(!taskOverviewId)return;taskEditOpen=true;renderTaskOverview(taskOverviewId);requestAnimationFrame(()=>document.getElementById('task-edit-panel')?.scrollIntoView({block:'start',behavior:userAccount.reduceMotion?'auto':'smooth'}));}
 function closeTaskEdit(){taskEditOpen=false;renderTaskOverview(taskOverviewId);}
+function openTaskOperationChangeDialog(task,values){
+  let dialog=document.getElementById('task-operation-change-dialog');
+  if(!dialog){dialog=document.createElement('dialog');dialog.id='task-operation-change-dialog';dialog.className='task-operation-change-dialog';document.body.append(dialog);}
+  pendingTaskEdit={taskId:task.id,values};
+  dialog.innerHTML=`<div class="task-operation-change-content"><h2>Arbeitsart ändern?</h2><p>Die Arbeitsart wird von <strong>${escapeHtml(task.operation)}</strong> zu <strong>${escapeHtml(values.operation)}</strong> geändert.</p><p>Der Auftrag muss deshalb aus der Planung und vom aktuellen Gespann entfernt und zurück in den Auftragsspeicher gelegt werden.</p><div class="task-operation-change-actions"><button type="button" onclick="cancelTaskOperationChange()">Abbrechen</button><button type="button" class="primary" onclick="confirmTaskOperationChange()">Ändern und zurücklegen</button></div></div>`;
+  dialog.showModal();
+}
+function cancelTaskOperationChange(){pendingTaskEdit=null;document.getElementById('task-operation-change-dialog')?.close();}
+function defaultTaskNameForOperation(task,operation){return `${fields.find(field=>field.id===task.field)?.name||'Ackerschlag'} - ${operation}`;}
+function taskNameWasAutoGenerated(task,currentName){return !task.name||currentName===defaultTaskNameForOperation(task,task.operation);}
+function confirmTaskOperationChange(){
+  const pending=pendingTaskEdit,task=pending&&dispatchTasks.find(job=>job.id===pending.taskId);if(!task)return;
+  const values=pending.values;
+  task.name=values.name;task.operation=values.operation;task.speed=values.speed;task.depth=values.depth;task.direction=values.angle;task.bearingDegrees=values.angle;task.headlandPasses=values.headlands;task.priority=values.priority;
+  if(isSeedOperation(values.operation)){task.crop=values.crop;task.seedRate=values.seedRate;task.applicationMap=values.applicationMap;task.tramlineSpacing=values.tramlineSpacing;}else{task.crop=null;task.seedRate=null;task.applicationMap=false;task.tramlineSpacing=null;}
+  task.robot=null;delete task.implementId;delete task.plannedStart;delete task.plannedDate;delete task.waitForEquipmentRobotIds;selectedDispatchTask=null;
+  pendingTaskEdit=null;taskEditOpen=false;document.getElementById('task-operation-change-dialog')?.close();markPlanDraft('Arbeitsart geändert · Auftrag zurück im Arbeitsspeicher');renderDispatch();renderTaskOverview(task.id);document.getElementById('task-assignment-status').textContent='Arbeitsart geändert. Auftrag wurde zurück in den Auftragsspeicher gelegt.';
+}
 function saveTaskEdit(){
   const task=dispatchTasks.find(job=>job.id===taskOverviewId);if(!task)return;
-  const operation=document.getElementById('task-edit-operation').value,speed=Number(document.getElementById('task-edit-speed').value),depth=Number(document.getElementById('task-edit-depth').value),angle=Number(document.getElementById('task-edit-angle').value);
+  const name=document.getElementById('task-edit-name').value.trim(),operation=document.getElementById('task-edit-operation').value,speed=Number(document.getElementById('task-edit-speed').value),depth=Number(document.getElementById('task-edit-depth').value),angle=Number(document.getElementById('task-edit-angle').value);
+  if(!name)return;
   if(!speed||!angle&&angle!==0||(operation.startsWith('Grubbern')&&!depth))return;
-  task.operation=operation;task.speed=speed;task.depth=operation.startsWith('Grubbern')?depth:null;task.direction=angle;task.bearingDegrees=angle;task.headlandPasses=Number(document.getElementById('task-edit-headlands').value);task.priority=document.getElementById('task-edit-priority').value;
-  if(operation==='Säen'){task.crop=document.getElementById('task-edit-crop').value;task.seedRate=Number(document.getElementById('task-edit-seed-rate').value);task.applicationMap=document.getElementById('task-edit-application-map').checked;task.tramlineSpacing=Number(document.getElementById('task-edit-tramline').value);}
+  const nextName=taskNameWasAutoGenerated(task,name)?defaultTaskNameForOperation(task,operation):name;
+  const values={name:nextName,operation,speed,depth,angle,headlands:Number(document.getElementById('task-edit-headlands').value),priority:document.getElementById('task-edit-priority').value,crop:document.getElementById('task-edit-crop')?.value||null,seedRate:Number(document.getElementById('task-edit-seed-rate')?.value||0),applicationMap:document.getElementById('task-edit-application-map')?.checked===true,tramlineSpacing:Number(document.getElementById('task-edit-tramline')?.value||0)};
+  if(operation!==task.operation&&task.robot){openTaskOperationChangeDialog(task,values);return;}
+  task.name=nextName;task.operation=operation;task.speed=speed;task.depth=depth;task.direction=angle;task.bearingDegrees=angle;task.headlandPasses=Number(document.getElementById('task-edit-headlands').value);task.priority=document.getElementById('task-edit-priority').value;
+  if(isSeedOperation(operation)){task.crop=document.getElementById('task-edit-crop').value;task.seedRate=Number(document.getElementById('task-edit-seed-rate').value);task.applicationMap=document.getElementById('task-edit-application-map').checked;task.tramlineSpacing=Number(document.getElementById('task-edit-tramline').value);}
   else{task.crop=null;task.seedRate=null;task.applicationMap=false;task.tramlineSpacing=null;}
   taskEditOpen=false;renderDispatch();renderTaskOverview(task.id);document.getElementById('task-assignment-status').textContent='Änderungen gespeichert.';
 }
@@ -3204,6 +3626,11 @@ document.getElementById('fleet-implement-section').querySelector('.fleet-categor
 document.getElementById('roboterverwaltung').addEventListener('toggle',event=>{
   const opened=event.target;
   if(!(opened instanceof HTMLDetailsElement)||!opened.open)return;
+  // Die lineare Handheld-Navigation benötigt alle Anbaugeräte gleichzeitig
+  // als erreichbare Ziele; dabei darf die normale Akkordeonlogik nicht
+  // wieder alle übrigen Gerätegruppen schließen.
+  const linearKeyboardNavigation=document.body.classList.contains('keyboard-navigation-active')&&document.body.dataset.keyboardLevel==='3';
+  if(linearKeyboardNavigation)return;
   if(opened.matches('.fleet-device-group'))opened.querySelectorAll('.fleet-machine-item[open]').forEach(details=>details.open=false);
   document.querySelectorAll('#roboterverwaltung details[open]').forEach(details=>{
     if(details!==opened&&!details.contains(opened)&&!opened.contains(details))details.open=false;
@@ -3224,7 +3651,7 @@ function prepareFleetRobotMap(details){
 
 // Roboterspezifische Leitstandsansicht. Sämtliche Bedienelemente simulieren nur den UI-Zustand.
 const robotProfileStates=new Map();let robotProfileId=null;
-function robotProfileState(id){if(!robotProfileStates.has(id))robotProfileStates.set(id,{action:'running',mode:'auto',speed:5,camera:'front'});return robotProfileStates.get(id);}
+function robotProfileState(id){if(!robotProfileStates.has(id))robotProfileStates.set(id,{action:globalEmergencyActive?'stopped':'running',mode:'auto',speed:5,camera:'front'});return robotProfileStates.get(id);}
 function robotCameraPreview(vehicle,atFarm,direction='front'){
   const labels={front:'Vorne',left:'Links',rear:'Hinten',right:'Rechts'};
   return `<div class="robot-camera-photo camera-${direction}" role="img" aria-label="${labels[direction]} · Kamerabild ${vehicle.name}"></div><span class="robot-camera-badge">${labels[direction]}</span>`;
@@ -3433,7 +3860,7 @@ function robotManualEnabled(){
   return !!robotProfileId&&robotProfileState(robotProfileId).action==='paused';
 }
 function setRobotDemoAction(action){
-  if(userDemoSignedOut||!robotProfileId||!['pause','resume','stop'].includes(action))return;
+  if(userDemoSignedOut||!robotProfileId||!['pause','resume','stop'].includes(action)||globalEmergencyActive&&action!=='stop')return;
   const state=robotProfileState(robotProfileId),values=robotImplementState();
   cancelAnimationFrame(values.liftFrame||0);values.liftFrame=null;
   state.joystick='neutral';state.throttle=0;
@@ -3441,7 +3868,19 @@ function setRobotDemoAction(action){
   if(action==='stop')values.pto='off';
   state.action={pause:'paused',resume:'running',stop:'stopped'}[action];
   state.mode=action==='pause'?'manual':'auto';
+  const robot=data.find(item=>item.id===robotProfileId);
+  if(robot&&action==='stop'){
+    ensureRobotMaintenanceRecord(robot.id);
+    robotEmergencyPreviousAlerts.set(robot.id,robot.alert||null);
+    robot.alert={severity:'error',message:'Nothalt aktiv',emergency:true};
+    ensureRobotEmergencyIssue(robot.id);
+  }else if(robot&&action==='resume'&&robot.alert?.emergency){
+    robot.alert=robotEmergencyPreviousAlerts.get(robot.id)||null;
+    robotEmergencyPreviousAlerts.delete(robot.id);
+    resolveRobotEmergencyIssue(robot.id);
+  }
   updateRobotProfileControls();
+  if(robot){syncRobotSystemStatus(robot.id);renderRobotFaultMemory();}
 }
 function robotImplementState(){
   const state=robotProfileState(robotProfileId);
@@ -3544,6 +3983,12 @@ function updateRobotProfileBack(){
   button.textContent=expanded?'← Zurück zur Roboterübersicht · '+document.getElementById('robot-profile-name').textContent:'← Flottenmanagement';
 }
 function robotProfileBack(){
+  if(document.getElementById('roboterdetail').classList.contains('has-robot-maintenance')){
+    const destination=robotMaintenanceReturnHash||'roboterverwaltung';
+    robotMaintenanceReturnHash='roboterverwaltung';
+    location.hash=destination;
+    return;
+  }
   if(document.getElementById('roboterdetail').classList.contains('has-robot-orders')){location.hash='roboter-'+robotProfileId;return;}
   if(document.getElementById('roboterdetail').classList.contains('has-robot-monitoring')){location.hash='roboter-'+robotProfileId;return;}
   if(document.getElementById('roboterdetail').classList.contains('has-robot-maintenance')){location.hash='roboter-'+robotProfileId;return;}
@@ -3968,17 +4413,50 @@ function robotIssueStatusLabel(status){return status==='active'?'Aktiv':status==
 function robotIssueTypeClass(severity){return severity==='error'?'error':severity==='warning'?'warning':'info';}
 function robotIssueIsCurrent(issue){return issue.status==='active'||issue.current===true&&issue.name==='Festgefahren'&&issue.status==='acknowledged'&&issue.actionApplied===true;}
 function robotIssueDisplaySeverity(issue){return issue.current===true&&issue.name==='Festgefahren'&&issue.status==='acknowledged'&&issue.actionApplied===true?'warning':issue.severity;}
-function robotIssueAcknowledgeBlockMessage(issue){if(issue.name==='Festgefahren'&&robotIssueDisplaySeverity(issue)==='warning')return 'Warnung kann nicht quittiert werden - Maßnahme wird noch umgesetzt.';if(issue.name==='Saatgut fast leer')return 'Warnung kann nicht quittiert werden, bis das Saatgut nachgefüllt wurde.';return 'Fehler kann nicht quittiert werden, bis eine Maßnahme ausgeführt wurde';}
-function robotIssueDetailDescription(issue){return issue.name==='Saatgut fast leer'?`${issue.description} Beispielwert: Der aktuelle Saatgutvorrat reicht voraussichtlich noch für ca. 20 Minuten.`:issue.description;}
+function robotIssueAcknowledgeBlockMessage(issue){if(issue.name==='Festgefahren'&&robotIssueDisplaySeverity(issue)==='warning')return 'Warnung kann nicht quittiert werden - Maßnahme wird noch umgesetzt.';if(issue.name==='Saatgut fast leer')return 'Warnung kann nicht quittiert werden, bis das Saatgut nachgefüllt wurde.';return 'Fehler kann nicht quittiert werden, bis eine Maßnahme eingeführt wurde';}
+function robotIssueDetailDescription(issue){return issue.name==='Saatgut fast leer'?`${issue.description} Der aktuelle Saatgutvorrat reicht voraussichtlich noch für ca. 20 Minuten.`:issue.description;}
+function robotAlertIssueDetails(alert){
+  const details={
+    'Festgefahren':{code:'F-204',component:'Fahrantrieb',description:'Der Roboter erkennt keinen ausreichenden Vortrieb. Die Räder drehen durch oder der Roboter steht in einer feuchten Fahrspur fest. Voraussichtlich ist der Roboter in etwa 30 Minuten wieder fahrbereit.',action:'Abschleppdienst anrufen'},
+    'Hindernis erkannt':{code:'F-311',component:'Umfeldsensorik',description:'Hindernis im Fahrweg. Der Roboter hat sicher angehalten.',action:'Hindernis pr\u00fcfen und Fahrweg freigeben'},
+    'Keine Verbindung':{code:'F-402',component:'Funkverbindung',description:'Seit einigen Minuten keine Daten. Angezeigt wird die letzte bekannte Position.',action:'Funkverbindung und Antenne pr\u00fcfen'},
+    'Akku fast leer':{code:'W-118',component:'Energieversorgung · Akku',description:'Der Akkustand ist sehr niedrig. Eine R\u00fcckkehr zur Ladestation wird empfohlen.',action:'Roboter zur Ladestation fahren und Akku laden'},
+    'Tank fast leer':{code:'W-118',component:'Kraftstoffversorgung',description:'Der Tankf\u00fcllstand ist sehr niedrig. Tanken wird empfohlen.',action:'Tank auff\u00fcllen'},
+    'Saatgut fast leer':{code:'W-302',component:'S\u00e4maschine · Saatgutbeh\u00e4lter',description:'Der Saatgutvorrat liegt unter dem Mindestbestand f\u00fcr die n\u00e4chste Aufgabe.',action:'Saatgut vor der n\u00e4chsten Aufgabe nachf\u00fcllen'}
+  };
+  return details[alert?.message] || {code:alert?.severity==='error'?'F-000':'W-000',component:'Roboterstatus',description:'Der Roboter meldet eine St\u00f6rung oder Warnung.',action:'Meldung pr\u00fcfen'};
+}
 function robotIssueSeed(id){
   const entries=(robotIssueHistory[id]||[]).map((entry,index)=>({id:`${id}-h-${index}`,name:entry[0],severity:entry[1],code:entry[2],component:entry[3],occurred:entry[4],resolved:entry[5],acknowledgedAt:entry[5],description:entry[6],status:'acknowledged',actionTakenAt:entry[5],action:'Historische Maßnahme dokumentiert'}));
-  entries.filter(issue=>issue.name==='Festgefahren').forEach(issue=>{issue.description+=' Voraussichtlich ist der Roboter in etwa 30 Minuten wieder fahrbereit.';});
+  entries.filter(issue=>issue.name==='Festgefahren').forEach(issue=>{issue.description=robotAlertIssueDetails({message:'Festgefahren'}).description;});
   const robot=data.find(item=>item.id===id),alert=robot?.alert;
-  if(alert)entries.unshift({id:`${id}-active`,name:alert.message,severity:alert.severity==='error'?'error':'warning',code:alert.severity==='error'?'F-204':'W-302',component:alert.severity==='error'?'Fahrantrieb':'Saatgutbehälter',occurred:'2026-12-06T08:14',resolved:'',acknowledgedAt:'',description:alert.severity==='error'?'Der Roboter erkennt keinen ausreichenden Vortrieb. Die Räder drehen durch oder der Roboter steht in einer feuchten Fahrspur fest.':'Der Saatgutvorrat liegt unter dem Mindestbestand für die nächste Aufgabe. Ohne Nachfüllen kann der Auftrag nicht vollständig ausgeführt werden.',status:'active',actionTakenAt:'',action:alert.severity==='error'?'Abschleppdienst anrufen':'Saatgut vor der nächsten Aufgabe nachfüllen'});
-  if(alert&&entries[0])entries[0].current=true;
-  if(alert?.message==='Festgefahren'&&entries[0])entries[0].description+=' Voraussichtlich ist der Roboter in etwa 30 Minuten wieder fahrbereit.';
+  const emergencyAlert=alert?.emergency===true||alert?.message==='Nothalt aktiv'||alert?.message==='Not-Halt weiterhin aktiv';
+  if(alert)entries.unshift({id:`${id}-active`,name:emergencyAlert?'Nothalt aktiv':alert.message,severity:emergencyAlert?'error':alert.severity==='error'?'error':'warning',code:emergencyAlert?'S-001':alert.severity==='error'?'F-204':'W-302',component:emergencyAlert?'Sicherheitssystem / Nothalt':alert.severity==='error'?'Fahrantrieb':'Saatgutbehälter',occurred:'2026-12-06T08:14',resolved:'',acknowledgedAt:'',description:emergencyAlert?'Der Roboter wurde über den Nothalt angehalten. Der Sicherheitskreis bleibt aktiv, bis der Nothalt-Schalter zurückgesetzt und der Betrieb ausdrücklich quittiert wurde.':'Der Saatgutvorrat liegt unter dem Mindestbestand für die nächste Aufgabe. Ohne Nachfüllen kann der Auftrag nicht vollständig ausgeführt werden.',status:'active',actionTakenAt:'',action:emergencyAlert?'Nothalt quittieren und Automatik neu starten':alert.severity==='error'?'Abschleppdienst anrufen':'Saatgut vor der nächsten Aufgabe nachfüllen'});
+  if(alert&&entries[0]){
+    entries[0].id=`${id}-${emergencyAlert?'emergency':'active'}`;
+    entries[0].current=true;
+    if(!emergencyAlert){
+      const details=robotAlertIssueDetails(alert);
+      Object.assign(entries[0],{code:details.code,component:details.component,description:details.description,action:details.action});
+    }
+  }
   if(alert?.message==='Saatgut fast leer'&&entries[0])entries[0].description=robotIssueDetailDescription(entries[0]);
   return entries;
+}
+function ensureRobotMaintenanceRecord(id){
+  if(typeof robotMaintenanceRecords==='undefined'||typeof robotIssueSeed!=='function')return null;
+  if(!robotMaintenanceRecords[id])robotMaintenanceRecords[id]={issues:robotIssueSeed(id),history:[]};
+  return robotMaintenanceRecords[id];
+}
+function ensureRobotEmergencyIssue(id){
+  const record=ensureRobotMaintenanceRecord(id);if(!record)return;
+  const existing=record.issues.find(issue=>issue.name==='Nothalt aktiv'&&issue.status==='active');
+  if(!existing){const issue=robotIssueSeed(id).find(item=>item.name==='Nothalt aktiv');if(issue)record.issues.unshift(issue);}
+  if(robotMaintenanceState.robotId===id){robotMaintenanceState.issues=record.issues;renderRobotMaintenanceLists();}
+}
+function resolveRobotEmergencyIssue(id){
+  const issue=robotMaintenanceRecords[id]?.issues.find(item=>item.name==='Nothalt aktiv'&&item.status==='active');
+  if(issue){issue.status='acknowledged';issue.actionApplied=true;issue.actionTakenAt=new Date().toISOString();issue.acknowledgedAt=issue.actionTakenAt;}
 }
 function robotMaintenanceFilterActive(filters,defaults){return Object.keys(defaults).some(key=>filters[key]!==defaults[key]);}
 function robotMaintenanceMatchesIssue(issue,filters,query){
@@ -4022,6 +4500,8 @@ function issueById(id){return robotMaintenanceState.issues.find(issue=>issue.id=
 function syncRobotSystemStatus(id){
   const robot=data.find(item=>item.id===id);if(!robot)return;
   robot.alert=robotSystemAlert(id);
+  announceRobotAlertChange(id,robot.alert);
+  document.body.classList.toggle('global-emergency-active',globalEmergencyActive);
   document.querySelectorAll(`svg.robot-vehicle-icon[data-robot-id="${id}"]`).forEach(icon=>{icon.style.color=robotStatusColor(id)});
   const counts={error:data.filter(item=>robotSystemAlert(item.id)?.severity==='error').length,warning:data.filter(item=>robotSystemAlert(item.id)?.severity==='warning').length};counts.ok=data.length-counts.error-counts.warning;
   const header=document.getElementById('header-alerts');if(header)header.innerHTML=[['error','Fehler'],['warning','Warnungen'],['ok','OK']].map(([kind,label])=>`<span class="fleet-alert-${kind}" title="${counts[kind]} ${label}" aria-label="${counts[kind]} ${label}"><i aria-hidden="true"></i><b aria-hidden="true">${counts[kind]}</b><span class="header-alert-label" aria-hidden="true">${label}</span></span>`).join('');
@@ -4043,7 +4523,27 @@ function ensureRobotMaintenanceDetailDialog(){let dialog=document.getElementById
 function openRobotIssueDetails(id){const issue=issueById(id),dialog=ensureRobotMaintenanceDetailDialog();if(!issue||!dialog)return;const action=issue.status==='active'?`<button type="button" class="primary" onclick="applyRobotIssueAction('${issue.id}')">${escapeHtml(issue.action)}</button><button type="button" class="robot-detail-ack" onclick="acknowledgeRobotIssueFromDetail('${issue.id}')">Quittieren</button>`:'';document.getElementById('robot-maintenance-detail-content').innerHTML=`<div class="robot-maintenance-dialog-heading"><div><span class="robot-maintenance-dialog-eyebrow">${issue.severity==='error'?'Fehler':'Warnung'} · ${robotIssueStatusLabel(issue.status)}</span><h2>${escapeHtml(issue.name)}</h2></div><button type="button" onclick="this.closest('dialog').close()" aria-label="Schließen">×</button></div><dl class="robot-maintenance-detail-grid"><div><dt>Fehlercode</dt><dd>${issue.code}</dd></div><div><dt>Aufgetreten</dt><dd>${issue.occurred.replace('T',' · ')} Uhr</dd></div><div><dt>Quittiert / gelöst</dt><dd>${issue.acknowledgedAt?issue.acknowledgedAt.replace('T',' · ')+' Uhr':issue.resolved?issue.resolved.replace('T',' · ')+' Uhr':'Noch offen'}</dd></div><div><dt>Art und Schwere</dt><dd>${issue.severity==='error'?'Fehler':'Warnung'} · ${escapeHtml(issue.name)}</dd></div><div><dt>Betroffene Komponente</dt><dd>${escapeHtml(issue.component)}</dd></div></dl><section class="robot-maintenance-detail-section"><h3>Beschreibung und Einordnung</h3><p>${escapeHtml(issue.description)} ${issue.severity==='error'?'Der Zustand kann den laufenden Auftrag unterbrechen und sollte vor einer erneuten Automatikfahrt geprüft werden.':'Die Meldung ist aktuell nicht sicherheitskritisch, kann aber die Qualität des nächsten Auftrags beeinträchtigen.'}</p></section><section class="robot-maintenance-detail-section"><h3>Empfohlene Maßnahme</h3><p>${escapeHtml(issue.action)}.</p><div class="robot-detail-actions">${action}</div></section>`;dialog.showModal();}
 function acknowledgeRobotIssueFromDetail(id){const issue=issueById(id),content=document.getElementById('robot-maintenance-detail-content');if(!issue||issue.pendingAck)return;issue.pendingAck=true;issue.acknowledgedAt=new Date().toISOString();const delay=issue.name==='Festgefahren'||issue.actionApplied?1000:2000;const button=content?.querySelector('.robot-detail-ack');if(button){button.textContent=`Fehler quittiert. Ausblenden in ${delay/1000} Sekunden …`;button.disabled=true;}setTimeout(()=>{issue.pendingAck=false;if(issue.actionApplied){issue.status='acknowledged';scheduleRobotRecovery(issue);}else{issue.status='active';issue.acknowledgedAt='';}syncRobotSystemStatus(robotMaintenanceState.robotId);document.getElementById('robot-maintenance-detail-dialog')?.close();renderRobotMaintenanceLists();renderRobotFaultMemory();},delay);}
 function acknowledgeRobotIssueFromDetail(id){const issue=issueById(id),content=document.getElementById('robot-maintenance-detail-content');if(!issue||issue.pendingAck)return;if(robotIssueNeedsAcknowledgeBlock(issue)){issue.acknowledgeBlocked=true;if(content&&!content.querySelector('.robot-issue-feedback-blocked'))content.querySelector('.robot-detail-actions')?.insertAdjacentHTML('beforebegin',`<p class="robot-issue-feedback robot-issue-feedback-blocked">${robotIssueAcknowledgeBlockMessage(issue)}</p>`);return;}issue.pendingAck=true;issue.acknowledgedAt=new Date().toISOString();const delay=issue.name==='Festgefahren'||issue.actionApplied?1000:2000;const button=content?.querySelector('.robot-detail-ack');if(button){button.textContent=`Fehler quittiert. Ausblenden in ${delay/1000} Sekunden …`;button.disabled=true;}setTimeout(()=>{issue.pendingAck=false;if(issue.actionApplied){issue.status='acknowledged';scheduleRobotRecovery(issue);}else{issue.status='active';issue.acknowledgedAt='';}syncRobotSystemStatus(robotMaintenanceState.robotId);document.getElementById('robot-maintenance-detail-dialog')?.close();renderRobotMaintenanceLists();renderRobotFaultMemory();},delay);}
-function applyRobotIssueAction(id){const issue=issueById(id);if(!issue)return;issue.actionTakenAt=new Date().toISOString();issue.actionApplied=true;issue.acknowledgeBlocked=false;const dialog=document.getElementById('robot-maintenance-detail-dialog'),button=dialog?.querySelector('.robot-detail-actions .primary');if(button){button.textContent='Maßnahme ausgeführt';button.disabled=true;button.classList.add('is-complete');}renderRobotMaintenanceLists();renderRobotFaultMemory();}
+function applyRobotIssueAction(id){const issue=issueById(id);if(!issue)return;issue.actionTakenAt=new Date().toISOString();issue.actionApplied=true;issue.acknowledgeBlocked=false;if(issue.name==='Nothalt aktiv'){const robotId=robotMaintenanceState.robotId||robotProfileId,robot=data.find(item=>item.id===robotId),state=robot?robotProfileState(robotId):null;if(robot&&state){state.action='running';state.mode='auto';robot.alert=robotEmergencyPreviousAlerts.get(robotId)||null;robotEmergencyPreviousAlerts.delete(robotId);issue.status='acknowledged';issue.acknowledgedAt=new Date().toISOString();syncRobotSystemStatus(robotId);updateRobotProfileControls();}}const dialog=document.getElementById('robot-maintenance-detail-dialog'),button=dialog?.querySelector('.robot-detail-actions .primary');if(button){button.textContent='Maßnahme ausgeführt';button.disabled=true;button.classList.add('is-complete');}renderRobotMaintenanceLists();renderRobotFaultMemory();}
+const originalApplyRobotIssueAction=applyRobotIssueAction;
+applyRobotIssueAction=function(id){
+  originalApplyRobotIssueAction(id);
+  const issue=issueById(id),dialog=document.getElementById('robot-maintenance-detail-dialog'),button=dialog?.querySelector('.robot-detail-ack');
+  if(!issue||!button)return;
+  button.hidden=issue.status!=='active';
+  button.disabled=issue.status!=='active';
+  button.removeAttribute('aria-disabled');
+  button.title=button.disabled?'Erst die vorgeschlagene Maßnahme ausführen':'';
+};
+const originalOpenRobotIssueDetails=openRobotIssueDetails;
+openRobotIssueDetails=function(id){
+  const issue=issueById(id);
+  originalOpenRobotIssueDetails(id);
+  if(issue&&robotIssueNeedsAcknowledgeBlock(issue)){
+    const content=document.getElementById('robot-maintenance-detail-content');
+    const button=document.querySelector('#robot-maintenance-detail-dialog .robot-detail-ack');
+    if(button){button.disabled=false;button.removeAttribute('aria-disabled');button.title='Quittierung anfordern';}
+  }
+};
 function renderRobotMaintenanceFilterDialog(kind){const state=robotMaintenanceState,issues=kind==='issues',filters=issues?state.issueDraft:state.historyDraft,dialog=document.getElementById('robot-maintenance-filter-dialog'),content=document.getElementById('robot-maintenance-filter-content');dialog.querySelector('h2').textContent=issues?'Fehlerspeicher filtern':'Wartungshistorie filtern';const types=issues?[...new Set(state.issues.map(issue=>issue.name))]:[...new Set(state.history.map(item=>item.component))];content.innerHTML=`<fieldset class="storage-filter-group"><legend>Zeitraum</legend>${issues?'<label class="storage-filter-choice"><input type="radio" name="maintenance-period" value="current"'+(filters.period==='current'?' checked':'')+'> <span>Aktuelle Meldungen</span></label><label class="storage-filter-choice"><input type="radio" name="maintenance-period" value="past"'+(filters.period==='past'?' checked':'')+'> <span>Vergangene Meldungen</span></label><label class="storage-filter-choice"><input type="radio" name="maintenance-period" value="all"'+(filters.period==='all'?' checked':'')+'> <span>Alle Meldungen</span></label>':''}<div class="robot-maintenance-date-range"><label>Von<input type="date" data-maintenance-field="from" value="${filters.from}"></label><label>Bis<input type="date" data-maintenance-field="to" value="${filters.to}"></label></div></fieldset><fieldset class="storage-filter-group"><legend>${issues?'Status':'Status'}</legend><div class="storage-filter-options">${(issues?[['all','Alle'],['active','Aktiv'],['acknowledged','Quittiert'],['resolved','Gelöst']]:[['all','Alle'],['Erledigt','Erledigt']]).map(([value,label])=>`<label class="storage-filter-choice"><input type="radio" name="maintenance-status" value="${value}"${filters.status===value?' checked':''}> <span>${label}</span></label>`).join('')}</div></fieldset><fieldset class="storage-filter-group"><legend>${issues?'Schwere des Fehlers':'Komponente'}</legend><div class="storage-filter-options">${(issues?[['all','Alle'],['error','Fehler'],['warning','Warnung'],['info','Hinweis']]:[['all','Alle'],...types.map(type=>[type,type])]).map(([value,label])=>`<label class="storage-filter-choice"><input type="radio" name="maintenance-type" value="${escapeHtml(value)}"${(issues?filters.severity:filters.type)===value?' checked':''}> <span>${escapeHtml(label)}</span></label>`).join('')}</div></fieldset>${issues?`<fieldset class="storage-filter-group"><legend>Art der Meldung</legend><div class="storage-filter-options">${[['all','Alle'],...types.map(type=>[type,type])].map(([value,label])=>`<label class="storage-filter-choice"><input type="radio" name="maintenance-kind" value="${escapeHtml(value)}"${filters.type===value?' checked':''}> <span>${escapeHtml(label)}</span></label>`).join('')}</div></fieldset>`:''}`;content.onchange=event=>{const c=event.target;if(c.name==='maintenance-period')filters.period=c.value;if(c.name==='maintenance-status')filters.status=c.value;if(c.name==='maintenance-type'){if(issues)filters.severity=c.value;else filters.type=c.value;}if(c.name==='maintenance-kind')filters.type=c.value;if(c.dataset.maintenanceField)filters[c.dataset.maintenanceField]=c.value;};}
 function toggleRobotMaintenanceFilter(kind){const state=robotMaintenanceState,filters=kind==='issues'?state.issueFilters:state.historyFilters,defaults=kind==='issues'?robotMaintenanceDefaults():robotMaintenanceHistoryDefaults(),trigger=document.querySelector(`[data-maintenance-filter="${kind}"]`);if(robotMaintenanceFilterActive(filters,defaults)){if(kind==='issues')state.issueFilters=robotMaintenanceDefaults();else state.historyFilters=robotMaintenanceHistoryDefaults();renderRobotMaintenanceLists();return;}if(kind==='issues')state.issueDraft={...filters};else state.historyDraft={...filters};renderRobotMaintenanceFilterDialog(kind);document.getElementById('robot-maintenance-filter-dialog').dataset.kind=kind;document.getElementById('robot-maintenance-filter-dialog').showModal();}
 function confirmRobotMaintenanceFilter(){const dialog=document.getElementById('robot-maintenance-filter-dialog'),kind=dialog.dataset.kind,state=robotMaintenanceState;if(kind==='issues')state.issueFilters={...state.issueDraft};else state.historyFilters={...state.historyDraft};dialog.close();renderRobotMaintenanceLists();}
@@ -4191,7 +4691,138 @@ function toggleVoiceAssistant(){setVoiceAssistantRecording(document.getElementBy
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.getElementById('voice-assistant').getAttribute('aria-pressed')==='true')setVoiceAssistantRecording(false);});
 window.addEventListener('pagehide',()=>setVoiceAssistantRecording(false));
 
+let globalEmergencyInputHeld=false;
+function updateGlobalEmergencyReleaseControls(){
+  const dialog=document.getElementById('global-emergency-dialog');if(!dialog)return;
+  dialog.classList.toggle('global-emergency-input-held',globalEmergencyInputHeld);
+  dialog.querySelectorAll('.global-emergency-choice,.global-emergency-confirm').forEach(button=>{
+    const blocked=button.classList.contains('global-emergency-choice')&&button.closest('.is-blocked');
+    button.disabled=globalEmergencyInputHeld||Boolean(blocked);
+  });
+  const confirm=dialog.querySelector('.global-emergency-confirm');
+  if(confirm)confirm.setAttribute('aria-disabled',String(globalEmergencyInputHeld));
+  const note=dialog.querySelector('.global-emergency-release-note');
+  if(note)note.hidden=!globalEmergencyInputHeld;
+}
+function ensureGlobalEmergencyDialog(){
+  let dialog=document.getElementById('global-emergency-dialog');
+  if(dialog)return dialog;
+  dialog=document.createElement('dialog');
+  dialog.id='global-emergency-dialog';
+  dialog.className='global-emergency-dialog';
+  dialog.setAttribute('aria-labelledby','global-emergency-title');
+  dialog.innerHTML='<div class="global-emergency-content"><div class="global-emergency-icon" aria-hidden="true">■</div><h2 id="global-emergency-title">Not-Halt für alle Roboter</h2><p>Alle Roboter befinden sich aktuell im Not-Halt.</p><p>Not-Halt-Schalter herausziehen und für jeden Roboter auswählen, ob er wieder gestartet werden soll. Anschließend die Auswahl mit der Enter- bzw. Bestätigen-Taste quittieren.</p><div id="global-emergency-robots" class="global-emergency-robots" role="group" aria-label="Verhalten der Roboter nach dem Not-Halt"></div><button type="button" class="global-emergency-confirm" onclick="releaseGlobalEmergencyStop()">Auswahl bestätigen</button></div>';
+  const content=dialog.querySelector('.global-emergency-content');
+  if(content&&!content.querySelector('.global-emergency-release-note')){
+    const note=document.createElement('p');note.className='global-emergency-release-note';note.hidden=true;note.textContent='Bitte zuerst die Not-Halt-Taste am Handheld loslassen. Danach können Sie die Auswahl bearbeiten und bestätigen.';
+    content.insertBefore(note,content.querySelector('#global-emergency-robots'));
+  }
+  document.body.append(dialog);
+  return dialog;
+}
+function renderGlobalEmergencyRobotChoices(){
+  const list=document.getElementById('global-emergency-robots');
+  if(!list)return;
+  list.innerHTML=data.map(robot=>{
+    const vehicle=fleetVehicles.find(item=>item.id===robot.id),blocked=emergencyBlockedRobots.has(robot.id),restart=!blocked&&emergencyReleaseChoices.get(robot.id)!==false,name=vehicle?.name||`Roboter ${robot.id}`;
+    return `<div class="global-emergency-robot-row${blocked?' is-blocked':''}"><div><strong>${escapeHtml(name)}</strong>${blocked?'<small>Bereits stillgesetzt · Fehler zuerst bearbeiten</small>':''}</div><div class="global-emergency-robot-actions"><button type="button" class="global-emergency-choice${restart?' is-selected':''}" aria-pressed="${restart}"${blocked?' disabled':''} onclick="setGlobalEmergencyRobotChoice(${robot.id},true)">Neu starten</button><button type="button" class="global-emergency-choice${!restart?' is-selected':''}" aria-pressed="${!restart}"${blocked?' disabled':''} onclick="setGlobalEmergencyRobotChoice(${robot.id},false)">Weiterhin stillsetzen</button></div></div>`;
+  }).join('');
+  updateGlobalEmergencyReleaseControls();
+}
+function setGlobalEmergencyRobotChoice(id,restart){
+  if(!globalEmergencyActive||globalEmergencyInputHeld)return;
+  emergencyReleaseChoices.set(id,restart===true);
+  renderGlobalEmergencyRobotChoices();
+}
+function activateGlobalEmergencyStop(){
+  if(globalEmergencyActive)return;
+  globalEmergencyActive=false;globalEmergencyInputHeld=true;
+  emergencyReleaseChoices.clear();
+  emergencyBlockedRobots.clear();
+  data.forEach(robot=>{
+    const previousAlert=robotSystemAlert(robot.id),previousState=robotProfileState(robot.id);
+    ensureRobotMaintenanceRecord(robot.id);
+    if(previousState.action==='stopped'||previousAlert?.severity==='error')emergencyBlockedRobots.add(robot.id);
+    emergencyPreviousAlerts.set(robot.id,robot.alert||previousAlert||null);
+    const state=robotProfileState(robot.id);
+    emergencyPreviousActions.set(robot.id,state.action);
+    state.action='stopped';state.mode='auto';
+    robot.alert={severity:'error',message:'Nothalt aktiv',emergency:true};
+    ensureRobotEmergencyIssue(robot.id);
+    emergencyReleaseChoices.set(robot.id,!emergencyBlockedRobots.has(robot.id));
+    syncRobotSystemStatus(robot.id);
+  });
+  globalEmergencyActive=true;
+  data.forEach(robot=>syncRobotSystemStatus(robot.id));
+  document.body.classList.add('global-emergency-active');
+  const dialog=ensureGlobalEmergencyDialog();
+  renderGlobalEmergencyRobotChoices();
+  if(!dialog.open)dialog.showModal();
+  document.querySelector('.global-emergency-confirm')?.focus();
+  updateGlobalEmergencyReleaseControls();
+}
+function releaseGlobalEmergencyStop(){
+  if(!globalEmergencyActive||globalEmergencyInputHeld)return;
+  globalEmergencyActive=false;
+  data.forEach(robot=>{
+    const state=robotProfileState(robot.id);
+    const restart=!emergencyBlockedRobots.has(robot.id)&&emergencyReleaseChoices.get(robot.id)!==false;
+    if(restart){
+      state.action=emergencyPreviousActions.get(robot.id)||'running';
+      state.mode=state.action==='paused'?'manual':'auto';
+      robot.alert=emergencyPreviousAlerts.get(robot.id)||null;
+      resolveRobotEmergencyIssue(robot.id);
+    }else{
+      state.action='stopped';state.mode='auto';
+      const previousAlert=emergencyPreviousAlerts.get(robot.id);
+      if(previousAlert?.severity==='error'){
+        robot.alert=previousAlert;
+        resolveRobotEmergencyIssue(robot.id);
+      }else{
+        robot.alert={severity:'error',message:'Nothalt aktiv',emergency:true};
+        ensureRobotEmergencyIssue(robot.id);
+      }
+    }
+    syncRobotSystemStatus(robot.id);
+  });
+  emergencyPreviousActions.clear();emergencyPreviousAlerts.clear();emergencyReleaseChoices.clear();
+  document.body.classList.remove('global-emergency-active');
+  document.getElementById('global-emergency-dialog')?.close();
+}
+function goToOverviewHome(){
+  document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
+  location.hash='home';
+}
+document.addEventListener('keydown',event=>{
+  if(event.key==='F13'||event.code==='F13'){
+    event.preventDefault();event.stopImmediatePropagation();globalEmergencyInputHeld=true;activateGlobalEmergencyStop();updateGlobalEmergencyReleaseControls();return;
+  }
+  if(event.key==='F16'||event.code==='F16'){
+    event.preventDefault();event.stopImmediatePropagation();
+    if(globalEmergencyActive){
+      globalEmergencyInputHeld=false;
+      updateGlobalEmergencyReleaseControls();
+      document.querySelector('.global-emergency-confirm:not(:disabled)')?.focus();
+    }
+    return;
+  }
+  if(event.key==='F14'||event.code==='F14'){
+    event.preventDefault();event.stopImmediatePropagation();toggleVoiceAssistant();return;
+  }
+  if(event.key==='F15'||event.code==='F15'){
+    event.preventDefault();event.stopImmediatePropagation();goToOverviewHome();return;
+  }
+  if(globalEmergencyActive&&event.key==='Enter'){
+    event.preventDefault();event.stopImmediatePropagation();releaseGlobalEmergencyStop();
+  }
+},true);
+
 // Suche wird platzsparend in der jeweiligen Überschriftenzeile geöffnet.
+document.addEventListener('keyup',event=>{
+  if(event.key!=='F13'&&event.code!=='F13')return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+},true);
 function setInlineSearch(id,expanded,restoreFocus=false){
   const input=document.getElementById(id),button=document.getElementById(id+'-toggle');
   const heading=button.closest('.search-heading');
@@ -4218,7 +4849,6 @@ function toggleUserMenu(){
   if(userDemoSignedOut)return;
   const menu=document.getElementById('user-dropdown'),open=menu.hidden;
   menu.hidden=!open;document.getElementById('user-menu-trigger').setAttribute('aria-expanded',String(open));
-  if(open)menu.querySelector('[role="menuitem"]').focus();
 }
 function updateUserAccountIdentity(){
   const words=userAccount.name.trim().split(/\s+/);
@@ -4247,11 +4877,18 @@ function renderUserAccountPage(tab){
   document.getElementById('account-start-page').value=userAccount.startPage;
   document.getElementById('account-reduce-motion').checked=userAccount.reduceMotion;
   document.getElementById('account-robot-display').value=userAccount.robotDisplay;
+  document.getElementById('account-numpad-overlay').checked=userAccount.numpadOverlay;
+  document.getElementById('account-letter-keyboard-overlay').checked=userAccount.letterKeyboardOverlay;
+  document.getElementById('account-sound-feedback').checked=userAccount.soundFeedback;
   document.getElementById('account-profile-status').textContent='';
   document.getElementById('account-preferences-status').textContent='';
 }
 function storeUserAccount(){
-  try{localStorage.setItem(userAccountStorageKey,JSON.stringify(userAccount));return true;}catch{return false;}
+  try{
+    localStorage.setItem(userAccountStorageKey,JSON.stringify(userAccount));
+    localStorage.setItem(inputKeyboardSettingsStorageKey,JSON.stringify({numpadOverlay:userAccount.numpadOverlay===true,letterKeyboardOverlay:userAccount.letterKeyboardOverlay===true}));
+    return true;
+  }catch{return false;}
 }
 function saveUserProfile(event){
   event.preventDefault();if(userDemoSignedOut)return;
@@ -4264,8 +4901,10 @@ function saveUserProfile(event){
 }
 function saveUserPreferences(event){
   event.preventDefault();if(userDemoSignedOut)return;
-  userAccount={...userAccount,startPage:document.getElementById('account-start-page').value,reduceMotion:document.getElementById('account-reduce-motion').checked,robotDisplay:document.getElementById('account-robot-display').value};
+  userAccount={...userAccount,startPage:document.getElementById('account-start-page').value,reduceMotion:document.getElementById('account-reduce-motion').checked,robotDisplay:document.getElementById('account-robot-display').value,numpadOverlay:document.getElementById('account-numpad-overlay').checked,letterKeyboardOverlay:document.getElementById('account-letter-keyboard-overlay').checked,soundFeedback:document.getElementById('account-sound-feedback').checked};
   const saved=storeUserAccount();applyUserPreferences();
+  window.dispatchEvent(new Event('roboplan-numpad-preference-changed'));
+  window.dispatchEvent(new Event('roboplan-letter-keyboard-preference-changed'));
   document.getElementById('account-preferences-status').textContent=saved?'Einstellungen gespeichert.':'Für diese Sitzung übernommen. Der Browser erlaubt kein lokales Speichern.';
 }
 function logoutUserDemo(){
@@ -4278,7 +4917,13 @@ function resumeUserDemo(){
   location.hash=userAccount.startPage;route();
 }
 document.addEventListener('pointerdown',event=>{if(!document.getElementById('user-account-menu').contains(event.target))closeUserMenu();});
-document.getElementById('user-account-menu').addEventListener('focusout',event=>{if(!event.currentTarget.contains(event.relatedTarget))closeUserMenu();});
+document.getElementById('user-account-menu').addEventListener('focusout',event=>{
+  // iPadOS liefert beim Wechsel vom Avatar auf einen Menülink gelegentlich
+  // relatedTarget=null. Solange der neue Fokus noch im Menü liegt, darf das
+  // Dropdown deshalb nicht sofort wieder geschlossen werden.
+  if(!event.relatedTarget&&event.currentTarget.contains(document.activeElement))return;
+  if(!event.currentTarget.contains(event.relatedTarget))closeUserMenu();
+});
 document.getElementById('user-account-menu').addEventListener('keydown',event=>{
   const menu=document.getElementById('user-dropdown'),trigger=document.getElementById('user-menu-trigger');
   if(event.key==='Escape'&&!menu.hidden){event.preventDefault();event.stopPropagation();closeUserMenu(true);return;}
@@ -4372,10 +5017,22 @@ function taskAssignmentContents(task){
   }).join('');
   return `<h2>Gespann zuweisen</h2><p class="task-assignment-note">Die Aufgabe wird hinter den bereits geplanten Aufgaben des Fahrzeugs angehängt.</p><div class="task-assignment-modes" role="group" aria-label="Gespannauswahl"><button id="task-unit-mode-existing" type="button" aria-pressed="${!newMode}" onclick="setTaskAssignmentMode('existing')">Aktuelles Gespann</button><button id="task-unit-mode-new" type="button" aria-pressed="${newMode}" onclick="setTaskAssignmentMode('new')">Gespann zusammenstellen</button></div><div class="task-assignment-mode-pane"${newMode?' hidden':''}>${existing}</div><div class="task-assignment-mode-pane"${newMode?'':' hidden'}><label class="task-assignment-label">Zugfahrzeug<select id="task-unit-vehicle" onchange="selectTaskAssignmentVehicle(this.value)"><option value="">Fahrzeug wählen …</option>${compatibleRobots(task).map(robot=>`<option value="${robot.id}"${state.robotId===robot.id?' selected':''}>${robot.name} · ${robot.type}</option>`).join('')}</select></label><label class="task-assignment-label">Anbaugerät<select id="task-unit-implement" onchange="selectTaskAssignmentImplement(this.value)"${!vehicle||vehicle.fixed?' disabled':''}>${toolOptions}</select></label><p class="task-assignment-note">Es werden passende Geräte angeboten. Bereits an anderen Fahrzeugen angebaute oder dafür eingeplante Geräte sind nicht auswählbar.</p></div><p id="task-assignment-summary" class="task-assignment-summary"></p><p id="task-assignment-validation" class="task-assignment-validation" role="status"></p><button id="task-assignment-save" type="button" class="primary" onclick="confirmTaskAssignment()" disabled>An Auftragsliste anhängen</button>`;
 }
+function updateTaskAssignmentButton(){
+  const button=document.getElementById('task-overview-assign');
+  button.textContent=taskAssignment.expanded?'Bearbeitung\nabbrechen':'Planung\nbearbeiten';
+  button.setAttribute('aria-expanded',String(taskAssignment.expanded));
+  button.onclick=taskAssignment.expanded?cancelTaskAssignment:openTaskAssignment;
+}
+function cancelTaskAssignment(){
+  const task=dispatchTasks.find(job=>job.id===taskOverviewId);
+  taskAssignment={taskId:taskOverviewId,mode:task&&activeTaskCombinations(task).length?'existing':'new',robotId:task?.robot||null,implementId:task?.implementId||null,expanded:false};
+  renderTaskOverview(taskOverviewId);
+}
 function refreshTaskAssignment(focusId=null){
   const task=dispatchTasks.find(job=>job.id===taskOverviewId),panel=document.getElementById('task-assignment-panel');
   if(!task||!panel)return;
   panel.innerHTML=taskAssignmentContents(task);panel.hidden=!taskAssignment.expanded;
+  updateTaskAssignmentButton();
   updateTaskAssignmentSummary();
   if(focusId)document.getElementById(focusId)?.focus();
 }
@@ -4540,6 +5197,25 @@ function openTaskAssignmentEquipmentDialog(){
   document.getElementById('task-assignment-robot-group')?.setAttribute('hidden','');document.getElementById('dispatch-drop-equipment-group').hidden=false;document.getElementById('dispatch-drop-confirm').hidden=false;document.getElementById('dispatch-drop-confirm').textContent='Anbaugerät auswählen und zuweisen';document.querySelector('.dispatch-confirm-back').textContent='Zurück und anderen Roboter zuteilen';pendingDispatchDrop={taskId:task.id,robotId:taskAssignment.robotId,beforeTaskId:null,task,tools:dispatchDropTools(task,taskAssignment.robotId,dispatchTasks.filter(item=>item.id!==task.id)),preferredImplementId:taskAssignment.implementId,onComplete:null,assignment:true,assignmentType:'implement'};openDispatchDropEquipmentDialog();
 }
 function robotAvailableForSuggestion(robot){const alert=robotSystemAlert(robot.id);return alert?.severity!=='error'&&fleetOperatingStates[robot.id]?.kind!=='maintenance';}
+function dispatchSequencePenalty(tasks){
+  const arbeitsfolge = task => task.operation === 'Säen' ? 2 : (/^(Grubbern|Hacken)/.test(task.operation) ? 1 : 0);
+  const startzeiten = new Map();
+  dispatchRobots.forEach(robot => {
+    buildRobotSchedule(robot, tasks.filter(task => task.robot === robot.id)).segments
+      .filter(segment => segment.kind === 'work')
+      .forEach(segment => startzeiten.set(segment.task.id, segment.start));
+  });
+  let verstosse = 0;
+  const felder = [...new Set(tasks.map(task => task.field))];
+  felder.forEach(field => {
+    const vorbereitungen = tasks.filter(task => task.field === field && arbeitsfolge(task) === 1 && startzeiten.has(task.id));
+    const aussaaten = tasks.filter(task => task.field === field && arbeitsfolge(task) === 2 && startzeiten.has(task.id));
+    aussaaten.forEach(aussaat => vorbereitungen.forEach(vorbereitung => {
+      if (startzeiten.get(aussaat.id) < startzeiten.get(vorbereitung.id)) verstosse++;
+    }));
+  });
+  return verstosse;
+}
 function dispatchPlanMetrics(tasks){
   let setup=0,drive=0,km=0,work=0,end=480,urgency=0,invalid=0;
   const baseDate=new Date(dispatchDate+'T12:00:00').getTime();
@@ -4560,7 +5236,8 @@ function dispatchPlanMetrics(tasks){
     });
   });
   const unassigned=tasks.filter(task=>!task.robot).length;
-  return {setup,drive,km,work,end,unassigned,assigned:tasks.length-unassigned,score:unassigned*1000000+invalid+setup*3+drive+Math.max(0,end-480)*.2+urgency};
+  const reihenfolge=dispatchSequencePenalty(tasks);
+  return {setup,drive,km,work,end,unassigned,assigned:tasks.length-unassigned,reihenfolge,score:unassigned*1000000+invalid+reihenfolge*10000000+setup*3+drive+Math.max(0,end-480)*.2+urgency};
 }
 function candidatePlanTools(task,robot,tasks){
   const ids=robot.fixed?['integrated']:[task.implementId,fleetMountedImplements[robot.id],...tasks.filter(job=>job.robot===robot.id).map(job=>job.implementId),...compatibleTaskImplements(task).map(tool=>tool.id)];
