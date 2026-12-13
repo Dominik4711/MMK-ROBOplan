@@ -475,7 +475,7 @@ data.forEach(robot=>{
 });
 function robotSystemAlert(id){
   const robot=data.find(item=>item.id===id);
-  if(globalEmergencyActive)return {severity:'error',message:'Nothalt aktiv',emergency:true};
+  if(globalEmergencyActive||robot?.alert?.emergency===true)return {severity:'error',message:'Nothalt aktiv',emergency:true};
   const record=typeof robotMaintenanceRecords!=='undefined'?robotMaintenanceRecords[id]:null;
   if(record){
     const active=(record.issues||[]).filter(issue=>issue.status==='active');
@@ -3874,7 +3874,7 @@ function setRobotDemoAction(action){
     robotEmergencyPreviousAlerts.set(robot.id,robot.alert||null);
     robot.alert={severity:'error',message:'Nothalt aktiv',emergency:true};
     ensureRobotEmergencyIssue(robot.id);
-  }else if(robot&&action==='resume'&&robot.alert?.emergency){
+  }else if(robot&&['resume','pause'].includes(action)&&robot.alert?.emergency){
     robot.alert=robotEmergencyPreviousAlerts.get(robot.id)||null;
     robotEmergencyPreviousAlerts.delete(robot.id);
     resolveRobotEmergencyIssue(robot.id);
@@ -4455,8 +4455,9 @@ function ensureRobotEmergencyIssue(id){
   if(robotMaintenanceState.robotId===id){robotMaintenanceState.issues=record.issues;renderRobotMaintenanceLists();}
 }
 function resolveRobotEmergencyIssue(id){
-  const issue=robotMaintenanceRecords[id]?.issues.find(item=>item.name==='Nothalt aktiv'&&item.status==='active');
+  const record=robotMaintenanceRecords[id],issue=record?.issues.find(item=>item.name==='Nothalt aktiv'&&item.status==='active');
   if(issue){issue.status='acknowledged';issue.actionApplied=true;issue.actionTakenAt=new Date().toISOString();issue.acknowledgedAt=issue.actionTakenAt;}
+  if(robotMaintenanceState.robotId===id){robotMaintenanceState.issues=record?.issues||[];renderRobotMaintenanceLists();}
 }
 function robotMaintenanceFilterActive(filters,defaults){return Object.keys(defaults).some(key=>filters[key]!==defaults[key]);}
 function robotMaintenanceMatchesIssue(issue,filters,query){
@@ -4499,6 +4500,9 @@ function renderRobotMaintenanceLists(){
 function issueById(id){return robotMaintenanceState.issues.find(issue=>issue.id===id)||robotMaintenanceRecords[robotProfileId]?.issues.find(issue=>issue.id===id)}
 function syncRobotSystemStatus(id){
   const robot=data.find(item=>item.id===id);if(!robot)return;
+  const state=robotProfileState(id),emergencyActive=globalEmergencyActive||robot.alert?.emergency===true||state.action==='stopped'&&robot.alert?.message==='Nothalt aktiv';
+  if(emergencyActive)ensureRobotEmergencyIssue(id);
+  else if(state.action!=='stopped')resolveRobotEmergencyIssue(id);
   robot.alert=robotSystemAlert(id);
   announceRobotAlertChange(id,robot.alert);
   document.body.classList.toggle('global-emergency-active',globalEmergencyActive);
