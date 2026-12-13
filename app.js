@@ -2466,7 +2466,12 @@ function saveFieldTask(){
   document.getElementById('planner-after-save').hidden=false;
   setFieldWorkflowInstruction('Neuen Auftrag anlegen oder zur Disposition wechseln, um den angelegten Auftrag einzuplanen',false);
   document.getElementById('planner-save-button').textContent='Übertragen ✓';
-  requestAnimationFrame(()=>document.getElementById('planner-after-save')?.scrollIntoView({behavior:'smooth',block:'end'}));
+  requestAnimationFrame(()=>{
+    const afterSave=document.getElementById('planner-after-save');
+    afterSave?.scrollIntoView({behavior:'smooth',block:'end'});
+    afterSave?.querySelector('.planner-dispatch-button')?.focus({preventScroll:true});
+    document.dispatchEvent(new Event('roboplan-planner-saved'));
+  });
 }
 
 // Schlagkartei: Beispieldaten für den interaktiven Entwurf.
@@ -2605,12 +2610,13 @@ function openFieldTaskArchive(fieldId,harvestYear){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.map-expanded .map-expand').forEach(button=>button.click());});
 
-// Zahlenfelder haben eine eigene Bearbeitungsebene.
-// Sobald ein Zahlenfeld fokussiert ist, entsprechen Tab/Shift+Tab
-// dem Drehen des Knopfes und Pfeil hoch/runter dem Joystick.
+// Zahlenfelder haben für die Handheld-Navigation eine eigene Bearbeitungsebene.
+// Erst nach Enter entsprechen Tab/Shift+Tab dem Drehen des Knopfes und
+// Pfeil hoch/runter dem Joystick.
 (function setupNumericKeyboardControls(){
   let editingInput=null;
   const isNumericInput=element=>element?.matches?.('input[type="number"],input[data-input-mode="numeric"],input[data-numpad-original-type="number"]');
+  const isHandheldNavigation=()=>document.body.classList.contains('keyboard-navigation-active');
   function changeByKeyboard(input,increasing){
     const originalType=input.dataset.numpadOriginalType||input.type;
     if(originalType==='number'&&input.type!=='number'){
@@ -2626,18 +2632,30 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   }
   document.addEventListener('keydown',event=>{
     const input=isNumericInput(event.target)?event.target:null;
-    if(!input)return;
+    if(!input||!isHandheldNavigation())return;
     if(event.key==='Enter'){
       event.preventDefault();
       event.stopImmediatePropagation();
+      if(editingInput!==input){
+        // Der erste Enter-Druck öffnet nur die Bearbeitungsebene. Erst danach
+        // steuern Tab/Shift+Tab die Zahlenwerte des Feldes.
+        input.focus({preventScroll:true});
+        editingInput=input;
+        return;
+      }
+      // Enter beendet zunächst nur die Zahlen-Bearbeitungsebene. Das
+      // Bestätigen des gesamten Auftrags bleibt dem Auftrag-Button auf der
+      // übergeordneten Ebene vorbehalten.
       editingInput=null;
-      confirmKeyboardInput(input);
       return;
     }
     if(event.key==='Backspace'&&editingInput===input){
+      event.preventDefault();
+      event.stopImmediatePropagation();
       editingInput=null;
       return;
     }
+    if(editingInput!==input)return;
     const increasing=event.key==='ArrowUp'||(event.key==='Tab'&&!event.shiftKey);
     const decreasing=event.key==='ArrowDown'||(event.key==='Tab'&&event.shiftKey);
     if(!increasing&&!decreasing)return;
@@ -2659,6 +2677,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
     input.style.touchAction='none';
     input.addEventListener('pointerdown',event=>{
       if(event.pointerType==='mouse')return;
+      // Ein Touch auf ein Zahlenfeld wählt im Hybridbetrieb direkt die
+      // Bearbeitungsebene für den nächsten Drehimpuls aus. Die Touch-Geste
+      // selbst bleibt davon unberührt.
+      editingInput=input;
+      document.body.classList.add('keyboard-navigation-active');
       touchState={input,lastY:event.clientY,pointerId:event.pointerId};
       try{input.setPointerCapture?.(event.pointerId);}catch{}
     },{passive:true});
@@ -2678,8 +2701,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   bindTouchInputs();
   new MutationObserver(()=>bindTouchInputs()).observe(document.body,{subtree:true,childList:true});
   document.addEventListener('focusin',event=>{
-    if(isNumericInput(event.target))editingInput=event.target;
-    else editingInput=null;
+    // Ein Fokuswechsel öffnet die Bearbeitung nicht automatisch. Das ist die
+    // zusätzliche Handheld-Ebene zwischen Feldfokus und Werteänderung.
+    // Beim ersten Touch-Klick ist der Status jedoch bereits im pointerdown-
+    // Handler gesetzt; der anschließende focusin darf ihn nicht zurücksetzen.
+    if(event.target===editingInput&&isHandheldNavigation())return;
+    editingInput=null;
   });
   document.addEventListener('focusout',event=>{
     if(event.target===editingInput&&event.relatedTarget!==editingInput)editingInput=null;
@@ -2706,6 +2733,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   };
   document.addEventListener('pointerdown',()=>{
     handheldMode=false;
+    delete document.body.dataset.keyboardInternalRoute;
     document.body.classList.remove('keyboard-navigation-active');
   },true);
   document.addEventListener('keydown',event=>{
@@ -2729,9 +2757,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
 // innerhalb eines geöffneten Dropdowns nicht mit der Bereichsnavigation verwechselt.
 (function setupDropdownKeyboardControls(){
   let openSelect=null;
+  const isHandheldNavigation=()=>document.body.classList.contains('keyboard-navigation-active');
+  function moveOption(select,direction){
+    const options=[...select.options];
+    if(!options.length)return;
+    let next=select.selectedIndex+direction;
+    while(next>=0&&next<options.length&&options[next].disabled)next+=direction;
+    if(next<0||next>=options.length)return;
+    select.selectedIndex=next;
+    select.dispatchEvent(new Event('input',{bubbles:true}));
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+  }
   document.addEventListener('keydown',event=>{
     const select=event.target?.matches?.('select')?event.target:null;
-    if(!select)return;
+    if(!select||!isHandheldNavigation())return;
     if(event.key==='Enter'){
       event.preventDefault();event.stopImmediatePropagation();
       if(openSelect===select){openSelect=null;delete document.body.dataset.keyboardDropdown;}
@@ -2740,8 +2779,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
     }
     if(openSelect!==select)return;
     if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.stopImmediatePropagation();return;}
-    if(event.key==='Backspace'){openSelect=null;delete document.body.dataset.keyboardDropdown;return;}
-    if(event.key==='Tab'){openSelect=null;delete document.body.dataset.keyboardDropdown;}
+    if(event.key==='Backspace'){
+      event.preventDefault();event.stopImmediatePropagation();
+      openSelect=null;delete document.body.dataset.keyboardDropdown;return;
+    }
+    if(event.key==='Tab'){
+      event.preventDefault();event.stopImmediatePropagation();
+      moveOption(select,event.shiftKey?-1:1);return;
+    }
   },true);
   document.addEventListener('focusin',event=>{
     if(event.target!==openSelect){openSelect=null;delete document.body.dataset.keyboardDropdown;}
@@ -2855,6 +2900,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
       enterLevel(3,areaItems(item),index);
       return;
     }
+    if(item.matches('a[href^="#"]'))document.body.dataset.keyboardInternalRoute='true';
     item.click();
   }
   function activateLeaf(item){
@@ -2926,11 +2972,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
           enterHomeAfterRoute=false;delete document.body.dataset.keyboardRoute;
           level=2;
           focusItem(overviewAreas(),0);
+        }else if(document.body.dataset.keyboardInternalRoute==='true'){
+          delete document.body.dataset.keyboardInternalRoute;
+          level=2;
+          focusItem(overviewAreas(),0);
         }else{
           level=1;currentItems=navigationItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));updateIndicator();
         }
       }
-      else document.body.classList.remove('keyboard-navigation-active');
+      else if(!['home','ackerschlagskarte','roboterverwaltung','verwaltung','auftragsverwaltung'].includes(document.body.dataset.area))document.body.classList.remove('keyboard-navigation-active');
     });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialise,{once:true});
@@ -3020,6 +3070,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
     level--;focusItems(level===1?navItems():areas(),parentIndex);parentIndex=0;
   }
   function activate(item){
+    if(item.matches('a[href^="#"]'))document.body.dataset.keyboardInternalRoute='true';
     if(item.matches('.field-shape')){selectField(Number(item.dataset.field));return;}
     if(item.matches('#field-list .field-card>summary')){
       item.click();
@@ -3034,9 +3085,29 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   }
   function onKeydown(event){
     if(!isFieldsPage())return;
-    const managed=currentItems.includes(document.activeElement),key=event.key;
+    const key=event.key;
+    let managed=currentItems.includes(document.activeElement);
+    if(managed&&key==='Tab'){
+      const plannerSettings=document.activeElement.closest?.('.planner-settings');
+      if(plannerSettings){
+        const refreshed=areaItems(plannerSettings),activeIndex=refreshed.indexOf(document.activeElement);
+        if(activeIndex>=0){currentItems=refreshed;index=activeIndex;managed=true;}
+      }
+    }
     if(!managed&&!['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Backspace'].includes(key))return;
-    if(key==='Backspace'){if(managed){event.preventDefault();leave();}return;}
+    if(key==='Backspace'){
+      const currentMode=mode();
+      if(currentMode==='selector'||currentMode==='planner'){
+        event.preventDefault();
+        document.querySelector(`#field-${currentMode} .planner-back`)?.click();
+        return;
+      }
+      if(managed){
+        event.preventDefault();
+        leave();
+      }
+      return;
+    }
     if(key==='Tab'){
       event.preventDefault();
       if(!managed){level=1;focusItems(navItems(),event.shiftKey?navItems().length-1:0);}
@@ -3063,18 +3134,27 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
     }
   }
   document.addEventListener('keydown',onKeydown,true);
+  document.addEventListener('roboplan-planner-saved',()=>{
+    if(!isFieldsPage())return;
+    const actions=document.querySelectorAll('#planner-after-save button');
+    level=3;
+    parentIndex=0;
+    focusItems([...actions].filter(visible),0);
+  });
   window.addEventListener('hashchange',()=>{
     if(document.body.dataset.area==='ackerschlagskarte'){
       if(enterFieldsAfterRoute||document.body.dataset.keyboardRoute==='ackerschlagskarte'){enterFieldsAfterRoute=false;delete document.body.dataset.keyboardRoute;level=2;focusItems(areas(),0);}
+      else if(document.body.classList.contains('keyboard-navigation-active')){level=2;focusItems(areas(),0);}
       else{level=1;currentItems=navItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));}
     }
-    else document.body.classList.remove('keyboard-navigation-active');
+    else if(!['home','ackerschlagskarte','roboterverwaltung','verwaltung','auftragsverwaltung'].includes(document.body.dataset.area))document.body.classList.remove('keyboard-navigation-active');
   });
 })();
 
 // Tastatur-/Drehknopf-Navigation für Flottenmanagement und Unterseiten.
 (function setupFleetKeyboardNavigation(){
   let level=1,parentIndex=0,index=0,currentItems=[];
+  let mainParentIndex=0,childParentIndex=0;
   let enterFleetAfterRoute=false;
   function isFleetPage(){return document.body.dataset.area==='roboterverwaltung'&&!document.querySelector('dialog[open]');}
   function visible(element){return Boolean(element&&!element.hidden&&(element.offsetParent!==null||element.getClientRects().length||element.ownerSVGElement));}
@@ -3137,30 +3217,57 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   function enter(nextLevel,items,returnIndex){parentIndex=returnIndex;level=nextLevel;focusItems(items,0);}
   function leave(){
     if(level===1)return;
-    if(level===5){level=4;const machine=currentItems[index]?.closest('.fleet-machine-item');focusItems([machine?.querySelector(':scope > summary')].filter(Boolean),0);parentIndex=0;return;}
+    if(level===4){
+      const active=currentItems[index],machine=active?.closest('.fleet-machine-item'),group=active?.closest('.fleet-device-group');
+      if(machine)machine.open=false;
+      if(!group){level=2;focusItems(fleetMainItems(),mainParentIndex);return;}
+      level=3;
+      focusItems([...(group.querySelectorAll(':scope > .fleet-machine-items > .fleet-machine-item > summary')||[])],childParentIndex);
+      return;
+    }
     if(level===3){
       const active=currentItems[index],machine=active?.closest('.fleet-machine-item'),group=active?.closest('.fleet-device-group');
       if(machine)machine.open=false;
       if(group)group.open=false;
-      level=2;focusItems(fleetMainItems(),parentIndex);parentIndex=0;return;
-    }
-    if(level===4){
-      const active=currentItems[index],machine=active?.closest('.fleet-machine-item'),group=active?.closest('.fleet-device-group');
-      if(machine)machine.open=false;
-      if(group)group.open=false;
-      level=2;focusItems(fleetMainItems(),parentIndex);parentIndex=0;return;
+      level=2;focusItems(fleetMainItems(),mainParentIndex);return;
     }
     level--;focusItems(level===1?navItems():areas(),parentIndex);parentIndex=0;
   }
   function activate(item){
-    if(item.matches('.fleet-machine-item>summary')){item.click();const detail=item.closest('.fleet-machine-item'),controls=[...detail.querySelectorAll('button,a,select,input,[role="button"]')].filter(visible);enter(3,controls,index);return;}
-    if(item.matches('.fleet-device-group>summary')){item.click();const controls=[...item.parentElement.querySelectorAll(':scope > .fleet-machine-items > .fleet-machine-item > summary')].filter(visible);enter(3,controls,index);return;}
+    if(item.matches('.fleet-machine-item>summary')){
+      const machine=item.closest('.fleet-machine-item');
+      if(machine.open){
+        const detail=machine.querySelector('.fleet-machine-open');
+        if(detail){document.body.dataset.keyboardInternalRoute='true';detail.click();}
+        return;
+      }
+      if(level===2)mainParentIndex=index;
+      item.click();
+      childParentIndex=index;
+      level=4;
+      focusItems([item],0);
+      return;
+    }
+    if(item.matches('.fleet-device-group>summary')){
+      const group=item.closest('.fleet-device-group');
+      mainParentIndex=index;
+      if(!group.open)item.click();
+      const machines=[...group.querySelectorAll(':scope > .fleet-machine-items > .fleet-machine-item > summary')].filter(visible);
+      level=3;
+      focusItems(machines,0);
+      return;
+    }
+    if(item.matches('a[href^="#"]'))document.body.dataset.keyboardInternalRoute='true';
     item.click();
   }
   function onKeydown(event){
     if(!isFleetPage())return;const key=event.key,managed=currentItems.includes(document.activeElement);
     if(!managed&&!['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Backspace'].includes(key))return;
-    if(key==='Backspace'){if(managed){event.preventDefault();leave();}return;}
+    if(key==='Backspace'){
+      const detailBack=document.querySelector('#roboterdetail:not([hidden]) .robot-dashboard-toolbar .robot-back,#robotereinsatz:not([hidden]) .robot-back,#fehler:not([hidden]) .robot-back');
+      if(detailBack&&visible(detailBack)){event.preventDefault();event.stopImmediatePropagation();detailBack.click();return;}
+      if(managed){event.preventDefault();leave();}return;
+    }
     if(key==='Tab'){event.preventDefault();if(!managed){level=1;focusItems(navItems(),event.shiftKey?navItems().length-1:0);}else focusItems(currentItems,index+(event.shiftKey?-1:1));return;}
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)){event.preventDefault();if(!managed){level=1;focusItems(navItems(),0);}else moveSpatial(key);return;}
     if(key==='Enter'&&managed){
@@ -3178,7 +3285,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
     }
   }
   document.addEventListener('keydown',onKeydown,true);
-  window.addEventListener('hashchange',()=>{if(document.body.dataset.area==='roboterverwaltung'){if(enterFleetAfterRoute||document.body.dataset.keyboardRoute==='roboterverwaltung'){enterFleetAfterRoute=false;delete document.body.dataset.keyboardRoute;level=2;focusItems(fleetMainItems(),0);}else{level=1;currentItems=navItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));}}else document.body.classList.remove('keyboard-navigation-active');});
+  window.addEventListener('hashchange',()=>{if(document.body.dataset.area==='roboterverwaltung'){if(enterFleetAfterRoute||document.body.dataset.keyboardRoute==='roboterverwaltung'){enterFleetAfterRoute=false;delete document.body.dataset.keyboardRoute;level=2;focusItems(fleetMainItems(),0);}else if(document.body.dataset.keyboardInternalRoute==='true'){delete document.body.dataset.keyboardInternalRoute;level=2;focusItems(areas(),0);}else if(document.body.classList.contains('keyboard-navigation-active')){level=2;focusItems(fleetMainItems(),mainParentIndex);}else{level=1;currentItems=navItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));}}else if(!['home','ackerschlagskarte','roboterverwaltung','verwaltung','auftragsverwaltung'].includes(document.body.dataset.area))document.body.classList.remove('keyboard-navigation-active');});
 })();
 
 // Gemeinsame Detailansicht für gespeicherte und bereits disponierte Aufgaben.
@@ -3241,6 +3348,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
       if(controls.length){parentIndex=index;level=3;focusItems(controls,0);}
       return;
     }
+    if(item.matches('a[href^="#"]'))document.body.dataset.keyboardInternalRoute='true';
     item.click();
   }
   function onKeydown(event){
@@ -3262,8 +3370,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   document.addEventListener('keydown',onKeydown,true);
   window.addEventListener('hashchange',()=>{if(document.body.dataset.area==='verwaltung'){
     if(enterManagementAfterRoute||document.body.dataset.keyboardRoute==='verwaltung'){enterManagementAfterRoute=false;delete document.body.dataset.keyboardRoute;level=2;focusItems(managementItems(),0);}
+    else if(document.body.dataset.keyboardInternalRoute==='true'){delete document.body.dataset.keyboardInternalRoute;level=2;focusItems(managementItems(),0);}
     else{level=1;currentItems=navItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));}
-  }else document.body.classList.remove('keyboard-navigation-active');});
+   }else if(!['home','ackerschlagskarte','roboterverwaltung','verwaltung','auftragsverwaltung'].includes(document.body.dataset.area))document.body.classList.remove('keyboard-navigation-active');});
 })();
 
 // Tastatur-/Drehknopf-Navigation für Disposition, Auftragsspeicher und Dialoge.
@@ -3354,10 +3463,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
     const nav=navItems();
     if(nav.includes(event.target)){level=1;currentItems=nav;index=nav.indexOf(event.target);setTabIndex(nav,index);}
   });
-  window.addEventListener('hashchange',()=>{if(document.body.dataset.area==='auftragsverwaltung'){
+   window.addEventListener('hashchange',()=>{if(document.body.dataset.area==='auftragsverwaltung'){
     if(enterDispatchAfterRoute||document.body.dataset.keyboardRoute==='auftragsverwaltung'){enterDispatchAfterRoute=false;delete document.body.dataset.keyboardRoute;level=2;focusItems(areas(),0);}
-    else{level=1;currentItems=navItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));}
-  }else document.body.classList.remove('keyboard-navigation-active');});
+   else if(document.body.dataset.keyboardInternalRoute==='true'){delete document.body.dataset.keyboardInternalRoute;level=2;focusItems(areas(),0);}
+   else{level=1;currentItems=navItems();index=Math.max(0,currentItems.findIndex(link=>link.classList.contains('active')));}
+  }else if(!['home','ackerschlagskarte','roboterverwaltung','verwaltung','auftragsverwaltung'].includes(document.body.dataset.area))document.body.classList.remove('keyboard-navigation-active');});
 })();
 
 let taskOverviewId=null,taskOverviewMode='field',taskOverviewReturn={hash:'#auftragsverwaltung',inspector:false},taskEditOpen=false,pendingTaskEdit=null;
@@ -4693,6 +4803,11 @@ function setVoiceAssistantRecording(recording){
 }
 function toggleVoiceAssistant(){setVoiceAssistantRecording(document.getElementById('voice-assistant').getAttribute('aria-pressed')!=='true');}
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.getElementById('voice-assistant').getAttribute('aria-pressed')==='true')setVoiceAssistantRecording(false);});
+document.addEventListener('keydown',event=>{
+  const assistant=document.getElementById('voice-assistant');
+  if(!assistant||assistant.getAttribute('aria-pressed')!=='true'||!(event.key==='Enter'||event.key==='Backspace'||event.key.toLowerCase()==='c'))return;
+  event.preventDefault();event.stopImmediatePropagation();setVoiceAssistantRecording(false);
+},true);
 window.addEventListener('pagehide',()=>setVoiceAssistantRecording(false));
 
 let globalEmergencyInputHeld=false;
