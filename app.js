@@ -1883,7 +1883,7 @@ function updateSuggestedTaskName(input,fieldId,operation){
   if(!input.value||input.value===previous)input.value=next;
   input.dataset.suggestedName=next;
 }
-let storageStatusFilter='open',storagePeriodFilter='current',storageSort='name',storageHarvestYearFilter='all',storageDateFrom='',storageDateTo='',storageFilterDialogApplied=false;
+let storageStatusFilter='all',storagePeriodFilter='all',storageSort='deadline',storageHarvestYearFilter='all',storageDateFrom='',storageDateTo='',storageFilterDialogApplied=false;
 let storageWorkFilters=[],storageRobotFilters=[],storageFieldFilters=[],storageCustomerFilters=[];
 const allStorageTasks=()=>[...dispatchTasks,...historicalDispatchTasks];
 function taskCustomerName(task){return typeof task.customer==='string'&&customerNames.includes(task.customer)?task.customer:'Hof Grünpark';}
@@ -1921,12 +1921,11 @@ function applyStorageFilters(){renderStoredTasks();enhanceStorageAssignments();r
 function setStorageStatusFilter(filter){if(!['open','planned','all'].includes(filter))return;storageStatusFilter=filter;applyStorageFilters();}
 function setStoragePeriodFilter(filter){if(!['current','past','all'].includes(filter))return;storagePeriodFilter=filter;applyStorageFilters();}
 function openStorageFilterDialog(){
-  if(storageFilterDialogApplied){resetStorageFilters();return;}
   renderStorageFilterDialog();
   document.getElementById('storage-filter-dialog').showModal();
 }
 function storageDialogHasActiveFilters(){
-  return storagePeriodFilter!=='current'||storageStatusFilter!=='all'||storageSort!=='name'||storageHarvestYearFilter!=='all'||storageDateFrom!==''||storageDateTo!==''||storageWorkFilters.length>0||storageRobotFilters.length>0||storageFieldFilters.length>0||storageCustomerFilters.length>0;
+  return storagePeriodFilter!=='all'||storageStatusFilter!=='all'||storageSort!=='deadline'||storageHarvestYearFilter!=='all'||storageDateFrom!==''||storageDateTo!==''||storageWorkFilters.length>0||storageRobotFilters.length>0||storageFieldFilters.length>0||storageCustomerFilters.length>0;
 }
 function validateStorageDateRange(){
   const from=document.getElementById('storage-date-from'),to=document.getElementById('storage-date-to'),error=document.getElementById('storage-date-range-error');
@@ -1941,8 +1940,8 @@ function syncStorageFilterTrigger(){
   document.querySelectorAll('.storage-filter-trigger').forEach(button=>{
     button.classList.toggle('is-active',storageFilterDialogApplied);
     button.setAttribute('aria-pressed',String(storageFilterDialogApplied));
-    button.setAttribute('aria-label',storageFilterDialogApplied?'Filter zurücksetzen':'Auftragsspeicher filtern und sortieren');
-    button.title=storageFilterDialogApplied?'Filter zurücksetzen':'Filter und Sortierung';
+    button.setAttribute('aria-label','Auftragsspeicher filtern und sortieren');
+    button.title='Filter und Sortierung';
   });
 }
 function confirmStorageFilters(){
@@ -1985,7 +1984,7 @@ document.getElementById('storage-filter-dialog-content').addEventListener('chang
   applyStorageFilters();
 });
 function resetStorageFilters(){
-  storagePeriodFilter='current';storageStatusFilter='open';storageSort='name';storageHarvestYearFilter='all';storageDateFrom='';storageDateTo='';
+  storagePeriodFilter='all';storageStatusFilter='all';storageSort='deadline';storageHarvestYearFilter='all';storageDateFrom='';storageDateTo='';
   storageWorkFilters=[];storageRobotFilters=[];storageFieldFilters=[];storageCustomerFilters=[];
   storageFilterDialogApplied=false;syncStorageFilterTrigger();renderStorageFilterDialog();applyStorageFilters();
 }
@@ -2088,7 +2087,14 @@ function renderDispatchStorage(){
 function sortedStoredTasks(sort,tasks=allStorageTasks()){
   return tasks.slice().sort((a,b)=>{
     const nameA=taskDisplayName(a),nameB=taskDisplayName(b);
-    if(sort==='deadline'){const dateA=taskDeadline(a)||'9999-12-31',dateB=taskDeadline(b)||'9999-12-31';return dateA.localeCompare(dateB)||nameA.localeCompare(nameB,'de');}
+    if(sort==='deadline'){
+      const pastA=isPastStorageTask(a),pastB=isPastStorageTask(b);
+      if(pastA!==pastB)return pastA?1:-1;
+      const dateA=taskStorageFilterDate(a)||(pastA?'0000-01-01':'9999-12-31');
+      const dateB=taskStorageFilterDate(b)||(pastB?'0000-01-01':'9999-12-31');
+      const dateOrder=pastA?dateB.localeCompare(dateA):dateA.localeCompare(dateB);
+      return dateOrder||nameA.localeCompare(nameB,'de');
+    }
     if(sort==='operation')return storageWorkKind(a).localeCompare(storageWorkKind(b),'de')||nameA.localeCompare(nameB,'de');
     return nameA.localeCompare(nameB,'de')||storageWorkKind(a).localeCompare(storageWorkKind(b),'de');
   });
@@ -2602,7 +2608,7 @@ function planFieldFromAnalysis(){
 }
 function openFieldTaskArchive(fieldId,harvestYear){
   if(!fields.some(field=>field.id===fieldId))return;
-  storagePeriodFilter='all';storageStatusFilter='all';storageSort='name';
+  storagePeriodFilter='all';storageStatusFilter='all';storageSort='deadline';
   storageHarvestYearFilter=recordYears.includes(Number(harvestYear))?String(Number(harvestYear)):'all';
   storageDateFrom='';storageDateTo='';
   storageWorkFilters=[];storageRobotFilters=[];storageFieldFilters=[String(fieldId)];storageCustomerFilters=[];
@@ -2738,11 +2744,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   },true);
   document.addEventListener('keydown',event=>{
     const key=event.key;
-    if(!editable(event.target)&&['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'].includes(key)){
+    // iPadOS kann Hardware-Tastaturereignisse am Dokument statt am Input melden.
+    // Der aktive Fokus ist deshalb genauso maßgeblich wie event.target.
+    const textEditing=editable(event.target)||editable(document.activeElement);
+    if(!textEditing&&['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'].includes(key)){
       handheldMode=true;
       return;
     }
-    if(key!=='Backspace'||handheldMode||document.body.classList.contains('keyboard-navigation-active')||editable(event.target))return;
+    if(key!=='Backspace'||handheldMode||document.body.classList.contains('keyboard-navigation-active')||textEditing)return;
     const back=touchBackButton();
     if(!back)return;
     event.preventDefault();
@@ -3086,6 +3095,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   function onKeydown(event){
     if(!isFieldsPage())return;
     const key=event.key;
+    const textEditing=Boolean(event.target?.matches?.('input,textarea,[contenteditable="true"]')||document.activeElement?.matches?.('input,textarea,[contenteditable="true"]'));
+    // Bei reiner Tastaturbedienung gehört Backspace dem Textfeld. Die
+    // Zurück-Ebene bleibt für den Handheld aktiv, der keyboard-navigation-active
+    // ausdrücklich setzt.
+    if(key==='Backspace'&&textEditing&&!document.body.classList.contains('keyboard-navigation-active'))return;
     let managed=currentItems.includes(document.activeElement);
     if(managed&&key==='Tab'){
       const plannerSettings=document.activeElement.closest?.('.planner-settings');
@@ -4472,7 +4486,7 @@ function renderRobotOrdersPage(id){
 }
 function openRobotOrdersInDispatch(){
   if(!robotOrdersRobotId)return;
-  storagePeriodFilter='current';storageStatusFilter='all';storageSort='name';storageHarvestYearFilter='all';storageDateFrom='';storageDateTo='';storageWorkFilters=[];storageRobotFilters=[String(robotOrdersRobotId)];storageFieldFilters=[];storageCustomerFilters=[];storageFilterDialogApplied=true;syncStorageFilterTrigger();renderDispatch();location.hash='arbeitsspeicher';
+  storagePeriodFilter='current';storageStatusFilter='all';storageSort='deadline';storageHarvestYearFilter='all';storageDateFrom='';storageDateTo='';storageWorkFilters=[];storageRobotFilters=[String(robotOrdersRobotId)];storageFieldFilters=[];storageCustomerFilters=[];storageFilterDialogApplied=true;syncStorageFilterTrigger();renderDispatch();location.hash='arbeitsspeicher';
 }
 function ensureRobotMonitoringWorkspace(){
   const detail=document.getElementById('roboterdetail'),grid=detail?.querySelector('.robot-dashboard-grid');if(!detail||!grid)return null;

@@ -3081,6 +3081,12 @@ html.study-role-pending #verwaltung{display:none!important}
 .dispatch-storage-card:has(.task-type-dot.hoe){background:#ded4eb;color:#5d4479;border-color:#b8a5d0}
 .dispatch-storage-card p,.dispatch-storage-card button{color:inherit}
 .dispatch-storage-card small{color:currentColor;opacity:.78}
+.dispatch-storage-card.is-historical,
+.dispatch-storage-card.is-historical:has(.task-type-dot.tillage),
+.dispatch-storage-card.is-historical:has(.task-type-dot.seed),
+.dispatch-storage-card.is-historical:has(.task-type-dot.hoe){background:#eef1f2;color:#68757c;border-color:#c8d0d4;border-left-color:#aab5ba}
+.dispatch-storage-card.is-historical p,.dispatch-storage-card.is-historical small{color:#68757c}
+.dispatch-storage-card.is-historical button{background:#e1e6e8!important;border:1px solid #c1cbd0!important;color:#68757c!important}
 .storage-more-button,.dispatch-card-hide{margin:8px 12px 8px;min-height:40px;padding:8px 10px;border:1px solid #c5d8cc;border-radius:8px;background: var(--area-fill)/*#edf5ef*/;color: var(--area-on-fill);/*color:var(--area-fill);*/font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .dispatch-card-hide{margin-bottom:12px;background:#fff}
 .dispatch-storage-reopen{margin:10px 0 0;min-height:44px;padding:10px 14px;border:1px solid #b9d2c1;border-radius:9px;background:#f0f7f2;color:var(--green);font:inherit;font-weight:700;cursor:pointer}
@@ -3451,12 +3457,13 @@ strong[data-value] {
 .storage-filter-bar>.storage-filters{display:flex;gap:6px;padding:0;margin:0}
 .storage-filter-bar>.storage-filter-trigger{margin-left:auto}
 #arbeitsspeicher .storage-filter-bar .storage-filter{min-height:42px;padding:7px 12px;font-size:13px}
-.storage-filter-dialog{width:min(820px,calc(100% - 32px));max-width:820px;max-height:min(88dvh,900px);padding:0;border:1px solid #d5e0e8;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 20px 70px #17314b30}
+.storage-filter-dialog{flex-direction:column;width:min(820px,calc(100% - 32px));max-width:820px;height:min(88dvh,900px);max-height:min(88dvh,900px);overflow:hidden;padding:0;border:1px solid #d5e0e8;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 20px 70px #17314b30}
+.storage-filter-dialog[open]{display:flex}
 .storage-filter-dialog::backdrop{background:#12283c80}
 .storage-filter-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line)}
 .storage-filter-dialog-heading h2{margin:0;color:var(--dispatch-color);font-size:19px}
 .storage-filter-dialog-close{width:40px;height:40px;border:1px solid var(--dispatch-line);border-radius:8px;background:#fff;color:var(--dispatch-color);font-size:24px;cursor:pointer}
-.storage-filter-dialog-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:18px 22px;overflow:auto;max-height:calc(88dvh - 150px)}
+.storage-filter-dialog-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1;min-height:0;gap:12px;padding:18px 22px;overflow:auto;max-height:none}
 .storage-filter-sort{grid-column:1/-1;display:grid;gap:6px;color:var(--ink);font-size:13px;font-weight:650}
 .storage-filter-sort select{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--dispatch-color);border-radius:8px;background:#fff;color:var(--ink);font:inherit}
 .storage-filter-group{min-width:0;margin:0;padding:12px;border:1px solid var(--dispatch-color);border-radius:9px}
@@ -3471,6 +3478,8 @@ strong[data-value] {
 .storage-filter-done{background:var(--dispatch-color);border-color:var(--dispatch-color);color:#fff}
 .storage-status-badge.past{background:#edf1f4;color:#566a7a}
 .storage-table tr.is-historical{background:#fafbfd}
+.storage-table tr.is-historical td,.storage-table tr.is-historical td small,.storage-table tr.is-historical .task-open-link{color:#78838a}
+.storage-table tr.is-historical .storage-status-badge.past{background:#e1e6e8;color:#68757c}
 @media(max-width:700px){.storage-filter-bar{align-items:flex-start}.storage-filter-bar>.storage-filters{flex-wrap:wrap}.storage-filter-bar>.storage-filter-trigger{margin-left:0}.storage-filter-dialog-content{grid-template-columns:1fr;padding:14px}.storage-filter-sort{grid-column:auto}.storage-filter-dialog-heading,.storage-filter-dialog-actions{padding-left:14px;padding-right:14px}.storage-filter-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.storage-filter-bar>.storage-filters{width:100%}.storage-filter-bar .storage-filter{flex:1;justify-content:center}.storage-filter-bar>.storage-filter-trigger{width:100%}.dispatch-storage-filters .storage-filter{font-size:9px}}
 
@@ -5288,7 +5297,22 @@ body.user-robot-images .pin .robot-vehicle-icon{width:64px;height:42px}
 #roboterdetail .robot-control-panel:not(.is-expanded) #robot-fault-memory .robot-fault-memory-list{flex:1 1 0;min-height:0}
 #roboterdetail #robot-maintenance-filter-dialog{--dispatch-color:#075d64;--dispatch-line:#b8d5d0;--dispatch-soft:#e4f0ee}
 #roboterdetail .robot-detail-actions .robot-action-feedback{display:inline-flex;align-items:center;min-height:42px;padding:8px 13px;border-radius:6px;background:#dfe9e2;color:#64776b;font-size:12px;font-weight:650}
-#roboterdetail .robot-detail-actions button.is-complete{background:#dfe9e2;border-color:#cbd9ce;color:#64776b;opacity:.85}
+#roboterdetail .robot-detail-actions button.is-complete,
+#roboterdetail .robot-detail-actions button.is-complete:hover,
+#roboterdetail .robot-detail-actions button.is-complete:focus-visible{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  background:#d7ded9;
+  border:1px solid #aebbb2;
+  color:#5f6d64;
+  box-shadow:inset 0 1px 2px #71807825,0 1px 0 #fff;
+  text-decoration:line-through;
+  cursor:not-allowed;
+  opacity:1;
+  outline:none;
+}
+#roboterdetail .robot-detail-actions button.is-complete::before{content:'✓';font-size:14px;font-weight:800;text-decoration:none}
 #auftragsverwaltung .storage-filter-dialog,#auftragsverwaltung .storage-filter-trigger,#auftragsverwaltung .storage-filter-group,#auftragsverwaltung .storage-filter-dialog-heading,#auftragsverwaltung .storage-filter-dialog-actions{--dispatch-color:var(--area-fill);--dispatch-line:var(--area-line);--dispatch-soft:var(--area-soft)}
 body[data-area="auftragsverwaltung"] #storage-filter-dialog,body[data-area="auftragsverwaltung"] #robot-orders-filter-dialog{--dispatch-color:#28659b;--dispatch-line:#bcd2e7;--dispatch-soft:#c1e0ff}
 #roboterdetail .robot-maintenance-dialog#robot-maintenance-filter-dialog{max-height:calc(100vh - 24px)}
