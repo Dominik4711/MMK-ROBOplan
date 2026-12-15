@@ -171,7 +171,7 @@ def apply_action(body):
             save_session(s)
         code = re.sub(r'[^A-Za-z0-9_-]', '', str(body.get('teilnehmer', '')))[:20] or 'P'
         sid = time.strftime('%Y%m%d-%H%M%S') + '-' + code
-        s = {'id': sid, 'teilnehmer': code, 'gruppe': str(body.get('gruppe', ''))[:60],
+        s = {'id': sid, 'teilnehmer': code, 'name': str(body.get('name', '')).strip()[:80], 'gruppe': str(body.get('gruppe', ''))[:60],
              'rolle': str(body.get('rolle', 'admin')), 'notiz': str(body.get('notiz', ''))[:500],
              'rollenrechte': bool(body.get('rollenrechte', True)), 'erstellt': now_ms(), 'beendet': None,
              'phase': 'willkommen', 'index': None, 'einwilligung': None, 'aufgaben': aufgaben,
